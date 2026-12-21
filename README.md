@@ -1,0 +1,28 @@
+# TRIDENT • Neptune Cash
+
+An independent Lion’s Share Group prototype for exploring Neptune Cash.
+
+**Start here.** Download the [Voyage demo](outputs/Trident-Voyage.html) using GitHub’s Download raw file button and open it in a browser. It runs offline. You can also open [Split Pay](outputs/Trident.html) separately.
+
+## Voyage • v0.2
+
+Create a simulated wallet, choose a sample GPU and try both mining outcomes. A demo reward takes you from Pollywog to Shellback. Complete the privacy challenge to unlock Golden Shellback. The social card leaves financial figures out unless you opt in.
+
+All prices, mining activity, rewards and balances are simulated. No keys are generated, no GPU is booked and no funds are sent. Refreshing resets the session.
+
+## Development
+
+Use Node.js 22 or 24 from the repository root. No package install is needed.
+
+```sh
+node work/test.cjs
+node work/verify.cjs
+```
+
+The first command tests Split Pay. The second exercises Voyage in a simulated DOM and builds the combined HTML using the standalone Split Pay demo. To rebuild both after a source change, run `node build.cjs` first.
+
+- [Voyage source](work/voyage.html) contains the onboarding, mining simulation, court and social card.
+- [Split Pay guide](work/README.md) includes the regtest connector instructions, limitations and source references. Run its commands inside `work/`.
+- [QR generator](work/qr.js) includes its MIT licence.
+
+The optional Neptune connector is restricted to regtest. Live node operation and wallet scanning remain unverified. Keep generated request batches private. Never commit wallet data, credentials or rental keys.
