@@ -1,4 +1,6 @@
-# TRIDENT Split Pay • 0.1
+# TRIDENT Split Pay · Legacy developer experiment
+
+For the current mobile demo, start with the [project README](../README.md) and [release notes](../CHANGELOG.md). The instructions below apply only to the separate local request tool.
 
 Create a separate Neptune Cash request for each payer. For instance, three people sharing a 12.50 NPT equipment rental owe 4.166667, 4.166667 and 4.166666 NPT, plus their own network fees. Use one request for a single invoice. This is a local prototype. It has no hosted service, contract, payment tracking or signing capabilities.
 

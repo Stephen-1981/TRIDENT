@@ -1,6 +1,6 @@
 # TRIDENT · Build the mobile experience for Neptune Cash
 
-**[Try the demo](https://stephen-1981.github.io/TRIDENT/) · [Whitepaper](WHITEPAPER.md) · [Pick a first contribution](CONTRIBUTING.md#pick-a-first-contribution) · [Roadmap](WHITEPAPER.md#8-delivery-roadmap)**
+**[Try the demo](https://stephen-1981.github.io/TRIDENT/) · [Release notes](CHANGELOG.md) · [Whitepaper](WHITEPAPER.md) · [Pick a first contribution](CONTRIBUTING.md#pick-a-first-contribution) · [Roadmap](WHITEPAPER.md#8-delivery-roadmap)**
 
 TRIDENT is an independent Lion’s Share Group project to bring **private payments, remote mining and portfolio management** into one mobile app. Our first engineering target is a native NPT payment between two independently recoverable test wallets. The recipient should know what arrived, which request it settles and how much they can spend.
 
@@ -15,7 +15,7 @@ node build.cjs
 node --test work/test.cjs work/receipts.test.cjs
 ```
 
-Open `outputs/Trident-Voyage.html` in your browser. No package install, node sync, GPU rental or wallet is needed. Tested with Node.js 24. The build runs the Voyage checks and generates the offline demo and seven interactive compasses. The second command runs 17 tests covering Split Pay, synthetic receipt matching and the local CLI probe.
+Open `outputs/Trident-Voyage.html` in your browser. No package install, node sync, GPU rental or wallet is needed. Tested with Node.js 24. The build runs the Voyage checks and generates the offline demo and seven interactive compasses. The second command runs 17 tests covering legacy request tools, synthetic receipt matching and the local CLI probe.
 
 | Start here | First useful change | How to prove it works |
 |---|---|---|
@@ -168,7 +168,7 @@ These are proposed milestones. Paid mining, swaps, merchant services and native 
 | [work/probe.cjs](work/probe.cjs) | Read-only CLI feasibility check for a dedicated regtest node |
 | [work/core.js](work/core.js) and [work/template.html](work/template.html) | Split arithmetic, address validation and payment request UI |
 | [work/connect.cjs](work/connect.cjs) | Optional local regtest integration |
-| [work/verify.cjs](work/verify.cjs) and [work/test.cjs](work/test.cjs) | Voyage regression checks and Split Pay tests |
+| [work/verify.cjs](work/verify.cjs) and [work/test.cjs](work/test.cjs) | Voyage regression checks and legacy request tests |
 | [work/qr.js](work/qr.js) | QR generator with its MIT licence |
 
 The [standalone Voyage build](outputs/Trident-Voyage.html) can also be downloaded for offline testing. The public site points to the committed Voyage build. Include updated public demo output when changing the interface. Review every generated file before committing. Never commit a regtest batch, wallet data or credentials.

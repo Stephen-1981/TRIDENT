@@ -2,7 +2,7 @@
 ## A mobile home for Neptune Cash
 
 **Product and engineering whitepaper · Edition 1.2 · 21 December 2026**  
-Lion’s Share Group · Independent project · Public prototype v0.3.3
+Lion’s Share Group · Independent project · [Public prototype v0.3.3](CHANGELOG.md)
 
 [Try the demo](https://stephen-1981.github.io/TRIDENT/) · [Build and tests](README.md#development) · [Mobile specification](docs/MOBILE-PLAN.md) · [Integration checks](docs/ASSET-ROUTES.md)
 
@@ -203,7 +203,7 @@ A possible public caption is “I crossed the Line with TRIDENT. Try the Neptune
 
 ## 6. How we will build it
 
-The [browser prototype](work/voyage.html) is a product test. Its [compass renderer](work/compass.js), [Split Pay logic](work/core.js) and [test connector](work/connect.cjs) can be reviewed independently. Run `node build.cjs` and `node work/test.cjs` from the repository root. The build exercises the voyage and generates offline HTML and collection previews. The [connector guide](work/README.md) describes the separate local test environment.
+The [browser prototype](work/voyage.html) is a product test. Its [compass renderer](work/compass.js), [synthetic receipt matcher](work/receipts.js) and [test connector](work/connect.cjs) can be reviewed independently. Run `node build.cjs` and `node --test work/test.cjs work/receipts.test.cjs` from the repository root. The build exercises the voyage and generates offline HTML and collection previews. The [connector guide](work/README.md) describes the separate local test environment.
 
 ### Proposed production architecture
 

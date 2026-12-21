@@ -4,7 +4,7 @@
 
 **Cross the Line.** Give someone new to Neptune Cash a way to receive private digital cash, see what they can spend and make their first payment from a phone. Let them explore mining without committing money.
 
-**Starting position.** v0.3.3 is an installable mobile web prototype. Pay has three actions, Send, Receive and Swap. Sends and receipts are simulated and swaps are route previews only. No production signing, exchange access, paid compute or app store build.
+**Starting position.** [v0.3.3](../CHANGELOG.md) is an installable mobile web prototype. Pay has three actions, Send, Receive and Swap. Sends and receipts are simulated and swaps are route previews only. No production signing, exchange access, paid compute or app store build.
 
 **Proposed first audience.** Existing NPT community members willing to test with a second person, including someone who has never used Neptune. The first useful action should work without an exchange account, a GPU or knowledge of naval tradition.
 
@@ -126,4 +126,4 @@ Start with ten testers. These are directional targets for a small trial. Measure
 
 **Stop conditions.** Pause the affected feature immediately for exposure of recovery data, incorrect network acceptance, an incorrect paid state, a duplicate charge or failed recovery. Preserve the ability to recover funds while the issue is investigated.
 
-[Asset and partner checks](ASSET-ROUTES.md) · [Existing prototype](../outputs/Trident-Voyage.html) · [Split Pay test notes](../work/README.md)
+[Asset and partner checks](ASSET-ROUTES.md) · [Existing prototype](../outputs/Trident-Voyage.html) · [Legacy request tool notes](../work/README.md)

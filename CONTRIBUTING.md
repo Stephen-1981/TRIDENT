@@ -11,16 +11,15 @@ git clone https://github.com/Stephen-1981/TRIDENT.git
 cd TRIDENT
 node --version
 node build.cjs
-node work/test.cjs
-node -e "console.log(require('./work/core.js').split('12.50',3))"
+node --test work/test.cjs work/receipts.test.cjs
 git status --short
 ```
 
-Use Node.js 24 to reproduce the reviewed build. The arithmetic example should print three strings, **4.166667**, **4.166667** and **4.166666**. This six-decimal limit belongs to the prototype. Use the supported wallet library’s exact units for any future settlement code. Do not turn a rounded screen value into an amount to sign.
+Use Node.js 24 to reproduce the reviewed build. Use the supported wallet library’s exact units for any future settlement code. Do not turn a rounded screen value into an amount to sign.
 
 Open `outputs/Trident-Voyage.html` directly. Try a simulated transfer, then complete the three checks. Open a fresh session without saving and test a failed mining run. The two paths should lead to different wallet states. Verify that an old receipt or a page redraw cannot replay the ceremony.
 
-**Test coverage today.** The build runs [Voyage assertions](work/verify.cjs) in a simulated DOM. The [nine Node tests](work/test.cjs) exercise split arithmetic, input handling, address cases and request isolation. Neither proves a payment settled on Neptune. Inspect layouts, gestures, native sharing, camera scanning and device recovery separately.
+**Test coverage today.** The build runs [Voyage assertions](work/verify.cjs) in a simulated DOM. The [request tests](work/test.cjs) and [receipt tests](work/receipts.test.cjs) cover legacy request tools, synthetic receipt matching and the local probe. Neither proves a payment settled on Neptune. Inspect layouts, gestures, native sharing, camera scanning and device recovery separately.
 
 ## Pick a first contribution
 
@@ -45,7 +44,7 @@ These work IDs describe proposed tasks. They are not assigned GitHub issue numbe
 
 ### PAY-01
 
-**Implement an isolated request matcher.** A good starting point for a JavaScript contributor. Work with invented identifiers. No node or signing code is needed. Start in a new test module alongside [the current suite](work/test.cjs). The following fixture is a proposed contract, independent of wallet RPC field names.
+**Review the [synthetic matcher](work/receipts.js) and specify a native event adapter.** Start with the [receipt tests](work/receipts.test.cjs) and [regtest notes](docs/REGTEST.md). Use invented identifiers. The fixture below describes expected behaviour independently of wallet RPC field names.
 
 ```json
 {
@@ -93,10 +92,22 @@ Also test a wrong network, same amount to a third destination, partial payment, 
 ## Submit a change
 
 1. Fork the project or use an authorised branch. Keep one behavioural change per pull request. State which of the tasks above it advances.
-2. Edit source files under `work/`. Run `node build.cjs` followed by `node work/test.cjs`. Report the actual commands and results, including anything skipped.
+2. Edit source files under `work/`. Run `node build.cjs` followed by `node --test work/test.cjs work/receipts.test.cjs`. Report the actual commands and results, including anything skipped.
 3. Review `git status --short` and the diff. Include the rebuilt public HTML when its source changes. Keep private regtest output, local profiles, logs, generated address batches and screenshots of real activity out of the commit.
 4. Describe visible changes, failure cases, privacy impact and rollback. For a new dependency, explain why it is needed, its licence, and the exact version tested. For documentation, check links and distinguish proposed behaviour from verified behaviour.
 5. Submit against `main`. Flag changes affecting signing, settlement, recovery, external providers or data collection for dedicated review. A passing demo test does not authorise production use.
+
+## Keep documentation in sync
+
+Include relevant documentation in the same change as the feature or fix.
+
+- [Release notes](CHANGELOG.md) — record visible changes, why they matter, how to try them, test results and outstanding checks. Group pending changes under **Unreleased** until the build ships.
+- [README](README.md) — keep the demo link, supported actions, build commands and contributor priorities current.
+- [Mobile plan](docs/MOBILE-PLAN.md) — update navigation, acceptance criteria and remaining work when a flow changes.
+- [Whitepaper](WHITEPAPER.md) — update product decisions, architecture, milestones and limits when they change. Separate simulations, verified integrations and proposals.
+- [Asset routes](docs/ASSET-ROUTES.md) and [regtest notes](docs/REGTEST.md) — document provider evidence, network boundaries and reproducible checks when integrations change.
+
+Before publishing, check version references, relative links and the actual labels in the app. Record physical device results separately from browser simulations.
 
 ## Sensitive findings
 

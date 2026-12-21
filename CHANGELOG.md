@@ -1,0 +1,26 @@
+# TRIDENT release notes
+
+[Try the demo](https://stephen-1981.github.io/TRIDENT/) · [Mobile roadmap](docs/MOBILE-PLAN.md) · [How to contribute](CONTRIBUTING.md)
+
+## 0.3.3 · 21 December 2026
+
+[Implementation on GitHub](https://github.com/Stephen-1981/TRIDENT/commit/697ee627dfe19b094a35e66e50e0824f1ba3dbd2)
+
+### Neptune’s Court
+
+The repeated portrait grids took up space on small screens. The daily tip could miss the task in front of the user. The **?** button now opens help for the current screen. **Profile → Neptune’s Court** lists all six questions and the story behind the ranks.
+
+| Try it | Expected result |
+|---|---|
+| In Mine, switch between Single GPU and Faster GPU and tap **?** each time | Davy Jones shows the six-hour cost with zero payout. The examples cost $1.20 and $2.10 respectively. Actual charge is $0.00. |
+| In Pay, preview a swap to ETH and tap **?** | Triton explains the Base route and gas. The preview cannot execute a trade. |
+| Hide balances and open Queen Amphitrite’s guide | The guide keeps amounts hidden. |
+| Confirm a first simulated native receipt and open Profile | Expand Golden Shellback to practise three safety checks. Badges expand separately. |
+
+### Verification
+
+The build passed its Voyage assertions and all 17 Node tests passed. Narrow browser layouts were inspected at 320 and 360 CSS pixels. GitHub Pages deployed successfully. Physical phone tests remain open.
+
+### Scope carried forward from 0.3.2
+
+Pay has three actions, **Send**, **Receive** and **Swap**. Transfers are simulated. Swap routes are previews. The older Split Pay experiment remains separate developer tooling. The web demo supports optional saved progress and offline caching. No funds, rental orders or NFTs move through the demo.
