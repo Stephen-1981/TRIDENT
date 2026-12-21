@@ -1,0 +1,11 @@
+.env
+.env.*
+*.pem
+*.key
+wallet.dat
+wallet/
+*.cookie
+Trident-regtest-*.html
+work/Trident.html
+node_modules/
+.DS_Store

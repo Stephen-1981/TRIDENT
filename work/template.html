@@ -1,0 +1,66 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:">
+<title>Trident · Split a bill</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f6;color:#102e37;font:16px/1.45 'Segoe UI',sans-serif}main,header{width:min(1050px,92%);margin:auto}header,.row,.tools{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding:26px 0}b.logo{letter-spacing:4px;font-size:19px;display:flex;align-items:center;gap:10px}.tag,small,label{font-weight:650;font-size:12px;letter-spacing:1px;text-transform:uppercase}.tag{background:#fce8be;color:#714709;padding:7px 14px;border-radius:30px}section,article{border-radius:22px;padding:clamp(20px,3vw,34px);background:white;border:1px solid #dde7e6}section{background:#062f3c;color:white;position:relative;overflow:hidden;border:none}section svg{position:absolute;right:0;bottom:0;height:100%;opacity:.68}section div{position:relative}section small{color:#6ce6ce}h1{font-size:clamp(30px,4vw,46px);letter-spacing:-1.5px;margin:5px 0}p{margin:6px 0;color:#50666d;font-size:14px}section p{color:#d0e5e7;max-width:64%}.grid{display:grid;grid-template-columns:1fr 1.17fr;gap:20px;margin:20px 0}article{min-width:0}h2{margin:0 0 18px;font-size:21px;letter-spacing:-.5px}label{display:block;margin:20px 0 7px;color:#4e666c}input,select,button,textarea{font:inherit;color:inherit;border:1px solid #cadbdb;border-radius:11px;background:white;padding:12px;width:100%}input{font-size:23px;font-weight:600}button{cursor:pointer;font-weight:600;font-size:14px}button:hover{border-color:#008679;background:#e4faf5;color:#064139}.primary{background:#006f65;color:white;border:0;margin:20px 0 10px;padding:15px}.primary:hover{background:#004d4b;color:white}.ticket{border:1px solid #cfe5df;background:#effaf6;border-radius:16px;text-align:center;padding:21px 10px}.amount{font-size:clamp(25px,3.5vw,40px);font-weight:650;letter-spacing:-1px;overflow-wrap:anywhere}.ticket small{color:#087064}.tools{margin-top:14px}#list{margin:12px 0;max-height:238px;overflow:auto}#list button{margin:3px 0;display:flex;justify-content:space-between;flex-wrap:wrap}#list button[aria-pressed=true]{border-color:#07796e;background:#e9faf5;color:#076157}#error{color:#a13619}#qr svg{width:100%;max-width:530px}textarea{font:12px monospace;resize:vertical}details{padding:15px 0 30px}summary{cursor:pointer;font-weight:600}code{background:#e0eae9;padding:2px 6px}#notice{min-height:20px;color:#006f65}button:disabled{opacity:.45} @media(max-width:740px){.grid{grid-template-columns:1fr}section p{max-width:100%}section svg{opacity:.22}.logo{letter-spacing:2px!important}.tag{font-size:10px}}
+</style>
+<header><b class=logo><svg width="32" height="36" viewBox="0 0 32 36"><path fill="none" stroke="#007e72" stroke-width="3" d="M16 35V3m-5 6 5-6 5 6M3 6v9q0 9 13 9t13-9V6M0 11l3-5 5 5m16 0 5-5 3 5"/></svg>TRIDENT</b><span id=mode class=tag>Demo · Offline</span></header>
+<main><section><svg id=wave viewBox="0 0 520 200" preserveAspectRatio="none" aria-hidden=true></svg><div><small>Neptune Cash &nbsp; / &nbsp; Split pay</small><h1>One bill. Separate requests.</h1><p id=sub>Preview an equal split in NPT. Each person gets their own request with no group list attached.</p></div></section>
+<div class=grid><article><h2>Split a bill</h2><form id=form>
+<label for=total>Total in NPT</label><input required id=total inputmode=decimal value="12.50" maxlength=15>
+<label for=count>Number of requests</label><select id=count></select>
+<button class=primary id=go>Calculate shares</button></form><p id=error role=alert></p>
+<p>Any remainder goes to the first shares in steps of 0.000001 NPT. Fees are separate.</p>
+<div id=list></div><p id=sum></p></article>
+<article><h2>Individual request</h2><div id=view hidden><div id=options hidden><label for=fmt>Wallet format</label><select id=fmt style="margin-bottom:14px"><option value="nip">NIP-002 · Amount included</option><option value="old">Legacy · Address only</option></select></div><div class=ticket><small id=ref></small><div class=amount id=value></div><div id=qr></div><p id=hint></p></div>
+<div class=tools><button id=copy>Copy request</button><button id=save>Save card</button></div>
+<p role=status id=notice></p><details id=full hidden><summary>Full regtest address</summary><textarea aria-label="Address" id=addr readonly></textarea><button id=copyaddr>Copy address</button></details>
+<p id=warning></p></div><p id=empty>Calculate the shares to preview a request.</p></article></div>
+<details><summary>How do I connect Neptune?</summary><p>Use the source package with a dedicated local regtest node. Run <code>node connect.cjs 3</code> for three fresh receiving addresses. Open the generated file privately and save a separate card for each payer. Use a new batch for every bill.</p><p>The demo holds no funds. Regtest cards require a compatible test wallet. Verify the full address and amount independently. Payment and confirmation checks stay in the wallet.</p></details>
+</main>
+<script>/*LIB*/</script>
+<script>
+const batch=/*BATCH*/null, el=id=>document.getElementById(id);
+for(let i=0;i<26;i++)el('wave').innerHTML+='<path d="M0 '+(160+i*3)+' C180 '+(235-i*7)+' 260 '+(20+i*10)+' 540 '+(16+i*5)+'" stroke="#48cebb" fill="none" stroke-width=".9"/>';
+for(let i=1;i<=12;i++)el('count').add(new Option(i,i));
+el('count').value=batch?batch.addresses.length:3;
+if(batch){
+el('options').hidden=false;el('fmt').onchange=()=>show(current);el('mode').textContent='Regtest · Block '+batch.height;
+el('sub').textContent='Local node snapshot. Keep this page private. Share only one card per payer.';
+el('count').disabled=true;el('go').textContent='Create test requests';el('total').value='';
+}
+let shares=[],current=0,msg='',svg='';
+function invalidate(){shares=[];el('view').hidden=true;el('empty').hidden=false;el('list').replaceChildren();el('sum').textContent=el('error').textContent=''}
+function show(i){
+ current=i;el('notice').textContent='';el('full').open=false;
+ const a=batch?address(batch.addresses[i]):'',value=shares[i]+' NPT',tag=(batch?'REGTEST':'DEMO')+' / REQUEST '+String(i+1).padStart(2,'0');
+ const nip=batch&&el('fmt').value!=='old', uri=nip?'neptunecash:'+a+'?amount='+shares[i]:'';const hint=batch?(nip?'NIP-002 · Verify amount and address in your wallet.':'Address only. Enter the amount separately.'):'Preview only. No payment address.';
+ let graphic='',size=0;
+ if(a){
+ const q=qrcode(0,'L');if(nip){q.addData('NEPTUNECASH:'+a.toUpperCase(),'Alphanumeric');q.addData('?amount='+shares[i],'Byte')}else q.addData(payload(a),'Alphanumeric');q.make();size=q.getModuleCount()+8;
+ let path='';for(let y=4;y<size-4;y++)for(let x=4;x<size-4;x++)if(q.isDark(y-4,x-4))path+='M'+x+' '+y+'h1v1h-1z';
+ graphic='<svg viewBox="0 0 '+size+' '+size+'" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="white"/><path d="'+path+'"/></svg>';
+ }
+ el('qr').innerHTML=graphic;el('ref').textContent=tag;el('value').textContent=value;el('hint').textContent=hint;
+ el('addr').value=a;el('full').hidden=!a;
+ el('warning').textContent=a?'Regtest only. Wallet support varies. Confirm receipt in Neptune Wallet. This page cannot detect payments.':'Demo cards cannot receive funds. Connect a local Neptune regtest node to add a wallet QR.';
+ el('copy').textContent=nip?'Copy payment URI':'Copy request';msg=uri||['TRIDENT • '+tag,value,hint,a].filter(Boolean).join('\n');
+ const h=a?1200:360;
+ svg='<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="'+(2*h)+'" viewBox="0 0 900 '+h+'"><rect width="900" height="'+h+'" fill="#062f3c"/><g text-anchor="middle" font-family="sans-serif" fill="white"><text x="450" y="85" font-size="30" fill="#77ead2">TRIDENT · '+tag+'</text><text x="450" y="182" font-size="58">'+value+'</text><text x="450" y="256" font-size="28">'+hint+'</text></g>'+(a?graphic.replace('<svg ','<svg x="40" y="300" width="820" height="820" ')+'<text x="450" y="1165" fill="white" text-anchor="middle" font-size="24">'+a.slice(0,14)+'…'+a.slice(-12)+'</text>':'')+'</svg>';
+ [...el('list').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+ el('empty').hidden=true;el('view').hidden=false;
+}
+function calculate(){
+ invalidate();try{
+ shares=split(el('total').value.trim(),Number(el('count').value));
+ shares.forEach((v,i)=>{let b=document.createElement('button');b.innerHTML='<span>Request '+(i+1)+'</span><strong>'+v+' NPT</strong>';b.onclick=()=>show(i);el('list').append(b)});
+ el('sum').textContent=shares.length+' requests · '+el('total').value.trim()+' NPT total';show(0);
+ if(batch){el('total').disabled=el('go').disabled=true;el('go').textContent='Test requests ready'}
+ }catch(e){invalidate();el('error').textContent=e.message||'Could not render this address.'}
+}
+el('form').onsubmit=e=>{e.preventDefault();calculate()};el('total').oninput=el('count').onchange=invalidate;
+async function copy(s){try{await navigator.clipboard.writeText(s);el('notice').textContent='Copied to clipboard.'}catch{el('notice').textContent='Clipboard unavailable. Save the card instead.'}}
+el('copy').onclick=()=>copy(msg);el('copyaddr').onclick=()=>copy(el('addr').value);
+el('save').onclick=()=>{const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));link.download='Trident-'+(batch?'regtest':'demo')+'-'+(current+1)+'.svg';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)};
+if(!batch)calculate();
+</script></html>
