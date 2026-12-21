@@ -1,10 +1,10 @@
 # TRIDENT | Mobile product plan
 
-**Working draft 0.2 · 21 December 2026 · Lion’s Share Group**
+**Working draft 0.3 · 21 December 2026 · Lion’s Share Group**
 
 **Cross the Line.** Give someone new to Neptune Cash a way to receive private digital cash, see what they can spend and make their first payment from a phone. Let them explore mining without committing money.
 
-**Starting position.** Voyage v0.2.2 is an offline HTML concept. Split Pay includes a separate experimental regtest connector. The project has no production wallet, verified settlement, exchange connection, paid GPU integration or mobile store build. Keep the demo accessible while building the mobile app.
+**Starting position.** Voyage v0.2.3 is an offline HTML concept. Split Pay includes a separate experimental regtest connector. The project has no production wallet, verified settlement, exchange connection, paid GPU integration or mobile store build. Keep the demo accessible while building the mobile app.
 
 **Proposed first audience.** Existing NPT community members willing to test with a second person, including someone who has never used Neptune. The first useful action should work without an exchange account, a GPU or knowledge of naval tradition.
 
@@ -18,7 +18,26 @@
 | Business model | Free core wallet. Evaluate disclosed rental commission later | No speculative token, paid rank or forced rental |
 | Delivery | No paid services or real funds in the initial build | Any spending, partner outreach or public release is a separate decision |
 
-**Receipt rule.** Use wallet-confirmed incoming native NPT, independent of sender identity. No exchange purchase alone, pending payment, change output, duplicate event or Base wNPT counts. Keep demo and test ranks separate from real activity. Recompute eligibility after chain reversals.\n\n## Phone experience
+**Receipt rule.** Use wallet-confirmed incoming native NPT, independent of sender identity. No exchange purchase alone, pending payment, change output, duplicate event or Base wNPT counts. Keep demo and test ranks separate from real activity. Recompute eligibility after chain reversals.\n\n## Golden Shellback and repeat use
+
+**Agreed goal.** Every active Shellback should be able to reach Golden Shellback within the first 30 days. Unlock immediately on completion. No deadline, streak, minimum balance, further payment, mining, invitation or public post. The badge has no cash value.
+
+**Current prototype.** After the first simulated receipt, complete three retryable Court checks. Royal Doctor covers recovery phrase safety, Triton covers native NPT versus Base wNPT and Proteus covers sharing a rank without financial details. These are learning checks, not verification of a real wallet backup. Show progress, allow optional local saving and offer deletion. Daily guidance rotates independently of visits. Demo progress cannot confer real wallet privileges.
+
+**Habit design.** Adapted from Nir Eyal’s [Hooked Model](https://www.nirandfar.com/download/hooked-workbook.pdf).
+
+| Phase | Implemented in the demo | Mobile pilot |
+|---|---|---|
+| Trigger | First receipt opens the Court checks. Wallet offers a return shortcut. | User-initiated receipt review. Offer optional discreet notifications only after consent. |
+| Action | Answer one short question or revisit a guide. | Try one useful task such as reviewing locked funds or previewing a request. |
+| Variable reward | Different Court tips rotate by date. Badge requirements stay predictable. | Vary advice by relevant wallet state, never randomise monetary rewards. |
+| Investment | Save progress on this device and resume. | Let users choose a favourite shortcut and privacy settings. Keep the data local. |
+
+**Growth experiment.** Offer the rank-only share card after completion. No automatic posting, referral payout or forced contact access. Test whether a recipient understands how to try the demo using a generic project link once an official destination exists. Never embed wallet identifiers. No external tracking added.
+
+**Pilot measures.** Of testers who reach Shellback, record how many complete the checks within 30 days, how many return for a useful task on days 7 and 30, and where people stop. Use voluntary feedback. Proposed target is at least 8 of 10 completing without assistance. A one-session completion is valid. Track repeat use separately.
+
+## Phone experience
 
 Use one primary action per screen. Design at 360 × 800 first, then check 320, 390 and 430 px widths, large text, screen readers, offline recovery and one-handed use. Respect system insets, target at least 48 dp on Android and 44 pt on iOS. No essential action should depend on a swipe, colour or motion.
 
