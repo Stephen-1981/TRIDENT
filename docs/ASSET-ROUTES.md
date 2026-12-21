@@ -1,0 +1,28 @@
+# Asset and partner decisions
+
+21 December 2026 · Evidence reviewed for product planning. Recheck before enabling any external route.
+
+## One asset per transaction
+
+| What the user sees | What TRIDENT can do first | What must stay unavailable |
+|---|---|---|
+| NPT · Neptune Cash | Receive and request on a clearly marked local test network. Use the wallet to verify a matching incoming payment. | Mainnet until recovery, permissions, sync and independent review pass. |
+| NPT/USDT · SafeTrade | Explain where NPT trades. Provide network guidance before a user leaves TRIDENT. | Exchange login inside TRIDENT, API keys, automated orders and claims that withdrawals are live. |
+| wNPT · Base · Public | Explain the difference if someone chooses Base or pastes an EVM address. | Native deposits, a combined balance, one-to-one conversion promises and automated bridging. |
+
+**Wrong network message** — “This address is for Base. To receive NPT here, choose Neptune Cash on the sending platform. If it isn’t available, stop here.”
+
+An arbitrary 0x address does not prove Base. For unknown EVM addresses use “This is an EVM address. It cannot receive native NPT.” Offer a way back without retaining the pasted address. Never offer the token contract as a user deposit address.
+
+## Checks before enabling a route
+
+1. **Native wallet.** Use the Neptune wallet’s full address parser and active network. Reject abbreviations, wrong networks, viewing keys and invalid amounts. Confirm both recipient and amount before signing. Never infer receipt from an overall balance increase. Distinguish pending, confirmed, time-locked and reverted outputs. Never grant a second reward or count a second receipt after rescanning the same output.
+2. **SafeTrade.** [Exchange listing announcement](https://support.safetrade.com/hc/en-us/articles/38716544281101-Neptune-Cash-NPT-v0-3-is-live-on-Safetrade) and [NPT/USDT market](https://safetrade.com/exchange/NPT-USDT). Verify supported countries, native network names, withdrawal state, minimum, fees, address compatibility and restrictions before launch. Where status is unknown say so. Require a separately authorised small transfer before declaring interoperability. A listing alone establishes none of these. Never direct a user to XNT.
+3. **Base.** [Token record](https://basescan.org/token/0x75356ed6af264c8725bc738b8d1ece871a52cbd0) for engineering reference only. Confirm issuer, contract control, backing, redemption terms, withdrawal routes, gas and liquidity independently. [Community FAQ](https://useneptune.org/faq/) and [developer response to a transfer error](https://talk.neptune.cash/t/recovery-of-npt-tokens-sent-to-npt-contract-address/209) explain why to separate it. Public Base activity does not inherit Neptune privacy. Avoid linking identities across networks. Keep each price feed distinct, with venue and timestamp. If unavailable show “Price unavailable”.
+4. **Mining.** Evaluate [Clore marketplace API](https://docs.clore.ai/developers/cli-sdk) and [permitted workloads](https://docs.clore.ai/help/faq). [RentGPUPower](https://rentgpupower.com/guides/no-crypto-mining-on-rented-gpus) excludes mining from its Compute API. Only consider individually opted-in marketplace hosts and an explicitly permitted commercial arrangement. [Lentern](https://talk.neptune.cash/t/lentern-is-live-mine-neptune-without-a-traditional-pool/403) is a candidate to evaluate, with no partnership assumed. Verify miner integrity, payout destination, service fees, cancellation, reconnection and independent wallet evidence before any paid pilot.
+
+## Mobile release checks
+
+- [Google Play](https://support.google.com/googleplay/android-developer/answer/13607354?hl=en-GB) allows remote mining management and prohibits on-device mining. Check financial-feature declarations, [wallet rules by market](https://support.google.com/googleplay/android-developer/answer/16329703?hl=en) and billing treatment before submission.
+- [Apple §3.1.5](https://developer.apple.com/app-store/review/guidelines/) requires organisational enrolment for wallet apps and off-device mining. Review exchange availability, licensing and purchase rules. No token rewards for tasks, referrals or social sharing.
+- Disable features per territory if eligibility is uncertain. Obtain qualified review before enabling real funds or commercial promotions. A store rule permitting a category does not guarantee acceptance.

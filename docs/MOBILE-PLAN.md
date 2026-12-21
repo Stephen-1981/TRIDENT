@@ -1,0 +1,83 @@
+# TRIDENT | Mobile product plan
+
+**Working draft 0.1 · 21 December 2026 · Lion’s Share Group**
+
+**Cross the Line.** Give someone new to Neptune Cash a way to receive private digital cash, see what they can spend and make their first payment from a phone. Let them explore mining without committing money.
+
+**Starting position.** Voyage v0.2.1 is an offline HTML concept. Split Pay includes a separate experimental regtest connector. The project has no production wallet, verified settlement, exchange connection, paid GPU integration or mobile store build. Keep the demo accessible while building the mobile app.
+
+**Proposed first audience.** Existing NPT community members willing to test with a second person, including someone who has never used Neptune. The first useful action should work without an exchange account, a GPU or knowledge of naval tradition.
+
+## Decisions for Stephen
+
+| Decision | Working choice pending feedback | Why it matters |
+|---|---|---|
+| First success | Receive a native test payment | Tests the wallet foundation shared by mining and payments |
+| Platform | Android closed pilot, then iOS | Lets us test one native integration before paying for a second release path |
+| Shellback milestone | First confirmed native receipt, including a mining payout | Gives non-miners an equal path. The current demo awards this on a simulated mining reward. Keep that behaviour until agreed. |
+| Business model | Free core wallet. Evaluate disclosed rental commission later | No speculative token, paid rank or forced rental |
+| Delivery | No paid services or real funds in the initial build | Any spending, partner outreach or public release is a separate decision |
+
+## Phone experience
+
+Use one primary action per screen. Design at 360 × 800 first, then check 320, 390 and 430 px widths, large text, screen readers, offline recovery and one-handed use. Respect system insets, target at least 48 dp on Android and 44 pt on iOS. No essential action should depend on a swipe, colour or motion.
+
+| Screen | Primary action | Behaviour |
+|---|---|---|
+| Welcome | Start your voyage | Neptune artwork, one sentence and a visible demo choice. Existing users can restore. Keep the ceremony in an optional story. |
+| Wallet setup | Protect my wallet | Explain who controls funds. Use the reviewed wallet recovery method. Confirm backup before mainnet deposits. No seed in logs, clipboards or analytics. |
+| Home | Receive NPT | Spendable amount first. Separate locked and pending figures. Show sync age, privacy toggle and the next action. Collapse the hero after onboarding. |
+| Receive | Show QR or copy address | Display asset and network above the QR. Offer a fresh address. Provide a text fallback and a separate SafeTrade guide. |
+| Activity | Check receipt | Show the origin of the status and distinguish waiting, detected, confirmed, locked, failed and reversed. Never show success from a timer. |
+| Pay | Review payment | Scan or paste. Show amount, destination, fee, total and remaining spendable balance. Make Split Pay a secondary action. Provide a review step before authorisation. |
+| Mine | Try a free simulation | Show work rate, runtime and cost separately from earned NPT. Explain that a run can cost money and earn zero. Keep real rentals disabled until tested. |
+| Profile | View rank | Optional Court guidance, wallet security, recovery and a preview of the share card. Rank only by default. No address, balances, identifying metadata or automatic posting. |
+
+**Navigation.** Home, Pay, Mine, Profile on the bottom bar. Keep Receive visible on Home. Put Court characters where the user needs them. Royal Bears explain first steps, Royal Doctor handles wallet safety, Davy Jones explains rental costs, Amphitrite explains locked rewards, Triton helps with requests and Proteus previews sharing. Neptune appears at the crossing. Let people skip the story entirely.
+
+**First-run copy**
+
+> **Cross the Line.**  
+> Receive Neptune Cash, see what’s yours to spend and explore mining at your own pace.
+>
+> **Start your voyage** · Restore wallet · Try the demo
+
+## Build sequence
+
+Use exit tests to decide when to advance. These are proposed milestones, with no promised release dates.
+
+| Milestone | Deliverable | Evidence needed to move on |
+|---|---|---|
+| **0.3 · Mobile shell** | Installable Android demo with the four tabs, a simulated receipt and accessible Court guides | Test on two physical phones, including a lower-spec device. No horizontal scrolling. App resumes without duplicating events. Demo balances never appear as real. |
+| **0.4 · Wallet feasibility** | Evaluate [existing mobile wallet](https://github.com/zeokin/npt-mobile-wallet) and [Neptune Core](https://github.com/Neptune-Crypto/neptune-core). Compare an external wallet handoff with an embedded Rust/Tauri integration. | Check licences and dependency versions. Demonstrate create, restore and sync on regtest. Record initial sync time, memory, battery use, proving requirements and what leaves the device. If embedded support fails, ship a clearly labelled companion pilot. |
+| **0.5 · Payment round trip** | Two independent regtest wallets, [NIP-002](https://github.com/Neptune-Crypto/nips/blob/master/NIP-002.md) request, legacy QR fallback and receipt matching | Verify two equal payments to different addresses, locking, chain reorganisation, interrupted sync, offline resumption, duplicate scans and restoration on a second device. No mainnet. |
+| **0.6 · Funding** | Native NPT receive instructions, SafeTrade route guidance, Base warnings | Pass every wrong-network test. Record live service checks and unsupported territories. Gate all exchange actions independently. |
+| **0.7 · Remote mining** | Read-only provider quotes first, then a mock rental lifecycle | Show maximum cost, expiry and cancellation. Test stale quotes, double taps, provider outage, zero rewards and payout mismatch. No spend without approval. |
+| **0.8 · Private beta** | Small opt-in trial, privacy-safe support and recovery drills | Meet the pilot targets. Obtain independent wallet security review and resolve blocking findings before real funds. |
+| **1.0 · Release decision** | Market-by-market store submission and support plan | Confirm publisher eligibility, privacy disclosures, incident response, rollback, release signing and independent review. Ship only the features that passed. |
+
+**Engineering boundary.** Keep demo, regtest and future mainnet wallets in separate storage and builds. Keep signing on the user device. Rental hosts receive only the public information they require. No vendor credentials in the app bundle. Use integer native units with the official amount parser. Preserve the existing demo’s six-decimal display limit only as a UI choice. Avoid treating a stored balance as current when sync is behind.
+
+## First sprint backlog
+
+| ID | Lead role | Work and acceptance |
+|---|---|---|
+| MOB-01 | Product / design | Prototype Welcome → Home → Receive → Activity. Let the user finish with or without reading the story. |
+| MOB-02 | Mobile engineering | Build installable demo with bottom tabs, system back, resume and explicit reset. Keep the simulator isolated. |
+| NPT-01 | Wallet engineering | Record supported wallet interfaces, licensing, regtest availability, key recovery, local storage and proof requirements. Produce a go/no-go note. |
+| NPT-02 | QA | Create two test wallets. Record block height, payment status and recovery outcome. Keep identifiers, addresses and recovery data out of the repo. |
+| UX-01 | User research | Observe five pairs using test funds. Record where they hesitate and fix the most common blocker before recruiting more testers. |
+
+## Pilot scorecard
+
+Start with ten testers. These are directional targets for a small trial. Measure through opt-in observation, not wallet surveillance.
+
+- At least 8 of 10 reach a valid receive screen in two minutes without assistance. Record sync time separately.
+- At least 4 of 5 pairs complete a verified payment with no moderator intervention. Record confirmation time separately.
+- Every wrong-network test is blocked before signing. Every scripted backup restores the expected regtest funds.
+- At least 8 of 10 can explain the difference between spendable and locked rewards, and why a paid rental might earn nothing.
+- Ask each pair to repeat the task within seven days. Count repeats and reasons for dropping out. Do not incentivise artificial transactions.
+
+**Stop conditions.** Pause the affected feature immediately for exposure of recovery data, incorrect network acceptance, an incorrect paid state, a duplicate charge or failed recovery. Preserve the ability to recover funds while the issue is investigated.
+
+[Asset and partner checks](ASSET-ROUTES.md) · [Existing prototype](../outputs/Trident-Voyage.html) · [Split Pay test notes](../work/README.md)

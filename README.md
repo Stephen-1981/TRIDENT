@@ -2,6 +2,8 @@
 
 An independent Lion’s Share Group prototype for exploring Neptune Cash.
 
+[Mobile product plan](docs/MOBILE-PLAN.md) · [Asset and partner checks](docs/ASSET-ROUTES.md)
+
 **Start here.** Download the [Voyage demo](outputs/Trident-Voyage.html) using GitHub’s Download raw file button and open it in a browser. It runs offline. You can also open [Split Pay](outputs/Trident.html) separately.
 
 ## Voyage • v0.2.1
