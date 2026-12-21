@@ -6,7 +6,7 @@ An independent Lion’s Share Group prototype for exploring Neptune Cash.
 
 **Start here.** Download the [Voyage demo](outputs/Trident-Voyage.html) using GitHub’s Download raw file button and open it in a browser. It runs offline. You can also open [Split Pay](outputs/Trident.html) separately.
 
-## Voyage • v0.2.5
+## Voyage • v0.2.6
 
 Cross the Line with Neptune and six illustrated guides. Choose a portrait to explore mining costs, wallet safety, payment requests or sharing controls. The standalone build embeds both original illustrations from `work/hero.jpg` and `work/court.jpg`.
 
@@ -16,7 +16,7 @@ All prices, mining activity, rewards and balances are simulated. No keys are gen
 
 ## Compass NFTs • artwork preview
 
-Open **Compass NFTs** on the first screen. Drag to spin, flip to read the coordinates and browse the seven editions. Earn a badge to simulate transferring it between two fictitious holders and redeeming a sample discount. No live token, wallet connection or active reward programme. Native Neptune issuance is pending.
+Each compass features an enamel dial, raised rose, gilded bezel and a reverse engraved with the equator and date line coordinates. Animation respects reduced motion. Open **Compass NFTs** on the first screen. Drag to spin, flip to read the coordinates and browse the seven editions. Earn a badge to simulate transferring it between two fictitious holders and redeeming a sample discount. No live token, wallet connection or active reward programme. Native Neptune issuance is pending.
 
 Run `node build.cjs` to generate the individual interactive editions and draft metadata under `outputs/compasses/`. [Ownership and launch criteria](docs/MOBILE-PLAN.md#compass-collection--series-01).
 
