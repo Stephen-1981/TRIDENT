@@ -1,5 +1,5 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>TRIDENT | Neptune Cash</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src blob:; img-src data: blob:">
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=theme-color content="#030f1b"><link rel=manifest href="manifest.webmanifest"><link rel=apple-touch-icon href="trident-192.png"><title>TRIDENT | Neptune Cash</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; worker-src 'self'; manifest-src 'self'; frame-src blob:; img-src 'self' data: blob:">
 <style>
 *{box-sizing:border-box} [hidden]{display:none!important}
 :root{color-scheme:dark;--gold:#ffda95;--muted:#afc6d6;--line:#284256;--ocean:url(data:image/jpeg;base64,HEROPIC);--crew:url(data:image/jpeg;base64,COURTPIC)}
@@ -35,9 +35,31 @@ footer{padding:24px 0 34px;text-align:center}dialog{background:#071c2b;color:whi
 #induction[open] h2{animation:arrive .85s .68s both}
 @keyframes arrive{from{opacity:0;transform:translateY(14px) scale(.87)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#induction[open] canvas,#induction[open] h2{animation:none}}
+nav button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px}
+.bill{background:linear-gradient(115deg,#0c3043e6,#06192af0);border:1px solid #315367;border-radius:15px;padding:15px;margin:12px 0}
+.bill strong{font:normal clamp(29px,6vw,42px) Georgia;color:#bdfff1;display:block;margin:3px 0}
+.bill .row{padding:6px 0;font-size:14px}.bill .row:last-child{border:none}
+.bill button{margin:7px 0 0}.bill .plain{padding:6px 0}
+#panel h1,.hero{overflow-wrap:anywhere}button{min-height:44px}
+#panel .tools{display:flex;gap:8px}#panel .tools>*{flex:1;padding:12px 6px}
+#panel .warn{color:#ffbbaf}#panel .caption{font-size:13px;color:#b8ccd9}
+#panel .status{font-variant-numeric:tabular-nums}#panel button{max-width:100%}
+@media(max-width:760px){
+ body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+ header{min-height:64px;padding-top:calc(10px + env(safe-area-inset-top))}
+ header nav{position:fixed;inset:auto 0 0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);background:#031423fa;border-top:1px solid #355162;padding:0 8px env(safe-area-inset-bottom);gap:0;box-shadow:0 -10px 28px #01081088}
+ header nav button{min-height:68px;flex-direction:column;gap:4px;font-size:13px;padding:7px 0;border:0;border-top:2px solid transparent}
+ header nav button.active{color:#ffdb97;border-color:#ffdb97;background:linear-gradient(#ffdb9712,transparent)}
+ #deck:not(.home) #scene{height:172px;object-position:70% center;mask-image:linear-gradient(black 30%,transparent 100%)}
+ #deck:not(.home) #panel{padding:127px 16px 18px}
+ #deck:not(.home) h1{font-size:clamp(30px,8vw,42px);margin:8px 0}
+ #panel .bill{padding:12px}.row{gap:6px;flex-wrap:wrap}.row b{overflow-wrap:anywhere}
+ .brand{font-size:17px;letter-spacing:3px}.tag{font-size:9px;padding:5px 8px}
+ .actions .plain{min-height:44px}html{scroll-padding-bottom:100px}
+}
 </style>
 <header><div class=brand><svg viewBox="0 0 40 50" aria-hidden=true><path fill="#f7d28d" d="M20 0l7 14-5-3v17c8-1 11-5 11-13l-5 3 6-13 6 14-4-3q0 13-14 16v4h4v3h-4v7l-2 4-2-4v-7h-4v-3h4v-4Q4 29 4 16l-4 3L6 5l6 13-5-3c0 8 3 12 11 13V11l-5 3z"/></svg><div>TRIDENT<small>Neptune Cash</small></div></div>
-<nav><button onclick="tab(0)">Voyage</button><button onclick="tab(1)">Wallet</button><button onclick="tab(2)">Split Pay</button><button onclick="tab(3)">Neptune’s Court</button></nav><span class=tag>Demo mode</span></header>
+<nav aria-label="App"><button onclick="tab(0)"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11L12 3L21 11V21H15V14H9V21H3Z"/></svg>Home</button><button onclick="tab(2)"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8H20M15 3L20 8L15 13M21 16H4M9 11L4 16L9 21"/></svg>Pay</button><button onclick="tab(4)"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19L15 7M8 4Q18 3 21 15L15 9Z"/></svg>Mine</button><button onclick="tab(3)"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 7A4 4 0 1 1 8 7A4 4 0 1 1 16 7ZM4 21C4 12 20 12 20 21Z"/></svg>Profile</button></nav><span class=tag>Demo mode</span></header>
 <main><section id=deck><img id=scene alt="A sailor faces Neptune at the equator"><article id=panel></article></section>
 <iframe hidden id=pay title="Split Pay demo" sandbox="allow-scripts allow-downloads"></iframe>
 <div id=route class=route></div><section id=guides><div class=heading><h2>Neptune’s Court</h2><span>Choose a guide to learn more</span></div><div class=court id=people></div></section>
@@ -52,7 +74,7 @@ footer{padding:24px 0 34px;text-align:center}dialog{background:#071c2b;color:whi
 <button class=wide onclick="leaveCourt(true)">Inspect the compass</button>
 <button class=plain onclick="leaveCourt(false)">Return to voyage</button>
 <div class=fine id=shareResult role=status></div></dialog>
-<footer><a style="color:#ffda95" href="https://github.com/Stephen-1981/TRIDENT/blob/main/WHITEPAPER.md" target="_blank" rel="noopener noreferrer">TRIDENT whitepaper</a> · Lion’s Share Group · Independent Neptune Cash prototype · All mining and payments are simulated. Progress stays in this session unless you save it.</footer></main>
+<footer>v0.3.0 · <a style="color:#ffda95" href="https://github.com/Stephen-1981/TRIDENT/blob/main/WHITEPAPER.md" target="_blank" rel="noopener noreferrer">TRIDENT whitepaper</a> · Lion’s Share Group · Independent Neptune Cash prototype · All mining and payments are simulated. Progress stays in this session unless you save it.</footer></main>
 <dialog id=treasure aria-labelledby=titleNFT>
 <button class=close aria-label="Close gallery" onclick="$('treasure').close()">×</button>
 <small id=numberNFT></small><h2 id=titleNFT></h2>
@@ -60,6 +82,7 @@ footer{padding:24px 0 34px;text-align:center}dialog{background:#071c2b;color:whi
 <div class=coords>00° 00′ LAT &nbsp; ✦ &nbsp; 180° 00′ LON</div>
 <div class=turn><button aria-label="Previous compass" onclick="gallery((selected+6)%7)">‹</button><button id=pauseNFT onclick="spin.toggle()">Pause</button><button onclick="spin.flip()">Flip</button><button aria-label="Next compass" onclick="gallery((selected+1)%7)">›</button></div>
 <p class=muted>Neptune NFT preview · Unminted · Demo perks only</p><div id=holder aria-live=polite></div></dialog>
+<dialog id=erase aria-label="Reset demo"><h2>Start over?</h2><p>Clear the demo wallet, progress, simulated sessions and saved badges on this device.</p><button class=gold onclick="resetDemo()">Reset demo</button><button class=plain onclick="$('erase').close()">Cancel</button></dialog>
 <dialog id=story aria-label="Voyage guide"><button class=close aria-label="Close" onclick="$('story').close()">×</button><div id=content></div></dialog>
 <script>
 const $=id=>document.getElementById(id);
@@ -158,17 +181,32 @@ const lessons=[
 ];
 const logKey='trident.voyage.demo.1';
 let passed=0,remember=false,note='';
+function saveChoice(){
+ return btn(remember?'Clear saved progress':'Save my progress','keepLog('+!remember+');render()','plain')+'<div class=caption role=status>'+note+'</div>'
+}
+function resetDemo(){
+ try{localStorage.removeItem(logKey)}catch{if(remember){note='Browser storage unavailable. Reset was not completed.';$('erase').close();render();return}}
+ $('erase').close();step=passed=elapsed=t0=0;source=note='';remember=won=false;rate=20;extras.clear();ownership=titles.map(record);hiddenBalance=false;
+ if($('pay').src){URL.revokeObjectURL($('pay').src);$('pay').removeAttribute('src')}
+ tab(0,true)
+}
 function restoreLog(){
  try{
  const data=JSON.parse(localStorage.getItem(logKey));
- if(!data||!Number.isInteger(data.passed)||data.passed<0||data.passed>3||!['Wallet transfer','SafeTrade withdrawal','Mining'].includes(data.source))return;
+ if(!data||!Number.isInteger(data.passed)||data.passed<0||data.passed>3||!['','Wallet transfer','SafeTrade withdrawal','Mining'].includes(data.source))return;
+ if(data.stage===1||data.stage===2){
+  if(data.passed!==0||data.stage===2&&(data.source!=='Mining'||!Number.isSafeInteger(data.start)||data.start<=0||data.start>Date.now()))return;
+  step=data.stage;source=data.source;remember=true;rate=data.rate===35?35:20;t0=step===2?data.start:0;return
+ }
+ if(!data.source)return;
+ rate=data.rate===35?35:20;
  source=data.source;won=source==='Mining';passed=data.passed;step=passed===3?4:3;remember=true;extras=new Set(step===4&&Array.isArray(data.badges)?data.badges.filter(i=>[3,4,5].includes(i)):[]);restorePasses(data.passes);
  }catch{}
 }
 function keepLog(on){
- if(step<3)return;
+ if(!step&&on)return;
  try{
- if(on)localStorage.setItem(logKey,JSON.stringify({passed,source,badges:[...extras],passes:ownership}));
+ if(on)localStorage.setItem(logKey,JSON.stringify({stage:step,rate,start:t0,passed,source,badges:[...extras],passes:ownership}));
  else localStorage.removeItem(logKey);
  remember=on;note=on?'Saved in this browser.':'Saved progress cleared. Refresh to start over.';
  }catch{note='Browser storage unavailable. You can still finish here.'}
@@ -241,39 +279,89 @@ function dailyGuide(){
 
 function choose(i){
  if(step!==1||!['Wallet transfer','SafeTrade withdrawal','Mining'].includes(i))return;
- source=i;render()
+ source=i;if(remember)keepLog(true);tab(i==='Mining'?4:0)
 }
 function confirmDemo(){
  if(step!==1||!['Wallet transfer','SafeTrade withdrawal'].includes(source))return;
- step=3;render()
+ step=3;if(remember)keepLog(true);tab(0)
 }
 let step=0,view=0,rate=20,t0=0,won=false,elapsed=0;
 const cost=()=>'$'+(rate*6/100).toFixed(2),rank=()=>step===4?'Golden Shellback':step===3?'Shellback':'Pollywog';
 const btn=(label,action,style='gold')=>'<button class="'+style+'" onclick="'+action+'">'+label+'</button>';
 const row=(k,v)=>'<div class=row><span>'+k+'</span><b>'+v+'</b></div>';
-function tab(n){view=n;if(typeof window!=='undefined')window.scrollTo(0,0);[...document.querySelectorAll('nav button')].forEach((b,i)=>b.className=i===n?'active':'');$('deck').hidden=n===2;$('pay').hidden=n!==2;
+let hiddenBalance=false,installPrompt=null,offlineText='Offline access requires a first visit online. Save progress separately.';
+function tab(n,back=false){
+ if(typeof window!=='undefined'){
+  if(!back&&view!==n)history.pushState({trident:n},'');
+  if(back)history.replaceState({trident:n},'');
+  window.scrollTo(0,0)
+ }
+ view=n;
+ [...document.querySelectorAll('nav button')].forEach((b,i)=>{
+  const active=[0,2,4,3][i]===(n===1?0:n);
+  b.className=active?'active':'';
+  if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')
+ });
+ $('deck').hidden=n===2;$('pay').hidden=n!==2;
 if(n===2&&!$('pay').src)$('pay').src=URL.createObjectURL(new Blob([Uint8Array.from(atob('BASE64APP'),c=>c.charCodeAt(0))],{type:'text/html;charset=utf-8'}));render()}
-function start(){source="Mining";t0=Date.now();step=2;render()}
-function finish(result){if(step!==2)return;elapsed=Math.floor((Date.now()-t0)/1000);won=result;step=result?3:1;render();if(!result&&view===0)$('status').textContent='Session ended with zero rewards. A rental can cost more than it earns.'}
-function tick(){if(step!==2)return;const s=(Date.now()-t0)/1000;if(s>=21600){finish(false);return}if(view===0&&$('work'))$('work').textContent=Math.floor(s*(rate===20?1200:1900)).toLocaleString('en-GB')}
-function render(){route();let h='';
-if(view===0){
-if(!step)h='<small>Neptune Cash &nbsp; / &nbsp; First voyage</small><h1>Cross the <em>Line.</em></h1><p>Explore private digital cash. Receive Neptune Cash, explore mining and decide what to share.</p><p>At sea, you set out as a Pollywog and become a Shellback when you cross the equator. In TRIDENT, you earn that title when your wallet confirms its first native NPT receipt.</p><div class=actions>'+btn('Start your voyage &nbsp; →','step=1;render();window.scrollTo(0,0)')+btn('Why Shellback?','guide(6)','plain')+btn('✦ Compass NFTs','gallery()','plain')+'</div><p class=muted>Simulated payments and mining · No real funds or sign-up</p>';
-if(step===1&&!source)h='<small>Demo wallet ready · Pollywog</small><h1>Receive your first <em>NPT.</em></h1><p>Any confirmed native NPT payment counts. Choose a source to try it.</p>'+['Wallet transfer','SafeTrade withdrawal','Mining'].map(s=>btn(s+' →',"choose('"+s+"')",'wide')).join('')+'<p class=muted>These examples move no funds. Base wNPT cannot be received here.</p>';
-if(step===1&&source&&source!=='Mining')h='<small>Simulated · '+source+'</small><h1>Awaiting confirmation</h1>'+row('Network','Neptune Cash')+row('Pending','2.00 NPT')+'<p>'+(source==='SafeTrade withdrawal'?'A purchase on SafeTrade only counts once native NPT reaches your wallet. Never send Base wNPT to a Neptune address.':'A friend’s payment, a gift or a transfer from your other wallet all qualify once confirmed.')+'</p>'+btn('Simulate confirmation →','confirmDemo()');
-if(step===1&&source==='Mining')h='<small>Choose a six-hour simulation</small><h1>Rent a miner</h1><p id=status>Illustrative prices only. You could earn zero NPT.</p><label>Sample GPU<select onchange="rate=Number(this.value);render()"><option value="20">Single GPU · $0.20 / hour</option><option value="35" '+(rate===35?'selected':'')+'>Faster GPU · $0.35 / hour</option></select></label>'+row('Example cost cap',cost())+row('Charged today','$0.00')+btn('Start mining demo →','start()')+'<details><summary>Rental partners under review</summary><p>Clore.ai offers programmatic rentals. RentGPUPower allows mining only on approved marketplace machines. Its Compute API excludes mining. Neither provider is connected.</p></details>';
-if(step===1&&source)h+=btn('← Change source',"source='';render()",'plain');
-if(step===2)h='<small>Simulated work · Live counter</small><h1>Mining in progress</h1><div class=hero id=work>0</div><p>Example guesses attempted</p>'+row('Simulated speed',(rate===20?'1,200':'1,900')+' guesses/s')+row('Confirmed demo reward','0 NPT')+row('Example cost cap',cost())+btn('Simulate a confirmed reward','finish(true)')+btn('End with zero rewards','finish(false)','wide');
-if(step>=3)h='<small>Neptune · Crossing the Line</small><h1>'+(step===4?'Golden Shellback':'You crossed the Line.')+'</h1><p>'+(step===4?'Welcome to the ranks of the Golden Shellbacks.':'You’re a Shellback. Your first native NPT receipt is confirmed in this demo.')+'</p>'+logPanel()+btn('View wallet & share card','tab(1)')+'<details><summary>First receipt · 2.00 NPT</summary>'+row('Source',source)+row('Available',won?'1.00 NPT':'2.00 NPT')+row('Time-locked',won?'1.00 NPT':'0.00 NPT')+'</details>'+(step===4?dailyGuide():'');
+function start(){
+ if(step>1||source&&source!=='Mining')return;
+ source='Mining';t0=Date.now();step=2;if(remember)keepLog(true);tab(4)
 }
-if(view===1)h=!step?'<h1>Wallet</h1>'+btn('Start your voyage','tab(0)'):'<small>Demo wallet · '+rank()+'</small><h1>'+(won?'1.00':step>=3?'2.00':'0.00')+' NPT available</h1>'+row('Time-locked',won?'1.00 NPT':'0.00 NPT')+row('Total received',step>=3?'2.00 NPT':'0.00 NPT')+(step===1?btn(source?'Resume demo':'Receive NPT','tab(0)'):'')+btn('Request a payment →','tab(2)')+'<p class=muted>Send and swap are planned. This demo holds no keys.</p><details open><summary>Social card</summary><p>Only your rank and the demo label appear by default.</p>'+(won?'<label><input id=pl type=checkbox onchange="preview()"> Include illustrative session P&amp;L</label><p class=muted>Example only. One liquid NPT at a fictional $1 price minus '+cost()+' for a full rental. Locked rewards excluded.</p>':'')+'<p id=preview></p>'+btn('Save branded PNG','card()','wide')+'</details>';
+function finish(result){if(step!==2)return;elapsed=Math.floor((Date.now()-t0)/1000);won=result;step=result?3:1;if(remember)keepLog(true);if(result)tab(0);else render();if(!result&&(view===0||view===4))$('status').textContent='Session ended with zero rewards. A rental can cost more than it earns.'}
+function tick(){if(step!==2)return;const s=Math.max(0,(Date.now()-t0)/1000);if(s>=21600){finish(false);return}if((view===0||view===4)&&$('seconds'))$('seconds').textContent=new Date(1000*Math.ceil(21600-s)).toISOString().slice(11,19);if((view===0||view===4)&&$('work'))$('work').textContent=Math.floor(s*(rate===20?1200:1900)).toLocaleString('en-GB')}
+function activityPanel(){
+ const label=step===2?'Mining in progress':step>=3?'Confirmed':source&&source!=='Mining'?'Awaiting confirmation':'Ready to receive';
+ return '<div class=bill><small>Activity · Simulation</small>'+row('Network','Neptune Cash')+row('Status',label)+(source?row('Source',source):'')+(step>=3&&!hiddenBalance?row('Received','2.00 NPT')+row('Spendable',(won?'1.00':'2.00')+' NPT available'):'')+(won?'<p class=caption>Only the available portion can be spent. The rest is time-locked in this example.</p>':'')+'</div>'
+}
+function balancePanel(){
+ const amount=n=>hiddenBalance?'••••':n+' NPT';
+ return '<div class=bill><small>Available · Neptune Cash</small><strong>'+amount(step>=3?won?'1.00':'2.00':'0.00')+'</strong>'+row('Pending',amount(step===1&&source&&source!=='Mining'?'2.00':'0.00'))+row('Time-locked',amount(won?'1.00':'0.00'))+btn(hiddenBalance?'Show balances':'Hide balances','hiddenBalance=!hiddenBalance;render()','plain')+'</div>'
+}
+function installHelp(){
+ return '<details><summary>Install TRIDENT</summary><p>On Android, open this demo in Chrome and choose Add to Home screen, then Install. On iPhone, use Share and Add to Home Screen in Safari.</p>'+(installPrompt?btn('Install demo','installApp()','wide'):'')+'<p class=caption id=offline>'+offlineText+'</p></details>'
+}
+async function installApp(){if(!installPrompt)return;const p=installPrompt;installPrompt=null;await p.prompt();render()}
+function render(){route();let h='';
+if(view===0||view===4){
+if(view===0&&!step)h='<small>Neptune Cash &nbsp; / &nbsp; First voyage</small><h1>Cross the <em>Line.</em></h1><p>Explore private digital cash. Receive Neptune Cash, explore mining and decide what to share.</p><p>At sea, you set out as a Pollywog and become a Shellback when you cross the equator. In TRIDENT, you earn that title when your wallet confirms its first native NPT receipt.</p><div class=actions>'+btn('Start your voyage &nbsp; →','step=1;render();window.scrollTo(0,0)')+btn('Why Shellback?','guide(6)','plain')+btn('✦ Compass NFTs','gallery()','plain')+'</div><p class=muted>Simulated payments and mining · No real funds or sign-up</p>';
+if(view===0&&step===1&&!source)h='<small>Demo wallet ready · Pollywog</small><h1>Receive your first <em>NPT.</em></h1><p>Any confirmed native NPT payment counts. Choose a source to try it.</p>'+['Wallet transfer','SafeTrade withdrawal','Mining'].map(s=>btn(s+' →',"choose('"+s+"')",'wide')).join('')+'<p class=muted>These examples move no funds. Base wNPT cannot be received here.</p>';
+if(view===0&&step===1&&source&&source!=='Mining')h='<small>Simulated · '+source+'</small><h1>Awaiting confirmation</h1>'+btn('Simulate confirmation →','confirmDemo()','gold wide')+'<p class=caption>'+(source==='SafeTrade withdrawal'?'A purchase on SafeTrade only counts once native NPT reaches your wallet. Never send Base wNPT to a Neptune address.':'A friend’s payment, a gift or a transfer from your other wallet all qualify once confirmed.')+'</p>';
+if((view===4&&step<2&&(!source||source==='Mining'))||(view===0&&step===1&&source==='Mining'))h='<small>Choose a six-hour simulation</small><h1>Rent a miner</h1><p id=status>Illustrative prices only. You could earn zero NPT.</p><label>Sample GPU<select onchange="rate=Number(this.value);if(remember)keepLog(true);render()"><option value="20">Single GPU · $0.20 / hour</option><option value="35" '+(rate===35?'selected':'')+'>Faster GPU · $0.35 / hour</option></select></label>'+row('Example cost cap',cost())+row('Charged today','$0.00')+btn('Start mining demo →','start()')+'<details><summary>Rental partners under review</summary><p>Clore.ai offers programmatic rentals. RentGPUPower allows mining only on approved marketplace machines. Its Compute API excludes mining. Neither provider is connected.</p></details>';
+if(step===1&&source&&(view===0||source==='Mining'&&view===4))h+=btn('← Change source',"source='';if(remember)keepLog(true);tab(0)",'plain');
+if(view===4&&step===1&&source&&source!=='Mining')h='<small>Mining simulator</small><h1>Payment pending</h1><p>Finish or change your simulated receipt first. This keeps your pending activity intact.</p>'+btn('Review receipt','tab(0)');
+if(view===4&&step>=3)h='<small>Mining · Practice</small><h1>Compare rental costs</h1><p>Explore a six-hour session. A rental can earn zero. Your first receipt and rank stay unchanged.</p><label>Sample hardware<select id=rig onchange="quoteDemo()"><option value=20>Single GPU · $0.20 / hour</option><option value=35>Faster GPU · $0.35 / hour</option></select></label><div class=bill id=estimate></div>'+btn('Review wallet','tab(1)','wide');
+if(step===2)h='<small>Simulated work · Live counter</small><h1>Mining in progress</h1><div class=hero id=work>0</div><p>Example guesses attempted</p>'+row('Simulated speed',(rate===20?'1,200':'1,900')+' guesses/s')+row('Remaining','<span id=seconds>06:00:00</span>')+row('Confirmed demo reward','0 NPT')+row('Example cost cap',cost())+btn('Simulate a confirmed reward','finish(true)')+btn('End with zero rewards','finish(false)','wide');
+if(view===0&&step>=3)h='<small>Neptune · Crossing the Line</small><h1>'+(step===4?'Golden Shellback':'You crossed the Line.')+'</h1><p>'+(step===4?'Welcome to the ranks of the Golden Shellbacks.':'You’re a Shellback. Your first native NPT receipt is confirmed in this demo.')+'</p>'+logPanel()+btn('View wallet & share card','tab(1)')+(hiddenBalance?'':'<details><summary>First receipt · 2.00 NPT</summary>'+row('Source',source)+row('Available',won?'1.00 NPT':'2.00 NPT')+row('Time-locked',won?'1.00 NPT':'0.00 NPT')+'</details>')+(step===4?dailyGuide():'');
+}
+if(view===0&&step>=1)h=balancePanel()+(step>=3?'<div class=tools>'+btn('Wallet','tab(1)','wide')+btn('Split Pay','tab(2)','wide')+'</div>':'')+h;
+if((view===0||view===4)&&step>0&&step<3)h+=saveChoice();
+if(view===1)h=!step?'<h1>Wallet</h1>'+btn('Start your voyage','tab(0)'):'<small>Demo wallet · '+rank()+'</small><h1>Wallet activity</h1>'+balancePanel()+activityPanel()+(step===1?btn(source?'Resume demo':'Receive NPT','tab(0)'):'')+btn('Request a payment →','tab(2)')+'<p class=muted>Send and swap are planned. This demo holds no keys.</p><details open><summary>Social card</summary><p>Only your rank and the demo label appear by default.</p>'+(won?'<label><input id=pl type=checkbox onchange="preview()"> Include illustrative session P&amp;L</label><p class=muted>Example only. One liquid NPT at a fictional $1 price minus '+cost()+' for a full rental. Locked rewards excluded.</p>':'')+'<p id=preview></p>'+btn('Save branded PNG','card()','wide')+'</details>';
 if(view===3)h='<small>King Neptune · '+rank()+'</small><h1>Meet your <em>crew.</em></h1><p>From your first wallet to your first crossing, six members of Neptune’s Court are here to help. Choose a portrait below for guidance.</p>'+btn('The story behind the ranks','guide(6)');
+if(view===3)h+='<div class=bill><small>Profile · '+rank()+'</small>'+btn('My wallet','tab(1)','wide')+btn('Compass collection','gallery()','wide')+(step>=3?btn(step===4?'Replay ceremony':'Continue Court checks',step===4?'ceremony()':'tab(0)','wide'):'')+(step?saveChoice():'')+'</div>'+installHelp()+btn('Reset demo',"$('erase').showModal()",'plain warn');
+if(view===1&&step===2)h+=btn('Resume mining','tab(4)','wide');
 if(view===1&&step<3)h+=btn('✦ Compass NFT collection','gallery()','treasureLink');
 if(view===1&&step>=3)h+=cabinet()+btn(step===3?'Continue Golden Shellback · '+passed+'/3':'View my rank','tab(0)','wide')+dailyGuide();
-$('panel').innerHTML=h;tick();preview()}
+$('panel').innerHTML=h;
+ if(view===4&&step>=3)quoteDemo();
+ tick();preview()
+}
+function quoteDemo(){
+ const total=Number($('rig').value)*6/100;
+ $('estimate').innerHTML=row('Maximum cost','$'+total.toFixed(2))+row('If no reward','−$'+total.toFixed(2))+row('Actual charge','$0.00')
+}
 function cardText(){return $('pl')?.checked?'Demo P&L  −$'+((rate*6-100)/100).toFixed(2):'Crossing the Line'}
 function preview(){if($('preview'))$('preview').textContent=rank()+' · '+cardText()+' · DEMO'}
 function card(){const c=document.createElement('canvas');c.width=1200;c.height=630;const x=c.getContext('2d');x.fillStyle='#031624';x.fillRect(0,0,1200,630);if($('scene').naturalWidth)x.drawImage($('scene'),-190,0,1512,630);const shade=x.createLinearGradient(0,0,890,0);shade.addColorStop(0,'#021421');shade.addColorStop(.56,'#021421cc');shade.addColorStop(1,'#02142100');x.fillStyle=shade;x.fillRect(0,0,1200,630);x.strokeStyle='#d3b276';x.strokeRect(19,19,1162,592);for(const [s,y,f,col] of [['♆   TRIDENT    /    NEPTUNE CASH',100,28,'#fadb9f'],[rank(),294,76,'#ffdea0'],[cardText(),372,44,'white'],['SIMULATION   •   NO REAL EARNINGS',555,21,'white']]){x.font=f+'px Georgia';x.fillStyle=col;x.fillText(s,70,y,580)}const a=document.createElement('a');a.href=c.toDataURL();a.download='Trident-demo.png';a.click()}
-restoreLog();setInterval(tick,250);tab(0)
+if(typeof window!=='undefined'){
+ window.addEventListener('popstate',e=>tab([0,1,2,3,4].includes(e.state?.trident)?e.state.trident:0,true));
+ window.addEventListener('pageshow',()=>tick());
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;if(view===3)render()});
+ if((location.protocol==='https:'||location.hostname==='localhost')&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{
+  offlineText='Demo available offline on this device. Save progress separately.';
+  if($('offline'))$('offline').textContent=offlineText
+ }).catch(()=>{offlineText='Offline access unavailable. Keep this browser online.';if($('offline'))$('offline').textContent=offlineText});
+}
+restoreLog();setInterval(tick,250);tab(0,true)
 </script></html>
 

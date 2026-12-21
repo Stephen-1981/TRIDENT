@@ -50,4 +50,37 @@ run("updatePass(6,'A','transfer');ownership=titles.map(record);restoreLog()");
 assert.equal(run('ownership[6].owner'),'B');assert.equal(run('ownership[6].used'),true);
 assert.equal(run('rank()'),'Golden Shellback');
 run('keepLog(false)');assert.equal(ctx.localStorage.data,null);
-test('tab(1)','Social card');assert.equal(run('cardText()'),'Crossing the Line');assert.equal(run('$(\'pl\').checked=true;cardText()'),'Demo P&L  −$1.10');test('tab(3)','Meet your');assert.ok(els.people.innerHTML.includes('Proteus'));run('tab(2)');assert.ok(els.pay.src.startsWith('blob:'));console.log('OK');fs.writeFileSync('outputs/Trident-Voyage.html',html)
+test('tab(1)','Social card');assert.equal(run('cardText()'),'Crossing the Line');assert.equal(run('$(\'pl\').checked=true;cardText()'),'Demo P&L  −$1.10');test('tab(3)','Meet your');assert.ok(els.people.innerHTML.includes('Proteus'));run('tab(2)');assert.ok(els.pay.src.startsWith('blob:'));
+// Mobile routes must preserve the saved journey, including pending and timed runs.
+run("step=1;source='';won=false;passed=0;extras.clear();choose('Wallet transfer');keepLog(true)");
+test("tab(4)",'Payment pending');
+run("start();source='';step=0;restoreLog()");
+assert.equal(run("source"),'Wallet transfer');
+assert.equal(run("step"),1);
+test('tab(1)','Awaiting confirmation');
+test('confirmDemo();confirmDemo()','You crossed');
+test('tab(1)','2.00 NPT available');
+run('hiddenBalance=true;render()');
+assert.ok(!els.panel.innerHTML.includes('2.00 NPT'));
+test('tab(0)','Show balances');
+assert.ok(!els.panel.innerHTML.includes('2.00 NPT'));
+run("keepLog(false);step=0;hiddenBalance=false;source='';tab(4);rate=35;start();keepLog(true)");
+const started=run('t0');
+run("step=0;source='';t0=0;rate=20;restoreLog();start()");
+assert.equal(run('t0'),started);
+assert.equal(run('rate'),35);
+test('tab(4)','Mining in progress');
+test('t0=Date.now()-21601000;tick()','Rent a miner');
+assert.equal(run('step'),1);
+assert.equal(JSON.parse(ctx.localStorage.data).stage,1);
+test('start();finish(true);finish(true)','You crossed');
+test("tab(1)",'1.00 NPT available');
+els.rig={value:'20'};
+test('tab(4)','Compare rental costs');
+assert.ok(els.estimate.innerHTML.includes('$1.20'));
+els.erase={close(){}};els.pay.removeAttribute=()=>{els.pay.src=''};
+test('resetDemo()','Pollywog');
+assert.equal(ctx.localStorage.data,null);
+assert.equal(run('step'),0);
+assert.equal(run('extras.size'),0);
+console.log('Voyage and mobile checks passed');fs.writeFileSync('outputs/Trident-Voyage.html',html)

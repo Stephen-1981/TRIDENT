@@ -25,7 +25,13 @@ Open `outputs/Trident-Voyage.html` in your browser. No package install, node syn
 | [Mining · GPU-01](CONTRIBUTING.md#gpu-01) | Model expiring quotes and spending caps | An offline phone or a second tap cannot start another paid session |
 | [Accessibility · UX-01](CONTRIBUTING.md#ux-01) | Test the voyage at narrow widths and large text | A tester can finish without a drag gesture or compulsory animation |
 
-**Current boundary** · v0.2.8 is a browser prototype. The separate local connector can request regtest addresses. Live payment detection, signing, production recovery, exchange execution, paid rentals and NFT issuance remain unverified or unbuilt. Never enter a seed phrase or send money to the demo.
+## Install the mobile web demo
+
+Open [TRIDENT](https://stephen-1981.github.io/TRIDENT/) in your phone browser. On Android, use Chrome’s menu and choose **Add to Home screen** or **Install app**. On iPhone, use Safari’s Share menu and **Add to Home Screen**. Options depend on the browser. Profile also shows installation guidance.
+
+**Offline use.** Open the app online once and let the offline cache finish. Launch the installed shortcut or bookmark the [app page](https://stephen-1981.github.io/TRIDENT/outputs/Trident-Voyage.html) for offline access. The repository root redirect, external documentation and private regtest batches are outside the cache. Use **Save my progress** to remember a pending transfer, active mining timer or earned rank on this device. **Profile → Reset demo** clears the local journey. A mining timer continues to age while the app is closed and expires without inventing a reward.
+
+**Current boundary** · v0.3.0 is an installable web prototype. A native Android package and physical-device verification remain outstanding. The separate local connector can request regtest addresses. Live payment detection, signing, production recovery, exchange execution, paid rentals and NFT issuance remain unverified or unbuilt. Never enter a seed phrase or send money to the demo.
 
 ## Architecture at a glance
 
@@ -41,6 +47,8 @@ flowchart TD
     E --> I["Public demo without addresses"]
 ```
 
+The [web app manifest](outputs/manifest.webmanifest) and [offline worker](outputs/sw.js) live next to the public demo. Serve over HTTPS or localhost for installation and caching. The [icon generator](work/icon.cjs) runs during the build. Bump the worker cache version when changing the offline file list.
+
 The browser never calls a wallet node. The optional CLI flow generates a separate HTML file locally. Keep that file private. See the [connector guide](work/README.md), [proposed production architecture](WHITEPAPER.md#proposed-production-architecture) and [contribution workflow](CONTRIBUTING.md).
 
 ![A sailor facing Neptune at the equator](work/hero.jpg)
@@ -53,7 +61,7 @@ Imagine opening one app on your phone, creating a wallet and choosing how to rec
 
 TRIDENT is Lion’s Share Group’s independent proposal for a flagship consumer app on Neptune Cash. Our aim is to make private, post-quantum digital cash approachable for people who have never run a node, operated a miner or held their own keys.
 
-> **Public prototype v0.2.8** · Try the journey without an account, installation or deposit. The browser demo simulates the wallet, mining and collectible ownership. Never enter a seed phrase or send funds to it. The native app and production services are proposed work.
+> **Public prototype v0.3.0** · Try the journey without an account, installation or deposit. The browser demo simulates the wallet, mining and collectible ownership. Never enter a seed phrase or send funds to it. The native app and production services are proposed work.
 
 ## Why build this for Neptune?
 
@@ -75,7 +83,7 @@ Our proposed measure of adoption is how many first-time recipients return to mak
 | **Mine** | Compare permitted GPU rentals, set a maximum spend, monitor work and reconcile payouts. | Run the simulator. Try both a confirmed reward and a session that earns zero. |
 | **Profile** | Manage recovery, privacy, notifications, Neptune’s Court, the collection and optional benefits. | Meet the guides, complete checks, inspect the compasses and export a rank card. |
 
-The live demo uses **Voyage, Wallet, Split Pay and Neptune’s Court**. The four destinations above describe the Android design.
+The mobile bottom bar now opens **Home, Pay, Mine and Profile**. Pay opens Split Pay. Mine offers a simulated first payout or a rental cost comparison after the crossing. Profile includes the Court, saved progress and the compass collection.
 
 ### Try the two journeys
 
@@ -126,8 +134,8 @@ The Golden Shellback card contains the artwork, demo rank and a common project l
 
 | Version | Deliverable | Test that matters |
 |---|---|---|
-| **0.2.8 · Live** | Browser experience and compass ceremony | Can a first-time visitor explain their balance and share safely? |
-| **0.3** | Installable Android demo | Can it resume on two physical phones without duplicate activity? |
+| **0.2.8** | Browser experience and compass ceremony | Can a first-time visitor explain their balance and share safely? |
+| **0.3.0 · Live web demo** | Four tabs, optional resume and offline caching. Native Android testing pending | Can it resume on two physical phones without duplicate activity? |
 | **0.4–0.5** | Wallet feasibility and two-device test payments | Can a restored wallet identify one payment out of two equal requests? |
 | **0.6–0.7** | Funding safeguards and remote rental trials | Can it block a wrong network, stale quote or duplicate booking? |
 | **0.8** | Closed beta and independent review | Can volunteer pairs repeat a payment without help? |

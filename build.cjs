@@ -6,3 +6,5 @@ fs.writeFileSync('outputs/Trident.html', render(null));
 require('./work/verify.cjs');
 
 require('./work/editions.cjs');
+
+require('./work/icon.cjs');
