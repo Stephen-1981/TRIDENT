@@ -6,7 +6,7 @@ An independent Lion’s Share Group prototype for exploring Neptune Cash.
 
 **Start here.** Download the [Voyage demo](outputs/Trident-Voyage.html) using GitHub’s Download raw file button and open it in a browser. It runs offline. You can also open [Split Pay](outputs/Trident.html) separately.
 
-## Voyage • v0.2.6
+## Voyage • v0.2.7
 
 Cross the Line with Neptune and six illustrated guides. Choose a portrait to explore mining costs, wallet safety, payment requests or sharing controls. The standalone build embeds both original illustrations from `work/hero.jpg` and `work/court.jpg`.
 
@@ -36,3 +36,17 @@ The first command tests Split Pay. The second exercises Voyage in a simulated DO
 - [QR generator](work/qr.js) includes its MIT licence.
 
 The optional Neptune connector is restricted to regtest. Live node operation and wallet scanning remain unverified. Keep generated request batches private. Never commit wallet data, credentials or rental keys.
+
+## Series 01 artwork
+
+Metal and gemstone names describe the artwork. The previews carry no physical assets.
+
+| Edition | Metal | Gemstone | Engraving |
+|---|---|---|---|
+| Safe Harbour | Sterling silver | Emerald | Anchor |
+| True North | Platinum | Aquamarine | Polaris |
+| Silent Running | Black rhodium | Amethyst | Whale flukes |
+| Fair Shares | Rose gold | Ruby | Merchant scales |
+| Tide Watch | Palladium | Sapphire | Breaking wave |
+| Steady Helm | Champagne gold | Citrine | Ship’s wheel |
+| Golden Shellback | 24k gold | Diamond | Royal trident |

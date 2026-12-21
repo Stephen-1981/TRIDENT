@@ -82,11 +82,11 @@ function restorePasses(data){
 }
 function gallery(i=6){
  selected=i;
- $('metal').textContent=['Emerald','Aquamarine','Amethyst','Coral','Sapphire','Amber','Midnight gold'][i]+'  ·  Drag to turn';
+ $('metal').textContent=regalia[i].slice(0,3).join('  ·  ');
  const modal=$('treasure');
  if(!modal.open)modal.showModal();
  $('titleNFT').textContent=titles[i];$('numberNFT').textContent='TRIDENT   /   SERIES 01   •   0'+(i+1)+' OF 07';
- $('dial').setAttribute('aria-label',titles[i]+' compass. Equator, latitude zero degrees, longitude 180 degrees.');
+ $('dial').setAttribute('aria-label',titles[i]+', '+$('metal').textContent+'. Drag to turn the compass. Equator, latitude zero degrees, longitude 180 degrees.');
  if(spin)spin.play(false);
  spin=compass($('dial'),i);
  $('dial').onstate=on=>$('pauseNFT').textContent=on?'Pause':'Spin';
