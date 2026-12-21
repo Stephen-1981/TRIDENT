@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
-const html=fs.readFileSync('work/voyage.html','utf8').replace('/*COMPASS*/',()=>fs.readFileSync('work/compass.js','utf8')).replace('HEROPIC',fs.readFileSync('work/hero.jpg').toString('base64')).replace('COURTPIC',fs.readFileSync('work/court.jpg').toString('base64')).replace('BASE64APP',fs.readFileSync('outputs/Trident.html').toString('base64'));
-const els={},ctx=vm.createContext({document:{getElementById:id=>els[id]??={innerHTML:''},querySelectorAll:()=>[]},setInterval(){},URL,Blob,atob});
+const html=fs.readFileSync('work/voyage.html','utf8').replace('/*COMPASS*/',()=>fs.readFileSync('work/compass.js','utf8')).replace('/*RECEIPTS*/',()=>fs.readFileSync('work/receipts.js','utf8')).replace('HEROPIC',fs.readFileSync('work/hero.jpg').toString('base64')).replace('COURTPIC',fs.readFileSync('work/court.jpg').toString('base64')).replace('BASE64APP',fs.readFileSync('outputs/Trident.html').toString('base64'));
+const els={calcMode:{setAttribute(){}},trackMode:{setAttribute(){}}},ctx=vm.createContext({document:{getElementById:id=>els[id]??={innerHTML:''},querySelectorAll:()=>[]},setInterval(){},URL,Blob,atob});
 function run(code){return vm.runInContext(code,ctx)}
 run(html.split('<script>')[1].split('</script>')[0]);
 function test(s,t){run(s);assert.ok(els.panel.innerHTML.includes(t),t);for(const [,a] of els.panel.innerHTML.matchAll(/on(?:click|change)="([^"]+)"/g))new Function(a)}
@@ -83,4 +83,24 @@ test('resetDemo()','Pollywog');
 assert.equal(ctx.localStorage.data,null);
 assert.equal(run('step'),0);
 assert.equal(run('extras.size'),0);
-console.log('Voyage and mobile checks passed');fs.writeFileSync('outputs/Trident-Voyage.html',html)
+
+// A malformed save cannot be interpreted as an earned receipt.
+for(const stage of [0,4,8,null,'3']){
+ ctx.localStorage.data=JSON.stringify({stage,source:'Mining',passed:0});
+ run('restoreLog()');assert.equal(run('step'),0)
+}
+ctx.localStorage.data=null;
+test('start();t0=Date.now()-21600100;finish(true)','Rent a miner');
+assert.equal(run('won'),false);
+run("tab(2);selectPay(true);simulateReceipt(1,'detected');simulateReceipt(1,'locked');simulateReceipt(1,'locked')");
+assert.equal(run('receiptEvents.length'),2);
+assert.equal(run('currentReceipts().rows[0].state'),'open');
+assert.equal(run('currentReceipts().available'),'0');
+for(const [,a] of els.settle.innerHTML.matchAll(/onclick="([^"]+)"/g))new Function(a);
+run("tab(3);tab(2);simulateReceipt(1,'available')");
+assert.equal(run('currentReceipts().available'),'4000000');
+run("simulateReceipt(1,'reversed')");
+assert.equal(run('currentReceipts().available'),'0');
+assert.equal(run('rank()'),'Pollywog');
+run('resetDemo()');assert.equal(run('receiptEvents.length'),0);
+console.log('Voyage, mobile and receipt checks passed');fs.writeFileSync('outputs/Trident-Voyage.html',html)

@@ -57,10 +57,36 @@ nav button{display:flex;align-items:center;justify-content:center;gap:7px;min-he
  .brand{font-size:17px;letter-spacing:3px}.tag{font-size:9px;padding:5px 8px}
  .actions .plain{min-height:44px}html{scroll-padding-bottom:100px}
 }
+#payments{max-width:720px;margin:0 auto 14px}.payHead h1{font:normal clamp(32px,7vw,48px) Georgia;letter-spacing:-1px;margin:5px 0 16px}
+.switcher{display:flex;background:#041321;border:1px solid #365267;padding:4px;border-radius:16px}
+.switcher button{flex:1;background:none;border:0;color:#b4cad8;padding:8px 4px;min-height:46px}
+.switcher button[aria-pressed=true]{background:#144054;color:#ffdb97;border:1px solid #40738a;border-radius:12px}
+#settle .bill{margin:12px 0;padding:16px}#settle p{font-size:15px;line-height:1.45;margin:10px 0}
+#settle .ticket{border-top:1px solid #365267;margin-top:14px;padding-top:14px}
+#settle .ticket h2{font:22px Georgia;margin:0 0 4px}
+#settle .pair{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#settle .pair b{color:#ffdb97}#settle .ticket span{color:#8de5d3;font-size:14px}
+#settle .secondary{color:#acc4d1;font-size:13px}#settle .wide{margin:10px 0 2px}
+#settle #receiptMsg{border-left:2px solid #e5bc7d;padding-left:12px;color:#e2eef2}
+#settle .plain{padding:6px 8px}
+@media(max-width:760px){
+ #settle .bill{padding:10px 14px;margin:8px 0}
+ #settle .ticket{margin-top:7px;padding-top:9px}
+ #settle .ticket h2{font-size:20px;margin:0}
+ #settle .ticket span{display:block;font-size:13px}
+ #settle .wide{min-height:46px;padding:9px;margin:5px 0 0}
+ #settle strong{font-size:27px}#settle .row{padding:4px 0}
+ #settle p{font-size:14px;margin:8px 0}
+ #payments .payHead h1{font-size:30px;margin-bottom:10px}
+}
 </style>
 <header><div class=brand><svg viewBox="0 0 40 50" aria-hidden=true><path fill="#f7d28d" d="M20 0l7 14-5-3v17c8-1 11-5 11-13l-5 3 6-13 6 14-4-3q0 13-14 16v4h4v3h-4v7l-2 4-2-4v-7h-4v-3h4v-4Q4 29 4 16l-4 3L6 5l6 13-5-3c0 8 3 12 11 13V11l-5 3z"/></svg><div>TRIDENT<small>Neptune Cash</small></div></div>
 <nav aria-label="App"><button onclick="tab(0)"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11L12 3L21 11V21H15V14H9V21H3Z"/></svg>Home</button><button onclick="tab(2)"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8H20M15 3L20 8L15 13M21 16H4M9 11L4 16L9 21"/></svg>Pay</button><button onclick="tab(4)"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19L15 7M8 4Q18 3 21 15L15 9Z"/></svg>Mine</button><button onclick="tab(3)"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 7A4 4 0 1 1 8 7A4 4 0 1 1 16 7ZM4 21C4 12 20 12 20 21Z"/></svg>Profile</button></nav><span class=tag>Demo mode</span></header>
 <main><section id=deck><img id=scene alt="A sailor faces Neptune at the equator"><article id=panel></article></section>
+<section hidden id=payments aria-label="Payment tools">
+<div class=payHead><small>TRIDENT &nbsp; / &nbsp; Payments</small><h1>Split the bill</h1>
+<div class=switcher><button id=calcMode onclick="selectPay(false)">Calculator</button><button id=trackMode onclick="selectPay(true)">Track receipts</button></div></div>
+<div hidden id=settle></div></section>
 <iframe hidden id=pay title="Split Pay demo" sandbox="allow-scripts allow-downloads"></iframe>
 <div id=route class=route></div><section id=guides><div class=heading><h2>Neptune’s Court</h2><span>Choose a guide to learn more</span></div><div class=court id=people></div></section>
 <dialog id=induction aria-labelledby=honour>
@@ -74,7 +100,7 @@ nav button{display:flex;align-items:center;justify-content:center;gap:7px;min-he
 <button class=wide onclick="leaveCourt(true)">Inspect the compass</button>
 <button class=plain onclick="leaveCourt(false)">Return to voyage</button>
 <div class=fine id=shareResult role=status></div></dialog>
-<footer>v0.3.0 · <a style="color:#ffda95" href="https://github.com/Stephen-1981/TRIDENT/blob/main/WHITEPAPER.md" target="_blank" rel="noopener noreferrer">TRIDENT whitepaper</a> · Lion’s Share Group · Independent Neptune Cash prototype · All mining and payments are simulated. Progress stays in this session unless you save it.</footer></main>
+<footer>v0.3.1 · <a style="color:#ffda95" href="https://github.com/Stephen-1981/TRIDENT/blob/main/WHITEPAPER.md" target="_blank" rel="noopener noreferrer">TRIDENT whitepaper</a> · Lion’s Share Group · Independent Neptune Cash prototype · All mining and payments are simulated. Progress stays in this session unless you save it.</footer></main>
 <dialog id=treasure aria-labelledby=titleNFT>
 <button class=close aria-label="Close gallery" onclick="$('treasure').close()">×</button>
 <small id=numberNFT></small><h2 id=titleNFT></h2>
@@ -109,6 +135,7 @@ function route(){
 }
 let source='';
 /*COMPASS*/
+/*RECEIPTS*/
 const titles=['Safe Harbour','True North','Silent Running','Fair Shares','Tide Watch','Steady Helm','Golden Shellback'];
 const record=()=>({owner:'A',used:false});
 let ownership=titles.map(record),selected=6,spin;
@@ -187,6 +214,7 @@ function saveChoice(){
 function resetDemo(){
  try{localStorage.removeItem(logKey)}catch{if(remember){note='Browser storage unavailable. Reset was not completed.';$('erase').close();render();return}}
  $('erase').close();step=passed=elapsed=t0=0;source=note='';remember=won=false;rate=20;extras.clear();ownership=titles.map(record);hiddenBalance=false;
+ tracking=false;receiptEvents=[];receiptMsg='';
  if($('pay').src){URL.revokeObjectURL($('pay').src);$('pay').removeAttribute('src')}
  tab(0,true)
 }
@@ -199,6 +227,9 @@ function restoreLog(){
   step=data.stage;source=data.source;remember=true;rate=data.rate===35?35:20;t0=step===2?data.start:0;return
  }
  if(!data.source)return;
+ // Older logs without a stage were saved only after a confirmed receipt.
+ if(data.stage!==undefined&&data.stage!==(data.passed===3?4:3))return;
+ if(data.stage===undefined&&('start' in data||'rate' in data))return;
  rate=data.rate===35?35:20;
  source=data.source;won=source==='Mining';passed=data.passed;step=passed===3?4:3;remember=true;extras=new Set(step===4&&Array.isArray(data.badges)?data.badges.filter(i=>[3,4,5].includes(i)):[]);restorePasses(data.passes);
  }catch{}
@@ -290,6 +321,40 @@ const cost=()=>'$'+(rate*6/100).toFixed(2),rank=()=>step===4?'Golden Shellback':
 const btn=(label,action,style='gold')=>'<button class="'+style+'" onclick="'+action+'">'+label+'</button>';
 const row=(k,v)=>'<div class=row><span>'+k+'</span><b>'+v+'</b></div>';
 let hiddenBalance=false,installPrompt=null,offlineText='Offline access requires a first visit online. Save progress separately.';
+// Sandbox events never affect the voyage balance, rank or collectible owners.
+let tracking=false,receiptEvents=[],receiptMsg='';
+const crewRequests=['A','B'].map(id=>({id,destination:'fixture-'+id,amountUnits:'4000000'}));
+function selectPay(track){
+ tracking=track;
+ $('pay').hidden=view!==2||track;$('settle').hidden=view!==2||!track;
+ for(const id of ['calcMode','trackMode'])$(id).setAttribute('aria-pressed',String(track===(id==='trackMode')));
+ if(track)drawReceipts()
+}
+function currentReceipts(){return matchReceipts(crewRequests,receiptEvents)}
+function simulateReceipt(index,stage){
+ if(!tracking||view!==2||!crewRequests[index])return;
+ const previous=currentReceipts().rows[index].state;
+ const allowed={open:['detected'],detected:['locked'],locked:['available','reversed'],available:['reversed'],reversed:['detected']};
+ if(!allowed[previous]?.includes(stage))return;
+ const r=crewRequests[index];
+ receiptEvents.push({network:'regtest',destination:r.destination,amountUnits:r.amountUnits,
+ outputId:'fixture-output-'+r.id,sequence:receiptEvents.length+1,seenAt:1,
+ state:['available','locked'].includes(stage)?'confirmed':stage,locked:stage==='locked'});
+ receiptMsg='Request '+r.id+' · '+({detected:'Seen but not confirmed. Nothing is spendable yet.',locked:'Confirmed and locked. The request is settled, but the funds cannot be spent.',available:'Unlocked. The 4 NPT can now be spent in this example.',reversed:'Reopened. The reversed payment no longer counts.'})[stage];
+ drawReceipts(index)
+}
+function drawReceipts(focus){
+ const result=currentReceipts(),settled=result.rows.filter(r=>['locked','available'].includes(r.state)).length;
+ const labels={open:'Waiting',detected:'Pending',locked:'Confirmed · locked',available:'Confirmed · available',reversed:'Reopened'};
+ const steps={open:['Detect payment','detected'],detected:['Confirm and lock','locked'],locked:['Unlock 4 NPT','available'],available:['Simulate reversal','reversed'],reversed:['Detect again','detected']};
+ $('settle').innerHTML='<p>You paid 12 NPT for three. Two friends each owe you 4 NPT.</p><div class=bill><small>Practice · Simulated</small><strong>'+settled+' of 2 settled</strong>'+row('Available now',String(BigInt(result.available)/1000000n)+' NPT')+row('Time-locked',result.rows.filter(r=>r.state==='locked').length*4+' NPT')+
+ result.rows.map(({id,state},i)=>{
+  const [title,next]=steps[state];
+  return '<div class=ticket><div class=pair><h2>Request '+id+'</h2><b>4 NPT</b></div><span>'+labels[state]+'</span><button class=wide id=advance'+i+' aria-label="'+title+' for request '+id+'" onclick="simulateReceipt('+i+',\''+next+'\')">'+title+'</button></div>'
+ }).join('')+'</div><p id=receiptMsg role=status>'+(receiptMsg||'Try request B first. Watch which request changes when two people owe the same amount.')+'</p><button class=plain onclick="resetReceipts()">Restart example</button><p class=secondary>Simulated payment events only. A reversal models a change in chain history. It does not cancel a real payment. Reloading clears this practice bill.</p>';
+ if(focus!==undefined)$('advance'+focus)?.focus?.({preventScroll:true})
+}
+function resetReceipts(){receiptEvents=[];receiptMsg='';drawReceipts()}
 function tab(n,back=false){
  if(typeof window!=='undefined'){
   if(!back&&view!==n)history.pushState({trident:n},'');
@@ -302,13 +367,16 @@ function tab(n,back=false){
   b.className=active?'active':'';
   if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')
  });
- $('deck').hidden=n===2;$('pay').hidden=n!==2;
+ $('deck').hidden=n===2;$('payments').hidden=n!==2;$('pay').hidden=n!==2||tracking;
+ if(n===2)selectPay(tracking);
 if(n===2&&!$('pay').src)$('pay').src=URL.createObjectURL(new Blob([Uint8Array.from(atob('BASE64APP'),c=>c.charCodeAt(0))],{type:'text/html;charset=utf-8'}));render()}
 function start(){
  if(step>1||source&&source!=='Mining')return;
  source='Mining';t0=Date.now();step=2;if(remember)keepLog(true);tab(4)
 }
-function finish(result){if(step!==2)return;elapsed=Math.floor((Date.now()-t0)/1000);won=result;step=result?3:1;if(remember)keepLog(true);if(result)tab(0);else render();if(!result&&(view===0||view===4))$('status').textContent='Session ended with zero rewards. A rental can cost more than it earns.'}
+function finish(result){if(step!==2)return;elapsed=Math.floor((Date.now()-t0)/1000);
+ result=result===true&&elapsed>=0&&elapsed<21600;
+ won=result;step=result?3:1;if(remember)keepLog(true);if(result)tab(0);else render();if(!result&&(view===0||view===4))$('status').textContent='Session ended with zero rewards. A rental can cost more than it earns.'}
 function tick(){if(step!==2)return;const s=Math.max(0,(Date.now()-t0)/1000);if(s>=21600){finish(false);return}if((view===0||view===4)&&$('seconds'))$('seconds').textContent=new Date(1000*Math.ceil(21600-s)).toISOString().slice(11,19);if((view===0||view===4)&&$('work'))$('work').textContent=Math.floor(s*(rate===20?1200:1900)).toLocaleString('en-GB')}
 function activityPanel(){
  const label=step===2?'Mining in progress':step>=3?'Confirmed':source&&source!=='Mining'?'Awaiting confirmation':'Ready to receive';
