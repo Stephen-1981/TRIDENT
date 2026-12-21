@@ -16,7 +16,7 @@ for(const source of ['Wallet transfer','SafeTrade withdrawal']){
 }
 run("choose('wNPT');confirmDemo()");assert.equal(run('rank()'),'Pollywog');
 test("choose('Mining')",'Rent a miner');test('start()','Mining in progress');test('finish(false)','Rent a miner');test('rate=35;start();finish(true)','You crossed');assert.equal(run('rank()'),'Shellback');
-test('answerLesson(0,1)','Royal Doctor');assert.equal(run('passed'),0);
+run('answerBadge(3,0)');assert.equal(run('extras.size'),0);test('answerLesson(0,1)','Royal Doctor');assert.equal(run('passed'),0);
 ctx.localStorage={data:null,getItem(){return this.data},setItem(k,v){this.data=v},removeItem(){this.data=null}};
 test('keepLog(true);answerLesson(0,0);answerLesson(0,0)','Triton');
 assert.equal(run('passed'),1);
@@ -24,5 +24,12 @@ test('passed=0;restoreLog();render()','1 of 3');
 test('answerLesson(1,1)','Proteus');
 test('answerLesson(2,0)','Golden Shellback');
 assert.equal(run('rank()'),'Golden Shellback');
+assert.ok(els.panel.innerHTML.includes('3 / 6'));
+els.story={open:false,showModal(){this.open=true}};
+run('inspectBadge(3);answerBadge(3,1)');assert.equal(run('extras.size'),0);
+test('answerBadge(3,0);answerBadge(3,0)','4 / 6');
+test('answerBadge(4,1);answerBadge(5,1)','6 / 6');
+assert.equal(run('rank()'),'Golden Shellback');
+test('extras.clear();restoreLog();render()','6 / 6');
 run('keepLog(false)');assert.equal(ctx.localStorage.data,null);
 test('tab(1)','Social card');assert.equal(run('cardText()'),'Crossing the Line');assert.equal(run('$(\'pl\').checked=true;cardText()'),'Demo P&L  −$1.10');test('tab(3)','Meet your');assert.ok(els.people.innerHTML.includes('Proteus'));run('tab(2)');assert.ok(els.pay.src.startsWith('blob:'));console.log('OK');fs.writeFileSync('outputs/Trident-Voyage.html',html)

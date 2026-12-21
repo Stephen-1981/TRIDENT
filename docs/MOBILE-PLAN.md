@@ -1,10 +1,10 @@
 # TRIDENT | Mobile product plan
 
-**Working draft 0.3 · 21 December 2026 · Lion’s Share Group**
+**Working draft 0.4 · 21 December 2026 · Lion’s Share Group**
 
 **Cross the Line.** Give someone new to Neptune Cash a way to receive private digital cash, see what they can spend and make their first payment from a phone. Let them explore mining without committing money.
 
-**Starting position.** Voyage v0.2.3 is an offline HTML concept. Split Pay includes a separate experimental regtest connector. The project has no production wallet, verified settlement, exchange connection, paid GPU integration or mobile store build. Keep the demo accessible while building the mobile app.
+**Starting position.** Voyage v0.2.4 is an offline HTML concept. Split Pay includes a separate experimental regtest connector. The project has no production wallet, verified settlement, exchange connection, paid GPU integration or mobile store build. Keep the demo accessible while building the mobile app.
 
 **Proposed first audience.** Existing NPT community members willing to test with a second person, including someone who has never used Neptune. The first useful action should work without an exchange account, a GPU or knowledge of naval tradition.
 
@@ -23,6 +23,19 @@
 **Agreed goal.** Every active Shellback should be able to reach Golden Shellback within the first 30 days. Unlock immediately on completion. No deadline, streak, minimum balance, further payment, mining, invitation or public post. The badge has no cash value.
 
 **Current prototype.** After the first simulated receipt, complete three retryable Court checks. Royal Doctor covers recovery phrase safety, Triton covers native NPT versus Base wNPT and Proteus covers sharing a rank without financial details. These are learning checks, not verification of a real wallet backup. Show progress, allow optional local saving and offer deletion. Daily guidance rotates independently of visits. Demo progress cannot confer real wallet privileges.
+
+**Rank ceiling agreed.** Pollywog → Shellback → Golden Shellback. Further achievements are private collectibles. [Naval tradition](https://www.history.navy.mil/content/history/nhhc/news-and-events/news/2021/nhm-101221.html) associates Golden Shellback with the equator and International Date Line. The checks and badges are TRIDENT adaptations.
+
+| Milestone | Badge | Requirement |
+|---|---|---|
+| Court check | Safe Harbour | Protect the recovery phrase |
+| Court check | True North | Identify native NPT |
+| Court check | Silent Running | Choose private sharing |
+| Optional after Gold | Fair Shares | Divide a crew bill |
+| Optional after Gold | Tide Watch | Identify available funds |
+| Optional after Gold | Steady Helm | Calculate a rental cost |
+
+Collect in any order after Gold. No fees, time limit, public ledger, real transactions or purchases. Opt-in storage remembers progress on this device. Badge information stays off shared cards.
 
 **Habit design.** Adapted from Nir Eyal’s [Hooked Model](https://www.nirandfar.com/download/hooked-workbook.pdf).
 
