@@ -1,14 +1,16 @@
 # TRIDENT | Mobile product plan
 
-**Working draft 0.5 · 21 December 2026 · Lion’s Share Group**
+**Working draft 0.6 · 21 December 2026 · Lion’s Share Group**
 
 **Cross the Line.** Give someone new to Neptune Cash a way to receive private digital cash, see what they can spend and make their first payment from a phone. Let them explore mining without committing money.
 
-**Starting position.** Voyage v0.2.7 is an offline HTML concept. Split Pay includes a separate experimental regtest connector. The project has no production wallet, verified settlement, exchange connection, paid GPU integration or mobile store build. Keep the demo accessible while building the mobile app.
+**Starting position.** Voyage v0.2.8 is an offline HTML concept. Split Pay includes a separate experimental regtest connector. The project has no production wallet, verified settlement, exchange connection, paid GPU integration or mobile store build. Keep the demo accessible while building the mobile app.
 
 **Proposed first audience.** Existing NPT community members willing to test with a second person, including someone who has never used Neptune. The first useful action should work without an exchange account, a GPU or knowledge of naval tradition.
 
-## Decisions for Stephen
+[Whitepaper](../WHITEPAPER.md) · [Public prototype](https://stephen-1981.github.io/TRIDENT/)
+
+## Product decisions
 
 | Decision | Working choice pending feedback | Why it matters |
 |---|---|---|
@@ -16,9 +18,11 @@
 | Platform | Android closed pilot, then iOS | Lets us test one native integration before paying for a second release path |
 | Shellback milestone · agreed | First confirmed positive receipt of native NPT from any legitimate source | Wallet transfers, gifts, merchant payments, exchange withdrawals and mining payouts qualify equally. No minimum beyond a positive amount. |
 | Business model | Free core wallet. Evaluate disclosed rental commission later | No speculative token, paid rank or forced rental |
-| Delivery | No paid services or real funds in the initial build | Any spending, partner outreach or public release is a separate decision |
+| Delivery | No paid services or real funds in the initial build | Any spending, partner outreach or production release is a separate decision |
 
-**Receipt rule.** Use wallet-confirmed incoming native NPT, independent of sender identity. No exchange purchase alone, pending payment, change output, duplicate event or Base wNPT counts. Keep demo and test ranks separate from real activity. Recompute eligibility after chain reversals.\n\n## Golden Shellback and repeat use
+**Receipt rule.** Use wallet-confirmed incoming native NPT, independent of sender identity. No exchange purchase alone, pending payment, change output, duplicate event or Base wNPT counts. Keep demo and test ranks separate from real activity. Recompute eligibility after chain reversals.
+
+## Golden Shellback and repeat use
 
 **Agreed goal.** Every active Shellback should be able to reach Golden Shellback within the first 30 days. Unlock immediately on completion. No deadline, streak, minimum balance, further payment, mining, invitation or public post. The badge has no cash value.
 
@@ -56,7 +60,7 @@ Collect in any order after Gold. No fees, time limit, public ledger, real transa
 | Variable reward | Different Court tips rotate by date. Badge requirements stay predictable. | Vary advice by relevant wallet state, never randomise monetary rewards. |
 | Investment | Save progress on this device and resume. | Let users choose a favourite shortcut and privacy settings. Keep the data local. |
 
-**Growth experiment.** Offer the rank-only share card after completion. No automatic posting, referral payout or forced contact access. Test whether a recipient understands how to try the demo using a generic project link once an official destination exists. Never embed wallet identifiers. No external tracking added.
+**Growth experiment.** Offer the rank-only share card after completion. No automatic posting, referral payout or forced contact access. Test whether a recipient understands how to try the demo using a generic project link to the [public demo](https://stephen-1981.github.io/TRIDENT/). Never embed wallet identifiers. No external tracking added.
 
 **Pilot measures.** Of testers who reach Shellback, record how many complete the checks within 30 days, how many return for a useful task on days 7 and 30, and where people stop. Use voluntary feedback. Proposed target is at least 8 of 10 completing without assistance. A one-session completion is valid. Track repeat use separately.
 
