@@ -2,7 +2,7 @@
 ## A mobile home for Neptune Cash
 
 **Product and engineering whitepaper · Edition 1.2 · 21 December 2026**  
-Lion’s Share Group · Independent project · Public prototype v0.3.2
+Lion’s Share Group · Independent project · Public prototype v0.3.3
 
 [Try the demo](https://stephen-1981.github.io/TRIDENT/) · [Build and tests](README.md#development) · [Mobile specification](docs/MOBILE-PLAN.md) · [Integration checks](docs/ASSET-ROUTES.md)
 
@@ -51,7 +51,7 @@ The design has three actions. **Send** reviews the recipient, amount, fee and re
 | Mining | Simulated work counter, capped example cost and zero-reward outcome | Compare eligible remote hosts, authorise a capped rental, monitor performance and verify payouts |
 | Markets | Illustrative exchange withdrawal and wrong-network guidance | Verified funding routes and optional partner quotes for swaps |
 | Portfolio | Sample wallet figures and optional demo P&L card | Time series, cost basis, net rental result, private export and explicit sharing controls |
-| Court | Seven characters, three checks, optional challenges, ceremony and cards | Local learning history, contextual support and opt-in reminders |
+| Court | Contextual help, seven characters, three checks, optional challenges, ceremony and cards | Local learning history and opt-in reminders |
 | Collectibles | Seven interactive compass designs, mock transfers and one-use discounts | Opt-in native Neptune issuance and trading when support and verification are ready |
 
 ## 2. A phone-first wallet
@@ -78,6 +78,8 @@ The interface must work with large text, one hand, reduced motion and a screen r
 Keep one prominent action per screen. A new wallet opens on Receive. A returning user sees spendable NPT first. A current rental adds one compact status row. An upcoming unlock opens an explanation only when selected. Market charts, address details and performance calculations stay a tap away. Give users a plain-language mode that omits character dialogue. Measure the extra taps and errors caused by each feature before keeping it on Home.
 
 ## 3. Neptune’s Court and the first 30 days
+
+The Court answers one question at a time. Tap **?** in Mine to see the cost of a run with zero payout, or in the wallet to understand which funds are available. Profile holds the full directory, optional checks and badges. Essential warnings stay in the transaction flow even if the user never opens a guide.
 
 The [naval Crossing the Line tradition](https://www.history.navy.mil/content/history/nhhc/news-and-events/news/2021/nhm-101221.html) gives the experience its vocabulary. At sea the crossing is geographic. TRIDENT adapts it to a wallet journey. The engraved position **00° 00′ latitude · 180° 00′ longitude** marks the equator and the 180th meridian. It never records the user’s location.
 
@@ -303,7 +305,7 @@ Versions express sequence. Dates depend on evidence. Payments can advance while 
 
 | Stage | Deliverable | Exit test |
 |---|---|---|
-| **0.3.2 · Public prototype** | Browser voyage, simulator, Send, Receive, Swap previews, Court, compass gallery, replayable induction and rank card | Run automated checks, inspect narrow layouts and collect voluntary feedback |
+| **0.3.3 · Public prototype** | Browser voyage, simulator, Send, Receive, Swap previews, Court, compass gallery, replayable induction and rank card | Run automated checks, inspect narrow layouts and collect voluntary feedback |
 | **0.3 · Android demo** | Installable four-tab app with persistent demo labelling and accessible controls | Test two physical phones including one lower-spec model. Resume without duplicated activity |
 | **0.4 · Wallet feasibility** | Compare embedded and external signing on an isolated local test network | Demonstrate create, restore and sync. Publish resource measurements and the trust model |
 | **0.5 · Payments** | Two independent wallets, requests, QR fallback and payment reconciliation | Correctly settle equal payments to separate addresses. Pass lock, replay, offline, reversal and recovery scenarios |

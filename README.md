@@ -37,7 +37,7 @@ Open [TRIDENT](https://stephen-1981.github.io/TRIDENT/) in your phone browser. O
 
 **Offline use.** Open the app online once and let the offline cache finish. Launch the installed shortcut or bookmark the [app page](https://stephen-1981.github.io/TRIDENT/outputs/Trident-Voyage.html) for offline access. The repository root redirect, external documentation and private regtest batches are outside the cache. Use **Save my progress** to remember a pending transfer, active mining timer or earned rank on this device. **Profile → Reset demo** clears the local journey. A mining timer continues to age while the app is closed and expires without inventing a reward.
 
-**Current boundary** · v0.3.2 is an installable web prototype. A native Android package and physical-device verification remain outstanding. The separate local connector can request regtest addresses. Live payment detection, signing, production recovery, exchange execution, paid rentals and NFT issuance remain unverified or unbuilt. Never enter a seed phrase or send money to the demo.
+**Current boundary** · v0.3.3 is an installable web prototype. A native Android package and physical-device verification remain outstanding. The separate local connector can request regtest addresses. Live payment detection, signing, production recovery, exchange execution, paid rentals and NFT issuance remain unverified or unbuilt. Never enter a seed phrase or send money to the demo.
 
 ## Architecture at a glance
 
@@ -65,7 +65,7 @@ Imagine opening one app on your phone, creating a wallet and choosing how to rec
 
 TRIDENT is Lion’s Share Group’s independent proposal for a flagship consumer app on Neptune Cash. Our aim is to make private, post-quantum digital cash approachable for people who have never run a node, operated a miner or held their own keys.
 
-> **Public prototype v0.3.2** · Try the journey without an account, installation or deposit. The browser demo simulates the wallet, mining and collectible ownership. Never enter a seed phrase or send funds to it. The native app and production services are proposed work.
+> **Public prototype v0.3.3** · Try the journey without an account, installation or deposit. The browser demo simulates the wallet, mining and collectible ownership. Never enter a seed phrase or send funds to it. The native app and production services are proposed work.
 
 ## Why build this for Neptune?
 
@@ -106,15 +106,17 @@ In the naval Crossing the Line tradition, a sailor’s first equator crossing is
 
 **Gold is achievable in the first 30 days, even on day one.** No purchase, balance threshold, daily streak, referral or mining rental is required. There is no expiry. Pending transfers, change and Base wNPT do not count as a native receipt.
 
-### Meet the Court
+### Try contextual help on mobile
+
+Select the faster GPU in **Mine** and tap **?**. Davy Jones shows the six-hour cost if the miner earns nothing. Change the GPU and compare. Open **Profile → Neptune’s Court** to browse all six questions and the story behind the ranks.
 
 | Guide | Where they help |
 |---|---|
 | Royal Bears | First steps, wallet setup and optional challenges |
-| Royal Doctor | Wallet health, backup and recovery |
-| Davy Jones | Rental costs, alerts and what happens when a run fails |
+| Royal Doctor | Practise spotting a recovery phrase scam |
+| Davy Jones | Hourly cost and six-hour exposure with no payout |
 | Neptune | Crossing the Line and the Golden Shellback ceremony |
-| Queen Amphitrite | Savings, locked rewards and the difference between value and available cash |
+| Queen Amphitrite | Available, pending and locked NPT |
 | Triton | Sending, receiving and choosing the correct network |
 | Proteus | Private sharing and protection against accidental disclosure |
 
@@ -122,7 +124,7 @@ In the naval Crossing the Line tradition, a sailor’s first equator crossing is
 
 ![Series 01 showing the seven TRIDENT compass finishes, stones and maritime engravings](docs/Trident-Series-01.png)
 
-The reverse of each compass carries **00° 00′ latitude · 180° 00′ longitude**, the ceremonial meeting of the equator and the 180th meridian. No GPS location is collected. Open **Compass NFTs** in the demo to spin and flip all seven editions.
+The reverse of each compass carries **00° 00′ latitude · 180° 00′ longitude**, the ceremonial meeting of the equator and the 180th meridian. No GPS location is collected. Open **Compass collection** in the demo to spin and flip all seven editions.
 
 **The achievement stays with the sailor. The collectible can change hands.** The proposed native Neptune NFT carries eligible unused benefits to its new owner. A buyer cannot acquire someone else’s earned rank or redeem a spent discount twice. The current collection is interactive artwork with simulated transfers. We will wait for verified native Neptune support. There is no substitute mint on Base.
 
@@ -139,7 +141,7 @@ The Golden Shellback card contains the artwork, demo rank and a common project l
 | Version | Deliverable | Test that matters |
 |---|---|---|
 | **0.2.8** | Browser experience and compass ceremony | Can a first-time visitor explain their balance and share safely? |
-| **0.3.2 · Live web demo** | Three-action wallet, optional resume and offline caching. Native Android testing pending | Can it resume on two physical phones without duplicate activity? |
+| **0.3.3 · Live web demo** | Contextual help, three-action wallet, optional resume and offline caching. Native Android testing pending | Can it resume on two physical phones without duplicate activity? |
 | **0.4–0.5** | Wallet feasibility and two-device test payments | Can a restored wallet identify one payment out of two equal requests? |
 | **0.6–0.7** | Funding safeguards and remote rental trials | Can it block a wrong network, stale quote or duplicate booking? |
 | **0.8** | Closed beta and independent review | Can volunteer pairs repeat a payment without help? |

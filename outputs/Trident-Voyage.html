@@ -17,12 +17,12 @@ h1,h2,h3{font-family:Georgia,serif;font-weight:400;margin:0;line-height:1.08}h1{
 p{color:#c4d5e2;margin:10px 0 18px;max-width:440px}.home p{font-size:17px;max-width:420px;text-wrap:pretty}.home small:before{content:'✦';margin-right:10px}.actions{gap:22px;flex-wrap:wrap}button.gold{background:linear-gradient(115deg,#ffe7ae,#f3ba62);color:#10212d;border:1px solid #ffe9b6;padding:14px 24px;font-weight:700;box-shadow:0 4px 22px #efa3351c;margin:8px 0}button.gold:hover{background:#ffedc4}.plain{color:#ffdfa6;text-decoration:underline;text-underline-offset:5px}.muted,footer,.home p.muted{font-size:13px;color:#a1bbcc;margin:8px 0 0}
 .route{gap:14px;padding:22px 4%;background:#0a2132;border-radius:14px;margin:14px 0;border:1px solid var(--line)}.step{gap:14px}.step svg{width:25px;height:25px}.medal{display:grid;place-items:center;color:#91aabd;width:46px;height:46px;border:1px solid #385469;border-radius:50%;background:#081b2b}.current .medal,.done .medal{color:var(--gold);border-color:#e0ac61;background:#453824}.step small{font-size:10px;color:#8ba8bd;letter-spacing:1.45px}.current small,.done small{color:var(--gold)}.step b{display:block;font:19px Georgia;white-space:nowrap}.route i{height:1px;flex:1;background:linear-gradient(90deg,#806849,#395668);max-width:100px}
 .heading{margin:34px 0 18px}h2{font-size:32px}.heading span{color:var(--muted);font-size:14px}
-.court{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}.person{padding:0;overflow:hidden;position:relative;text-align:left;border-radius:13px;background:#081c2d;border-color:#32495c}.face{display:block;aspect-ratio:1;background:var(--crew) var(--pos)/300% 200%}.person .face{mask-image:linear-gradient(black 65%,transparent)}.person div{padding:0 12px 16px;position:relative;margin-top:-22px;text-align:center}.person b{font:19px Georgia;display:block;color:#ffdfac}.person span{display:block;font:13px 'Segoe UI';color:#bcd3e0;margin-top:5px}
+.face{display:block;aspect-ratio:1;background:var(--crew) var(--pos)/300% 200%}
 footer{padding:24px 0 34px;text-align:center}dialog{background:#071c2b;color:white;width:min(390px,92vw);border:1px solid #52677a;border-radius:18px;padding:0;text-align:center}dialog::backdrop{background:#000b}dialog .face{margin:auto;width:145px;border-radius:50%;margin-top:27px;border:1px solid var(--gold)}dialog p{padding:0 24px}dialog h2{margin:12px}dialog .gold{margin-bottom:24px}.close{position:absolute;right:10px;top:10px;padding:6px 12px}
 .row{border-bottom:1px solid #355364;padding:10px 0}.row b{color:var(--gold)}select,.wide{width:100%;margin:7px 0}details{margin:12px 0}summary{cursor:pointer;color:var(--gold)}.hero{font:44px Georgia;color:#77e2d4;font-variant-numeric:tabular-nums}iframe{width:100%;height:1150px;border:none;border-radius:16px}#deck.directory #panel{width:56%;padding-block:65px}input{accent-color:#edc680}
-@media(max-width:1000px){.court{grid-template-columns:repeat(3,1fr)}nav{gap:14px}.step{gap:8px}.step b{font-size:16px}.route{gap:8px;padding:17px}.home p{font-size:16px}#panel{width:52%;padding-left:3%}#deck:before{background:linear-gradient(90deg,#031625 5%,#031526e0 38%,transparent 72%)}.medal{width:37px;height:37px}}
-@media(max-width:760px){header{flex-wrap:wrap;padding:15px 0 10px;gap:8px}.brand{font-size:20px;gap:6px}.brand small{letter-spacing:2.3px}.brand svg{height:37px}nav{order:3;width:100%;justify-content:space-between;gap:5px}nav button{font-size:13px}.tag{font-size:9px}.route{display:grid;grid-template-columns:1fr 1fr;gap:18px 10px}.step small{font-size:9px}.step b{font-size:15px}.route i{display:none}.court{grid-template-columns:repeat(2,1fr);gap:10px}.person b{font-size:17px}#deck.home{display:block}#scene{height:clamp(235px,61vw,355px);object-position:86% top}#deck:before{background:linear-gradient(transparent 61%,#031523 99%);height:clamp(235px,61vw,355px)}#panel,#deck.directory #panel{padding:clamp(206px,54vw,312px) 21px 24px;width:100%;max-width:none}.home h1{font-size:clamp(48px,12vw,64px);margin:10px 0 14px;letter-spacing:-2px}.heading span{display:none}.heading{margin:25px 0 15px}.actions{gap:10px}.actions button.gold{width:100%}.actions .plain{margin:auto;padding:0}.home p.muted{text-align:center}.home p{margin-bottom:12px}.row{font-size:14px}iframe{height:1650px}}
-@media(max-width:760px){.home h1{font-size:clamp(38px,11.5vw,64px)}.step{gap:6px}.step b{font-size:14px}.medal{width:32px;height:32px}.route{padding:14px 10px}.step svg{width:20px}nav button{font-size:12px}.home p{font-size:15px}.home h1{margin-top:6px}}@media(min-width:761px){#deck:not(.home):before{background:linear-gradient(90deg,#031523 0%,#031523eb 47%,transparent 73%)}}@media(max-width:365px){.medal{display:none}.tag{font-size:8px;padding:5px 6px}.person b{font-size:15px}.person div{padding-inline:4px}}.log{border-top:1px solid var(--line);padding:15px 0;margin-top:14px}.log progress{display:block;width:100%;height:9px;accent-color:var(--gold);margin:8px 0}.log p{margin:7px 0}.log .wide{margin:4px 0}#feedback{color:var(--gold)}@media(min-width:761px){#deck:has(.log) #scene{object-position:70% top}#deck:has(.log):before{background:linear-gradient(90deg,#031523 0%,#031523f2 49%,transparent 78%)}}.cab{margin:10px 0 20px}.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:9px 0}.patch{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 4px;font:15px Georgia;background:#071d2f;min-width:0}.patch span:last-child{font:12px 'Segoe UI';color:#adc9d7}.coin{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;color:#87adbe;background:#10283a;border:3px double currentColor}.earned .coin{color:#ffe0a3;background:radial-gradient(#885624,#382814);box-shadow:0 0 16px #ffb84024}.earned{color:var(--gold)}.detail{padding:32px 18px 20px}.detail .coin{margin:0 auto 14px}@media(max-width:430px){.badges{grid-template-columns:repeat(2,1fr)}}@media(min-width:761px){#deck:has(.cab) #scene{height:640px;mask-image:linear-gradient(black 63%,transparent)}} #treasure{width:min(440px,96vw);max-height:94dvh;background:#031021;border-color:#976735;padding:27px 0 12px}#treasure small{font-size:10px;letter-spacing:1.6px}#treasure .close{top:6px;right:6px}#treasure h2{margin:6px 0 0;font-size:29px}#dial{width:100%;display:block;touch-action:pan-y;cursor:grab}#holder{padding:0 20px}#treasure .muted{margin:10px 0;padding:0 12px}.coords{font:15px Georgia;color:var(--gold);letter-spacing:1px}.turn{display:flex;gap:8px;justify-content:center;margin:14px auto}.turn button{min-height:44px;min-width:44px;padding:9px 16px}.treasureLink{color:#ffde98;background:linear-gradient(120deg,#382b18,#0e293e);border:1px solid #916c3f;font:17px Georgia;padding:14px 16px;border-radius:10px;display:block;width:100%;margin-top:14px}.home .actions{gap:14px}.home .plain{font-size:13px}#treasure{background:#030a12;border:1px solid #8a6c40;box-shadow:0 24px 100px #000a;padding-top:26px}#treasure::backdrop{backdrop-filter:blur(8px);background:#010915ce}#treasure .close{background:none;border:0;font-size:23px;width:44px;height:44px;padding:0;top:0;right:0;color:#ddc698}#treasure h2{font:normal 32px Georgia;margin:6px auto 1px}#treasure small{font-size:10px;letter-spacing:2.1px}#treasure .coords{font:600 12px 'Segoe UI';letter-spacing:2px;margin-top:2px}.turn{gap:12px;margin:17px auto 10px}.turn button{border:1px solid #344657;background:#0b1b29;color:#ffe9b8;font:600 14px 'Segoe UI';border-radius:26px;padding:8px 19px}.turn button:first-child,.turn button:last-child{font:24px Georgia;padding:0;background:none}.turn button:hover{border-color:#deb574}#treasure #holder{border-top:1px solid #253545;margin-top:15px;padding-top:8px}#treasure #holder p{font-size:14px}#treasure .muted{font-size:12px}#dial{max-width:51dvh;margin:auto}#metal{color:#a9bccc;font-size:12px;display:block;margin-bottom:2px}#treasure .wide{background:#102233}#treasure .coords{word-spacing:3px}@media(max-width:355px){.turn{gap:6px}.turn button{padding:7px 13px}#treasure small{letter-spacing:1px}#treasure h2{font-size:26px}}#induction{width:min(94vw,414px);max-height:94dvh;background:radial-gradient(ellipse at 50% 35%,#123149,#030d18 72%);border:1px solid #c9a368;padding:24px 16px 16px;overflow:auto;box-shadow:0 20px 80px #0009}
+@media(max-width:1000px){nav{gap:14px}.step{gap:8px}.step b{font-size:16px}.route{gap:8px;padding:17px}.home p{font-size:16px}#panel{width:52%;padding-left:3%}#deck:before{background:linear-gradient(90deg,#031625 5%,#031526e0 38%,transparent 72%)}.medal{width:37px;height:37px}}
+@media(max-width:760px){header{flex-wrap:wrap;padding:15px 0 10px;gap:8px}.brand{font-size:20px;gap:6px}.brand small{letter-spacing:2.3px}.brand svg{height:37px}nav{order:3;width:100%;justify-content:space-between;gap:5px}nav button{font-size:13px}.tag{font-size:9px}.route{display:grid;grid-template-columns:1fr 1fr;gap:18px 10px}.step small{font-size:9px}.step b{font-size:15px}.route i{display:none}#deck.home{display:block}#scene{height:clamp(235px,61vw,355px);object-position:86% top}#deck:before{background:linear-gradient(transparent 61%,#031523 99%);height:clamp(235px,61vw,355px)}#panel,#deck.directory #panel{padding:clamp(206px,54vw,312px) 21px 24px;width:100%;max-width:none}.home h1{font-size:clamp(48px,12vw,64px);margin:10px 0 14px;letter-spacing:-2px}.heading span{display:none}.heading{margin:25px 0 15px}.actions{gap:10px}.actions button.gold{width:100%}.actions .plain{margin:auto;padding:0}.home p.muted{text-align:center}.home p{margin-bottom:12px}.row{font-size:14px}iframe{height:1650px}}
+@media(max-width:760px){.home h1{font-size:clamp(38px,11.5vw,64px)}.step{gap:6px}.step b{font-size:14px}.medal{width:32px;height:32px}.route{padding:14px 10px}.step svg{width:20px}nav button{font-size:12px}.home p{font-size:15px}.home h1{margin-top:6px}}@media(min-width:761px){#deck:not(.home):before{background:linear-gradient(90deg,#031523 0%,#031523eb 47%,transparent 73%)}}@media(max-width:365px){.medal{display:none}.tag{font-size:8px;padding:5px 6px}.person div{padding-inline:4px}}.log{border-top:1px solid var(--line);padding:15px 0;margin-top:14px}.log progress{display:block;width:100%;height:9px;accent-color:var(--gold);margin:8px 0}.log p{margin:7px 0}.log .wide{margin:4px 0}#feedback{color:var(--gold)}@media(min-width:761px){#deck:has(.log) #scene{object-position:70% top}#deck:has(.log):before{background:linear-gradient(90deg,#031523 0%,#031523f2 49%,transparent 78%)}}.cab{margin:10px 0 20px}.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:9px 0}.patch{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 4px;font:15px Georgia;background:#071d2f;min-width:0}.patch span:last-child{font:12px 'Segoe UI';color:#adc9d7}.coin{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;color:#87adbe;background:#10283a;border:3px double currentColor}.earned .coin{color:#ffe0a3;background:radial-gradient(#885624,#382814);box-shadow:0 0 16px #ffb84024}.earned{color:var(--gold)}.detail{padding:32px 18px 20px}.detail .coin{margin:0 auto 14px}@media(max-width:430px){.badges{grid-template-columns:repeat(2,1fr)}}@media(min-width:761px){#deck:has(.cab) #scene{height:640px;mask-image:linear-gradient(black 63%,transparent)}} #treasure{width:min(440px,96vw);max-height:94dvh;background:#031021;border-color:#976735;padding:27px 0 12px}#treasure small{font-size:10px;letter-spacing:1.6px}#treasure .close{top:6px;right:6px}#treasure h2{margin:6px 0 0;font-size:29px}#dial{width:100%;display:block;touch-action:pan-y;cursor:grab}#holder{padding:0 20px}#treasure .muted{margin:10px 0;padding:0 12px}.coords{font:15px Georgia;color:var(--gold);letter-spacing:1px}.turn{display:flex;gap:8px;justify-content:center;margin:14px auto}.turn button{min-height:44px;min-width:44px;padding:9px 16px}.treasureLink{color:#ffde98;background:linear-gradient(120deg,#382b18,#0e293e);border:1px solid #916c3f;font:17px Georgia;padding:14px 16px;border-radius:10px;display:block;width:100%;margin-top:14px}.home .actions{gap:14px}.home .plain{font-size:13px}#treasure{background:#030a12;border:1px solid #8a6c40;box-shadow:0 24px 100px #000a;padding-top:26px}#treasure::backdrop{backdrop-filter:blur(8px);background:#010915ce}#treasure .close{background:none;border:0;font-size:23px;width:44px;height:44px;padding:0;top:0;right:0;color:#ddc698}#treasure h2{font:normal 32px Georgia;margin:6px auto 1px}#treasure small{font-size:10px;letter-spacing:2.1px}#treasure .coords{font:600 12px 'Segoe UI';letter-spacing:2px;margin-top:2px}.turn{gap:12px;margin:17px auto 10px}.turn button{border:1px solid #344657;background:#0b1b29;color:#ffe9b8;font:600 14px 'Segoe UI';border-radius:26px;padding:8px 19px}.turn button:first-child,.turn button:last-child{font:24px Georgia;padding:0;background:none}.turn button:hover{border-color:#deb574}#treasure #holder{border-top:1px solid #253545;margin-top:15px;padding-top:8px}#treasure #holder p{font-size:14px}#treasure .muted{font-size:12px}#dial{max-width:51dvh;margin:auto}#metal{color:#a9bccc;font-size:12px;display:block;margin-bottom:2px}#treasure .wide{background:#102233}#treasure .coords{word-spacing:3px}@media(max-width:355px){.turn{gap:6px}.turn button{padding:7px 13px}#treasure small{letter-spacing:1px}#treasure h2{font-size:26px}}#induction{width:min(94vw,414px);max-height:94dvh;background:radial-gradient(ellipse at 50% 35%,#123149,#030d18 72%);border:1px solid #c9a368;padding:24px 16px 16px;overflow:auto;box-shadow:0 20px 80px #0009}
 #induction::backdrop{background:#010811eb}
 #induction small{display:block;font:600 11px/1.5 'Segoe UI',sans-serif;letter-spacing:2.2px;color:#ffdb97}
 #induction h2{font:normal clamp(28px,8vw,40px)/1.06 Georgia;margin:10px 0;color:#fff0cb}
@@ -71,16 +71,39 @@ nav button{display:flex;align-items:center;justify-content:center;gap:7px;min-he
 #payMessage:not(:empty){margin:12px 0;border-left:2px solid;padding-left:10px}
 #payError{font-size:14px;color:#ffb29e}#payments .fine{text-align:center;margin:14px 0;color:#97adbf}
 #payForm .row{font-size:14px;gap:8px;flex-wrap:wrap}
+ .headEnd{display:flex;align-items:center;gap:9px}.ask{width:44px;height:44px;border-radius:50%;padding:0;background:#0c2435;color:var(--gold);font:bold 21px Georgia;border:1px solid #826c45}
+#courtHelp{width:min(404px,94vw);max-height:88dvh;overscroll-behavior:contain;border:1px solid #547184;background:linear-gradient(160deg,#0b2c40,#04101e 75%);box-shadow:0 18px 55px #0009}
+body:has(dialog[open]){overflow:hidden}
+#courtHelp .close{background:#041625aa;border:1px solid #37566a;border-radius:50%;width:44px;height:44px;z-index:1;padding:0;font-size:24px}
+#helpBody{padding:24px 17px 14px}
+#helpTitle{font:normal 27px/1.13 Georgia;outline:none;margin:8px 0 16px}
+.askList{display:grid;gap:6px}.askList button{display:flex;align-items:center;gap:12px;text-align:left;padding:8px;background:#0d2334;border-color:#28475b;border-radius:13px}.askList span{flex:1;font-size:14px}.askList small{display:block;font-size:10px;letter-spacing:1px;margin-top:3px}
+.askList .face{width:44px;flex:none;margin:0}.askList b{color:var(--gold);font-size:20px}
+#courtHelp .answer .face{width:80px;margin:0 auto 12px}
+#courtHelp .answer p{padding:0;line-height:1.5;font-size:15px;color:#d0e1ed}
+#courtHelp .gold{margin:8px 0 2px}.helpData{border-block:1px solid #254356;padding:5px 0;margin:12px 0}
+.helpData .row{border:0;font-size:14px;padding:5px 2px}
+.trident{color:var(--gold);font:58px Georgia}
+#deck.directory #scene,#deck.directory:before{display:none}
+#deck.directory{max-width:540px;margin:auto;background:linear-gradient(155deg,#0d3043,#041524 65%)}
+#deck.directory #panel{width:100%;padding:22px 17px}
+#deck.directory h1{font:normal 32px Georgia;margin:4px 0 16px;letter-spacing:0}
+.profileLink{display:flex;align-items:center;width:100%;gap:12px;padding:12px 4px;text-align:left;border:0;border-top:1px solid #325064;border-radius:0;background:none}
+.profileLink .face{width:44px;flex:none;border:1px solid #cda968;border-radius:50%}.profileLink span{flex:1}.profileLink b{font:19px Georgia;color:#ffe3a5}.profileLink em{display:block;color:#aec4d5;font:13px/1.4 'Segoe UI',sans-serif;margin-top:4px}
+#deck.directory summary{padding:12px 0;min-height:48px}#deck.directory details{border-top:1px solid #325064;margin:0}
+#rankChecks{scroll-margin-top:18px}.profileLink:after{content:'›';color:#edd098;font:24px Georgia}
+@media(max-width:405px){.headEnd{gap:6px}.tag{letter-spacing:.5px;font-size:9px;padding:4px 6px}.brand{gap:5px;letter-spacing:2px}.brand svg{width:27px}}
+@media(max-width:350px){.tag:before{display:none}.brand small{letter-spacing:1.4px}.brand{font-size:15px}.askList button{gap:8px}.askList .face{width:37px}#helpTitle{font-size:24px}#helpBody{padding:24px 13px 12px}}
 </style>
 <header><div class=brand><svg viewBox="0 0 40 50" aria-hidden=true><path fill="#f7d28d" d="M20 0l7 14-5-3v17c8-1 11-5 11-13l-5 3 6-13 6 14-4-3q0 13-14 16v4h4v3h-4v7l-2 4-2-4v-7h-4v-3h4v-4Q4 29 4 16l-4 3L6 5l6 13-5-3c0 8 3 12 11 13V11l-5 3z"/></svg><div>TRIDENT<small>Neptune Cash</small></div></div>
-<nav aria-label="App"><button onclick="tab(0)"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11L12 3L21 11V21H15V14H9V21H3Z"/></svg>Home</button><button onclick="tab(2)"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8H20M15 3L20 8L15 13M21 16H4M9 11L4 16L9 21"/></svg>Pay</button><button onclick="tab(4)"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19L15 7M8 4Q18 3 21 15L15 9Z"/></svg>Mine</button><button onclick="tab(3)"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 7A4 4 0 1 1 8 7A4 4 0 1 1 16 7ZM4 21C4 12 20 12 20 21Z"/></svg>Profile</button></nav><span class=tag>Demo mode</span></header>
+<nav aria-label="App"><button onclick="tab(0)"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11L12 3L21 11V21H15V14H9V21H3Z"/></svg>Home</button><button onclick="tab(2)"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8H20M15 3L20 8L15 13M21 16H4M9 11L4 16L9 21"/></svg>Pay</button><button onclick="tab(4)"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19L15 7M8 4Q18 3 21 15L15 9Z"/></svg>Mine</button><button onclick="tab(3)"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 7A4 4 0 1 1 8 7A4 4 0 1 1 16 7ZM4 21C4 12 20 12 20 21Z"/></svg>Profile</button></nav><div class=headEnd><span class=tag>Demo mode</span><button aria-label="Help from Neptune’s Court" title="Help" class=ask onclick="contextGuide()">?</button></div></header>
 <main><section id=deck><img id=scene alt="A sailor faces Neptune at the equator"><article id=panel></article></section>
 <section hidden id=payments aria-label="Pay">
 <div class=payHead><small>Available · NPT</small><button class=plain id=maskPay onclick="hiddenBalance=!hiddenBalance;paintPayBalance()">Hide</button><h1 id=paySum></h1></div>
 <div class=payActions><button id=pay-send onclick="selectPay('send')"><svg width=24 height=24 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.8 stroke-linecap=round stroke-linejoin=round aria-hidden=true><path d="M5 19L19 5M6 5H19V18"/></svg>Send</button><button id=pay-receive onclick="selectPay('receive')"><svg width=24 height=24 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.8 stroke-linecap=round stroke-linejoin=round aria-hidden=true><path d="M19 5L5 19M5 6V19H18"/></svg>Receive</button><button id=pay-swap onclick="selectPay('swap')"><svg width=24 height=24 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.8 stroke-linecap=round stroke-linejoin=round aria-hidden=true><path d="M3 8H20L15 3M21 16H4L9 21"/></svg>Swap</button></div>
 <div id=payMessage role=status></div><div id=payForm></div>
 <p class=fine>Simulation only · No money moves</p></section>
-<div id=route class=route></div><section id=guides><div class=heading><h2>Neptune’s Court</h2><span>Choose a guide to learn more</span></div><div class=court id=people></div></section>
+<div id=route class=route></div>
 <dialog id=induction aria-labelledby=honour>
 <small>TRIDENT &nbsp; ✦ &nbsp; NEPTUNE’S COURT</small>
 <canvas id=seal width=960 height=960 role=img aria-label="Golden Shellback compass with a diamond-set gold bezel"></canvas>
@@ -92,7 +115,7 @@ nav button{display:flex;align-items:center;justify-content:center;gap:7px;min-he
 <button class=wide onclick="leaveCourt(true)">Inspect the compass</button>
 <button class=plain onclick="leaveCourt(false)">Return to voyage</button>
 <div class=fine id=shareResult role=status></div></dialog>
-<footer>v0.3.2 · <a style="color:#ffda95" href="https://github.com/Stephen-1981/TRIDENT/blob/main/WHITEPAPER.md" target="_blank" rel="noopener noreferrer">TRIDENT whitepaper</a> · Lion’s Share Group · Independent Neptune Cash prototype · All mining and payments are simulated. Progress stays in this session unless you save it.</footer></main>
+<footer>v0.3.3 · <a style="color:#ffda95" href="https://github.com/Stephen-1981/TRIDENT/blob/main/WHITEPAPER.md" target="_blank" rel="noopener noreferrer">TRIDENT whitepaper</a> · Lion’s Share Group · Independent Neptune Cash prototype · All mining and payments are simulated. Progress stays in this session unless you save it.</footer></main>
 <dialog id=treasure aria-labelledby=titleNFT>
 <button class=close aria-label="Close gallery" onclick="$('treasure').close()">×</button>
 <small id=numberNFT></small><h2 id=titleNFT></h2>
@@ -101,28 +124,118 @@ nav button{display:flex;align-items:center;justify-content:center;gap:7px;min-he
 <div class=turn><button aria-label="Previous compass" onclick="gallery((selected+6)%7)">‹</button><button id=pauseNFT onclick="spin.toggle()">Pause</button><button onclick="spin.flip()">Flip</button><button aria-label="Next compass" onclick="gallery((selected+1)%7)">›</button></div>
 <p class=muted>Neptune NFT preview · Unminted · Demo perks only</p><div id=holder aria-live=polite></div></dialog>
 <dialog id=erase aria-label="Reset demo"><h2>Start over?</h2><p>Clear the demo wallet, progress, simulated sessions and saved badges on this device.</p><button class=gold onclick="resetDemo()">Reset demo</button><button class=plain onclick="$('erase').close()">Cancel</button></dialog>
+<dialog id=courtHelp aria-labelledby=helpTitle><button class=close aria-label="Close help" onclick="closeHelp()">×</button><div id=helpBody></div></dialog>
 <dialog id=story aria-label="Voyage guide"><button class=close aria-label="Close" onclick="$('story').close()">×</button><div id=content></div></dialog>
 <script>
 const $=id=>document.getElementById(id);
 if(typeof window!=='undefined')$('scene').src=getComputedStyle(document.documentElement).getPropertyValue('--ocean').trim().slice(4,-1).replace(/"/g,'');
 const people=[
-['Royal Bears','Getting started','Create a demo wallet to begin. Try receiving native NPT from another wallet, an exchange or a miner. You can explore the whole voyage without spending a penny.',0],
-['Royal Doctor','Wallet health','A rental host only needs a public payout address. Keep your recovery phrase offline. Anyone with the phrase could take control of your funds.',1],
-['Davy Jones','Rental costs','Check the hourly rate and the end time before renting. In this simulation, six hours at $0.20 an hour costs $1.20, even if the miner earns nothing.',0],
-['Queen Amphitrite','Your rewards','Your wallet separates available NPT from time-locked rewards. Only use the available balance when deciding what you can spend.',1],
-['Triton','Pay','Send or receive native NPT in the demo. Swap explains the difference between a SafeTrade market and wrapped NPT on Base.',2],
-['Proteus','Privacy','Your share card shows your rank by default. You decide whether to add the sample profit or loss. Your wallet address and balance stay off the card.',1]];
-const face=i=>'<i class="face" style="--pos:'+i%3*50+'% '+(i>2?100:0)+'%"></i>';
-$('people').innerHTML=people.map(([name,role],i)=>'<button class="person" onclick="guide('+i+')">'+face(i)+'<div><b>'+name+'</b><span>'+role+'</span></div></button>').join('');
+ ['Royal Bears','What should I do next?'],
+ ['Royal Doctor','Can I trust a support message?'],
+ ['Davy Jones','What could mining cost me?'],
+ ['Queen Amphitrite','What can I spend?'],
+ ['Triton','Which network do I use?'],
+ ['Proteus','What am I sharing?']
+];
+const face=i=>'<i aria-hidden="true" class="face" style="--pos:'+i%3*50+'% '+(i>2?100:0)+'%"></i>';
+function showHelp(html){
+ const d=$('courtHelp');
+ $('helpBody').innerHTML=html;
+ if(!d.open)d.showModal();
+ d.scrollTop=0;
+ $('helpTitle').focus?.({preventScroll:true})
+}
+function court(){
+ showHelp('<small>TRIDENT · Help</small><h2 tabindex="-1" id=helpTitle>Neptune’s Court</h2><div class=askList>'+
+ people.map(([name,q],i)=>'<button onclick="guide('+i+')">'+face(i)+'<span>'+q+'<small>'+name+'</small></span><b aria-hidden=true>›</b></button>').join('')+
+ '</div>'+btn('The story behind the ranks','guide(6)','plain'))
+}
+function closeHelp(){$('courtHelp').close()}
+function nextTask(){
+ if(step===2)return ['Your mining demo is running. You can finish with a simulated reward or see what happens if the session earns nothing.','Resume mining','tab(4)'];
+ if(step===1&&source==='Mining')return ['Choose a sample GPU and check the cost before starting. No machine will be booked.','Compare miners','tab(4)'];
+ if(step===1&&source||pendingExtra)return ['Your payment is pending. Only a confirmed receipt adds to your available balance. In this demo you choose when to confirm it.','Review receipt',"tab(2);selectPay('receive')"];
+ if(step<3)return ['Try a simulated transfer. Receive 2 NPT, confirm the payment and check your balance. No deposit or account is needed.','Try receiving NPT',"tab(2);selectPay('receive')"];
+ if(step===3)return ['You’re a Shellback. You have completed '+passed+' of 3 optional checks. Next up is '+lessons[passed][0]+'. There is no deadline.','Continue checks','openChecks()'];
+ return ['You’ve earned Golden Shellback. Your rank stays yours even if a demo compass changes hands.','Replay ceremony','ceremony()']
+}
+function contextGuide(){
+ if(view===3)return court();
+ if(view===2)return guide(payMode==='send'&&!review&&!availableUnits()?3:4);
+ if(view===4)return guide(step===1&&source&&source!=='Mining'?0:2);
+ if(view===1)return guide($('pl')?.checked?5:3);
+ if(step===2||step===1&&source==='Mining')return guide(2);
+ guide(step>=3&&!pendingExtra?3:0)
+}
 function guide(i){
- const [name,role,body,n]=people[i]||['Crossing the Line','A tradition at sea','Before their first equator crossing, sailors are known as Pollywogs. In a ceremony presided over by King Neptune, they become Shellbacks. In TRIDENT, your first confirmed receipt of native NPT in the demo marks that crossing. At sea, Golden Shellback honours crossing both the equator and the International Date Line. In TRIDENT, three Court checks earn this final rank. Collect optional badges afterwards.',0];
- $('content').innerHTML=(i<6?face(i):'<div style="font-size:68px;color:#ffd48a">♆</div>')+'<h2>'+name+'</h2><small>'+role+'</small><p>'+body+'</p>'+btn(['Go to voyage','Open wallet','Open Pay'][n],"$('story').close();tab("+n+");window.scrollTo(0,0)");
- $('story').showModal()
+ let [name,title]=people[i]||['King Neptune','Crossing the Line'];
+ let body='',more='',label='Done',action='';
+ if(i===0)[body,label,action]=nextTask();
+ if(i===1){
+  title='A support message asks for your recovery phrase.';
+  body='What would you do?';
+  more=btn('Decline and report it','safetyReply(true)','wide')+btn('Send it in a private chat','safetyReply(false)','wide')+'<p id=safetyReply role=status></p>'
+ }
+ if(i===2){
+  const hourly=view===4&&step>=3&&$('rig')?.value==='35'?35:view===4&&step>=3?20:rate;
+  const total=(6*hourly/100).toFixed(2);
+  title='What if I earn nothing?';
+  body='At the selected example rate, a full six-hour run with no payout would cost $'+total+'. The demo charges nothing.';
+  more='<div class=helpData>'+row('Per hour','$'+(hourly/100).toFixed(2))+row('Six-hour cost','$'+total)+row('Actual charge','$0.00')+'</div><p>The rolling counter measures work. Only a wallet receipt confirms a payout.</p>';
+  if(view!==4){label=step===2?'Resume mining':'Open Mine';action='tab(4)'}
+ }
+ if(i===3){
+  const pending=pendingExtra||step===1&&source&&source!=='Mining';
+  body=pending?'A pending transfer has been detected. Wait for confirmation before counting it as spendable.':won?'The mining example locks half the first reward. Only the available portion can be sent.':!availableUnits()?'You have no available demo NPT. A confirmed transfer will update the amount you can send.':'Only the available amount can be sent. Pending and time-locked NPT stay separate.';
+  const value=n=>hiddenBalance?'Hidden':fmtUnits(n)+' NPT';
+  more='<div class=helpData>'+row('Available',value(availableUnits()))+row('Pending',value(pending?2000000:0))+row('Time-locked',value(won?1000000:0))+'</div>';
+  if(step===2||step===1&&source==='Mining'){label='Resume mining';action='tab(4)'}
+  else if(view!==2){label=pending?'Review receipt':availableUnits()?'Send NPT':'Receive NPT';action="tab(2);selectPay('"+(pending||!availableUnits()?'receive':'send')+"')"}
+ }
+ if(i===4){
+  const mode=view===2?payMode:'receive';
+  if(mode==='swap'){
+   const eth=$('payAsset')?.value==='ETH';
+   title=eth?'Can I use native NPT for ETH?':'Where would the USDT trade happen?';
+   body=eth?'This route starts with wrapped NPT on Base and needs gas on Base. It cannot use your native balance. There is no wrapping service in this demo.':'The proposed NPT/USDT market is on SafeTrade. It would require a native deposit and a separate withdrawal. No live exchange is connected.';
+  }else if(mode==='send'){
+   title='Before you send';
+   body='Check the recipient, network, amount and fee. Only native NPT belongs here. A Base address cannot receive this payment. Closing help keeps your draft.';
+  }else{
+   body='Choose Neptune Cash for native NPT. If a sending platform only offers Base or wNPT, stop. The networks are different. This demo has no real deposit address.';
+   if(view!==2){label='Open Pay';action='tab(2)'}
+  }
+ }
+ if(i===5){
+  const pl=view===1&&!!$('pl')?.checked;
+  body=pl?'Your wallet card includes an illustrative profit or loss. Turn it off to share only your rank.':'Your rank card omits the wallet address, balances and activity. Hiding balances also helps when someone can see your screen.';
+  more='<div class=helpData>'+row('Balances',hiddenBalance?'Hidden':'Visible')+row('Card',pl?'Includes demo P&L':'Rank only')+'</div>';
+  if(pl||!hiddenBalance){label='Hide balances & use rank only';action='privateView()'}
+ }
+ if(i===6){
+  body='At sea, a sailor becomes a Shellback on first crossing the equator. Golden Shellback marks the crossing at the International Date Line. In TRIDENT, receive native demo NPT and complete three safety checks to earn Gold.';
+  [,label,action]=nextTask()
+ }
+ showHelp('<div class=answer>'+(i===6?'<div class=trident>♆</div>':face(i))+'<small>'+name+'</small><h2 tabindex="-1" id=helpTitle>'+title+'</h2><p>'+body+'</p>'+more+btn(label,'closeHelp();'+action,'gold wide')+btn('All Court guides','court()','plain')+'</div>')
+}
+function safetyReply(safe){
+ $('safetyReply').textContent=(safe?'Correct. ':'Never share it. ')+'Anyone with the phrase could control your wallet. Close the chat and use the official support channel. TRIDENT’s demo never needs a phrase.'
+}
+function privateView(){
+ hiddenBalance=true;
+ if(view===2){paintPayBalance();return}
+ if(view===1&&$('pl'))$('pl').checked=false;
+ if(view===1||view===0)render()
+}
+function openChecks(){
+ tab(3);
+ const entry=$('rankChecks');
+ if(entry){entry.open=true;entry.scrollIntoView?.({block:'start'})}
 }
 const icons=['M3 6h18v14H3zM3 6l15-4v4m4 5h-7v5h7z','M4 4h16v16H4zM8 8h8v8H8zM8 1v3m8-3v3M8 20v3m8-3v3M1 8h3m-3 8h3m16-8h3m-3 8h3','M3 19 16 6m-8-3q10 0 13 13l-6-6z','M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0m0 0h18M12 3q-9 9 0 18 9-9 0-18'];
 function route(){
  $('deck').className=view===3?'directory':view===0&&!step?'home':'';
- $('route').hidden=view===3||view===2;$('guides').hidden=view===2;
+ $('route').hidden=view!==0||step>=3;
  $('route').innerHTML=['Create wallet','Choose source','Confirm NPT','Cross the Line'].map((name,i)=>'<div class="step '+(i<step?'done':i===step?'current':'')+'"><span class=medal><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="'+(i<step?'M4 12l5 5L20 6':icons[i])+'"/></svg></span><div><small>'+(i<step?'Complete':'Step 0'+(i+1))+'</small><b>'+name+'</b></div></div>').join('<i></i>')
 }
 let source='';
@@ -448,12 +561,12 @@ function collected(i){return i<3?i<passed:step===4&&extras.has(i)}
 function medal(i){return '<span class=coin><svg aria-hidden="true" width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="'+insignia[i][3]+'"/></svg></span>'}
 function cabinet(){
  const count=insignia.filter((_,i)=>collected(i)).length;
- return '<section class=cab><small>My badges · '+count+' / 6</small><div class=badges>'+insignia.map(([name],i)=>'<button class="patch '+(collected(i)?'earned':'')+'" onclick="inspectBadge('+i+')">'+medal(i)+name+'<span>'+(collected(i)?'Collected':i<3?'Court check':step===4?'Try challenge':'After Gold')+'</span></button>').join('')+'</div><p class=muted>Your achievement stays with you. NFT ownership can move.</p><button class=treasureLink onclick="gallery()">✦ &nbsp; Compass collection →</button></section>'
+ return '<section class=cab><small>My badges · '+count+' / 6</small><div class=badges>'+insignia.map(([name],i)=>'<button class="patch '+(collected(i)?'earned':'')+'" onclick="inspectBadge('+i+')">'+medal(i)+name+'<span>'+(collected(i)?'Collected':i<3?'Court check':step===4?'Try challenge':'After Gold')+'</span></button>').join('')+'</div><p class=muted>Your achievement stays with you. NFT ownership can move.</p></section>'
 }
 function inspectBadge(i){
  const [name,who,q,,choices,,why]=insignia[i];
  const have=collected(i);
- $('content').innerHTML='<div class="detail '+(have?'earned':'')+'">'+medal(i)+'<small>'+who+'</small><h2>'+name+'</h2><p>'+(have?(why||q):i>=3&&step!==4?'Unlock this optional challenge when you reach Golden Shellback.':q)+'</p>'+btn('View compass NFT',"$('story').close();gallery("+i+")",'plain')+(have||i<3||step!==4?btn(have?'Collected ✓':'Back to voyage',"$('story').close()"):choices.map((choice,n)=>btn(choice,'answerBadge('+i+','+n+')','wide')).join('')+'<p id=retry role=status></p>')+'</div>';
+ $('content').innerHTML='<div class="detail '+(have?'earned':'')+'">'+medal(i)+'<small>'+who+'</small><h2>'+name+'</h2><p>'+(have?(why||q):i>=3&&step!==4?'Unlock this optional challenge when you reach Golden Shellback.':q)+'</p>'+btn('View compass NFT',"$('story').close();gallery("+i+")",'plain')+(have||i<3||step!==4?btn(have?'Collected ✓':'Close',"$('story').close()"):choices.map((choice,n)=>btn(choice,'answerBadge('+i+','+n+')','wide')).join('')+'<p id=retry role=status></p>')+'</div>';
  if(!$('story').open)$('story').showModal()
 }
 function answerBadge(i,n){
@@ -513,7 +626,7 @@ function ceremony(){
 }
 function leaveCourt(inspect){
  $('induction').close();
- if(inspect)gallery(6)
+ if(inspect)gallery(6);else tab(0)
 }
 function honourCard(){
  const c=document.createElement('canvas');c.width=1080;c.height=1350;
@@ -559,17 +672,19 @@ function answerLesson(index,pick){
 }
 function logPanel(){
  const item=lessons[passed];
- let h='<div class=log><small>Golden Shellback · '+passed+' of 3</small><progress aria-label="Court checks completed" value="'+passed+'" max="3"></progress>';
+ let h='<div class=log><progress aria-label="Court checks completed" value="'+passed+'" max="3"></progress>';
  if(item)h+='<p class=muted>Three quick checks. Aim for your first 30 days or finish at your own pace.</p><p><b>'+item[0]+'</b> · '+item[1]+'</p>'+item[2].map((a,i)=>btn(a,'answerLesson('+passed+','+i+')','wide')).join('')+'<div id=feedback role=status></div>';
- else h+=btn('Replay my ceremony','ceremony()','wide')+'<p>You’ve completed all three checks. Your final rank is yours. Pick a badge below for an optional challenge.</p>';
- h+='<p class=muted>Save your demo route and progress on this device.</p>'+btn(remember?'Clear saved progress':'Save my progress','keepLog('+!remember+');render()','plain')+'<div class=muted role=status>'+note+'</div></div>';
- return h+cabinet()
+ return h+'</div>'
 }
-function dailyGuide(){
- const order=[1,4,5,3,2,0],i=order[Math.floor(Date.now()/86400000)%order.length];
- return '<div class=log><small>Today’s guide · '+people[i][0]+'</small><p>'+people[i][2]+'</p>'+btn('Explore '+people[i][1].toLowerCase(),'guide('+i+')','plain')+'</div>'
+function profilePanel(){
+ const count=insignia.filter((_,i)=>collected(i)).length;
+ const checks=step===3?'<details id=rankChecks><summary>Golden Shellback · '+passed+' of 3</summary>'+logPanel()+'</details>':step===4?btn('Replay my ceremony','ceremony()','wide'):'';
+ return '<small>My profile · Demo</small><h1>'+rank()+'</h1>'+
+ '<button class=profileLink onclick="court()">'+face(0)+'<span><b>Neptune’s Court</b><em>Get help with your wallet, mining or privacy</em></span></button>'+
+ checks+(step>=3?'<details id=myBadges><summary>My badges · '+count+' / 6</summary>'+cabinet()+'</details>':'')+
+ btn('Compass collection','gallery()','wide')+btn('My wallet','tab(1)','wide')+
+ (step?saveChoice():'')+installHelp()+btn('Reset demo',"$('erase').showModal()",'plain warn')
 }
-
 function choose(i){
  if(step!==1||!['Wallet transfer','SafeTrade withdrawal','Mining'].includes(i))return;
  source=i;if(remember)keepLog(true);tab(i==='Mining'?4:0)
@@ -649,7 +764,7 @@ function acceptDemo(){
   if(remember)keepLog(true);paintPay('Demo payment received.');return
  }
  if(view!==2||payMode!=='receive'||step!==1||!['Wallet transfer','SafeTrade withdrawal'].includes(source))return;
- step=3;if(remember)keepLog(true);paintPay('Confirmed. You’re a Shellback. Visit Home to enter the Court.')
+ step=3;if(remember)keepLog(true);paintPay('Confirmed. You’re a Shellback. Open Profile for optional Golden Shellback checks.')
 }
 function reviewSend(){
  if(view!==2||payMode!=='send'||review||step<3)return;
@@ -702,9 +817,11 @@ function installHelp(){
  return '<details><summary>Install TRIDENT</summary><p>On Android, open this demo in Chrome and choose Add to Home screen, then Install. On iPhone, use Share and Add to Home Screen in Safari.</p>'+(installPrompt?btn('Install demo','installApp()','wide'):'')+'<p class=caption id=offline>'+offlineText+'</p></details>'
 }
 async function installApp(){if(!installPrompt)return;const p=installPrompt;installPrompt=null;await p.prompt();render()}
-function render(){route();let h='';
+function render(){
+ const checksOpen=view===3&&$('rankChecks')?.open,badgesOpen=view===3&&$('myBadges')?.open;
+ route();let h='';
 if(view===0||view===4){
-if(view===0&&!step)h='<small>Neptune Cash &nbsp; / &nbsp; First voyage</small><h1>Cross the <em>Line.</em></h1><p>Explore private digital cash. Receive Neptune Cash, explore mining and decide what to share.</p><p>At sea, you set out as a Pollywog and become a Shellback when you cross the equator. In TRIDENT, you earn that title when your wallet confirms its first native NPT receipt.</p><div class=actions>'+btn('Start your voyage &nbsp; →','step=1;render();window.scrollTo(0,0)')+btn('Why Shellback?','guide(6)','plain')+btn('✦ Compass NFTs','gallery()','plain')+'</div><p class=muted>Simulated payments and mining · No real funds or sign-up</p>';
+if(view===0&&!step)h='<small>Neptune Cash &nbsp; / &nbsp; First voyage</small><h1>Cross the <em>Line.</em></h1><p>Explore private digital cash. Receive Neptune Cash, explore mining and decide what to share.</p><p>At sea, you set out as a Pollywog and become a Shellback when you cross the equator. In TRIDENT, you earn that title when your wallet confirms its first native NPT receipt.</p><div class=actions>'+btn('Start your voyage &nbsp; →','step=1;render();window.scrollTo(0,0)')+btn('Why Shellback?','guide(6)','plain')+'</div><p class=muted>Simulated payments and mining · No real funds or sign-up</p>';
 if(view===0&&step===1&&!source)h='<small>Demo wallet ready · Pollywog</small><h1>Receive your first <em>NPT.</em></h1><p>Any confirmed native NPT payment counts. Choose a source to try it.</p>'+['Wallet transfer','SafeTrade withdrawal','Mining'].map(s=>btn(s+' →',"choose('"+s+"')",'wide')).join('')+'<p class=muted>These examples move no funds. Base wNPT cannot be received here.</p>';
 if(view===0&&step===1&&source&&source!=='Mining')h='<small>Simulated · '+source+'</small><h1>Awaiting confirmation</h1>'+btn('Simulate confirmation →','confirmDemo()','gold wide')+'<p class=caption>'+(source==='SafeTrade withdrawal'?'A purchase on SafeTrade only counts once native NPT reaches your wallet. Never send Base wNPT to a Neptune address.':'A friend’s payment, a gift or a transfer from your other wallet all qualify once confirmed.')+'</p>';
 if((view===4&&step<2&&(!source||source==='Mining'))||(view===0&&step===1&&source==='Mining'))h='<small>Choose a six-hour simulation</small><h1>Rent a miner</h1><p id=status>Illustrative prices only. You could earn zero NPT.</p><label>Sample GPU<select onchange="rate=Number(this.value);if(remember)keepLog(true);render()"><option value="20">Single GPU · $0.20 / hour</option><option value="35" '+(rate===35?'selected':'')+'>Faster GPU · $0.35 / hour</option></select></label>'+row('Example cost cap',cost())+row('Charged today','$0.00')+btn('Start mining demo →','start()')+'<details><summary>Rental partners under review</summary><p>Clore.ai offers programmatic rentals. RentGPUPower allows mining only on approved marketplace machines. Its Compute API excludes mining. Neither provider is connected.</p></details>';
@@ -712,17 +829,17 @@ if(step===1&&source&&(view===0||source==='Mining'&&view===4))h+=btn('← Change 
 if(view===4&&step===1&&source&&source!=='Mining')h='<small>Mining simulator</small><h1>Payment pending</h1><p>Finish or change your simulated receipt first. This keeps your pending activity intact.</p>'+btn('Review receipt','tab(0)');
 if(view===4&&step>=3)h='<small>Mining · Practice</small><h1>Compare rental costs</h1><p>Explore a six-hour session. A rental can earn zero. Your first receipt and rank stay unchanged.</p><label>Sample hardware<select id=rig onchange="quoteDemo()"><option value=20>Single GPU · $0.20 / hour</option><option value=35>Faster GPU · $0.35 / hour</option></select></label><div class=bill id=estimate></div>'+btn('Review wallet','tab(1)','wide');
 if(step===2)h='<small>Simulated work · Live counter</small><h1>Mining in progress</h1><div class=hero id=work>0</div><p>Example guesses attempted</p>'+row('Simulated speed',(rate===20?'1,200':'1,900')+' guesses/s')+row('Remaining','<span id=seconds>06:00:00</span>')+row('Confirmed demo reward','0 NPT')+row('Example cost cap',cost())+btn('Simulate a confirmed reward','finish(true)')+btn('End with zero rewards','finish(false)','wide');
-if(view===0&&step>=3)h='<small>Neptune · Crossing the Line</small><h1>'+(step===4?'Golden Shellback':'You crossed the Line.')+'</h1><p>'+(step===4?'Welcome to the ranks of the Golden Shellbacks.':'You’re a Shellback. Your first native NPT receipt is confirmed in this demo.')+'</p>'+logPanel()+btn('View wallet & share card','tab(1)')+(hiddenBalance?'':'<details><summary>First receipt · 2.00 NPT</summary>'+row('Source',source)+row('Available',won?'1.00 NPT':'2.00 NPT')+row('Time-locked',won?'1.00 NPT':'0.00 NPT')+'</details>')+(step===4?dailyGuide():'');
+if(view===0&&step>=3)h='<small>Neptune · Crossing the Line</small><h1>'+(step===4?'Golden Shellback':'You crossed the Line.')+'</h1><p>'+(step===4?'Welcome to the ranks of the Golden Shellbacks.':'You’re a Shellback. Your first native NPT receipt is confirmed in this demo.')+'</p>'+(step===3?btn('Continue Court checks · '+passed+'/3','openChecks()','wide'):btn('Replay my ceremony','ceremony()','wide'))+btn('View wallet & share card','tab(1)')+(hiddenBalance?'':'<details><summary>First receipt · 2.00 NPT</summary>'+row('Source',source)+row('Available',won?'1.00 NPT':'2.00 NPT')+row('Time-locked',won?'1.00 NPT':'0.00 NPT')+'</details>');
 }
 if(view===0&&step>=1)h=balancePanel()+(step>=3?'<div class=tools>'+btn('Wallet','tab(1)','wide')+btn('Pay','tab(2)','wide')+'</div>':'')+h;
 if((view===0||view===4)&&step>0&&step<3)h+=saveChoice();
 if(view===1)h=!step?'<h1>Wallet</h1>'+btn('Start your voyage','tab(0)'):'<small>Demo wallet · '+rank()+'</small><h1>Wallet activity</h1>'+balancePanel()+activityPanel()+(step===1?btn(source?'Resume demo':'Receive NPT','tab(0)'):'')+btn('Pay','tab(2)','wide')+'<p class=muted>Practice only. This demo holds no keys.</p><details open><summary>Social card</summary><p>Only your rank and the demo label appear by default.</p>'+(won?'<label><input id=pl type=checkbox onchange="preview()"> Include illustrative session P&amp;L</label><p class=muted>Example only. One liquid NPT at a fictional $1 price minus '+cost()+' for a full rental. Locked rewards excluded.</p>':'')+'<p id=preview></p>'+btn('Save branded PNG','card()','wide')+'</details>';
-if(view===3)h='<small>King Neptune · '+rank()+'</small><h1>Meet your <em>crew.</em></h1><p>From your first wallet to your first crossing, six members of Neptune’s Court are here to help. Choose a portrait below for guidance.</p>'+btn('The story behind the ranks','guide(6)');
-if(view===3)h+='<div class=bill><small>Profile · '+rank()+'</small>'+btn('My wallet','tab(1)','wide')+btn('Compass collection','gallery()','wide')+(step>=3?btn(step===4?'Replay ceremony':'Continue Court checks',step===4?'ceremony()':'tab(0)','wide'):'')+(step?saveChoice():'')+'</div>'+installHelp()+btn('Reset demo',"$('erase').showModal()",'plain warn');
+if(view===3)h=profilePanel();
 if(view===1&&step===2)h+=btn('Resume mining','tab(4)','wide');
-if(view===1&&step<3)h+=btn('✦ Compass NFT collection','gallery()','treasureLink');
-if(view===1&&step>=3)h+=cabinet()+btn(step===3?'Continue Golden Shellback · '+passed+'/3':'View my rank','tab(0)','wide')+dailyGuide();
+
 $('panel').innerHTML=h;
+ if(checksOpen&&$('rankChecks'))$('rankChecks').open=true;
+ if(badgesOpen&&$('myBadges'))$('myBadges').open=true;
  if(view===4&&step>=3)quoteDemo();
  tick();preview()
 }

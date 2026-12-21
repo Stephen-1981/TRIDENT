@@ -4,7 +4,7 @@
 
 **Cross the Line.** Give someone new to Neptune Cash a way to receive private digital cash, see what they can spend and make their first payment from a phone. Let them explore mining without committing money.
 
-**Starting position.** v0.3.2 is an installable mobile web prototype. Pay has three actions, Send, Receive and Swap. Sends and receipts are simulated and swaps are route previews only. No production signing, exchange access, paid compute or app store build.
+**Starting position.** v0.3.3 is an installable mobile web prototype. Pay has three actions, Send, Receive and Swap. Sends and receipts are simulated and swaps are route previews only. No production signing, exchange access, paid compute or app store build.
 
 **Proposed first audience.** Existing NPT community members willing to test with a second person, including someone who has never used Neptune. The first useful action should work without an exchange account, a GPU or knowledge of naval tradition.
 
@@ -55,9 +55,9 @@ Collect in any order after Gold. No fees, time limit, public ledger, real transa
 
 | Phase | Implemented in the demo | Mobile pilot |
 |---|---|---|
-| Trigger | First receipt opens the Court checks. Wallet offers a return shortcut. | User-initiated receipt review. Offer optional discreet notifications only after consent. |
+| Trigger | First receipt unlocks optional checks in Profile. Home offers a shortcut. | User-initiated receipt review. Offer optional discreet notifications only after consent. |
 | Action | Answer one short question or revisit a guide. | Try one useful task such as reviewing locked funds or previewing a request. |
-| Variable reward | Different Court tips rotate by date. Badge requirements stay predictable. | Vary advice by relevant wallet state, never randomise monetary rewards. |
+| Variable reward | Help follows the current task, selected miner and wallet state. Badge requirements stay predictable. | Vary advice by relevant wallet state, never randomise monetary rewards. |
 | Investment | Save progress on this device and resume. | Let users choose a favourite shortcut and privacy settings. Keep the data local. |
 
 **Growth experiment.** Offer the rank-only share card after completion. No automatic posting, referral payout or forced contact access. Test whether a recipient understands how to try the demo using a generic project link to the [public demo](https://stephen-1981.github.io/TRIDENT/). Never embed wallet identifiers. No external tracking added.
@@ -79,7 +79,7 @@ Use one primary action per screen. Design at 360 × 800 first, then check 320, 3
 | Mine | Try a free simulation | Show work rate, runtime and cost separately from earned NPT. Explain that a run can cost money and earn zero. Keep real rentals disabled until tested. |
 | Profile | View rank | Optional Court guidance, wallet security, recovery and a preview of the share card. Rank only by default. No address, balances, identifying metadata or automatic posting. |
 
-**Navigation.** Home, Pay, Mine, Profile on the bottom bar. Keep Receive visible on Home. Put Court characters where the user needs them. Royal Bears explain first steps, Royal Doctor handles wallet safety, Davy Jones explains rental costs, Amphitrite explains locked rewards, Triton helps with requests and Proteus previews sharing. Neptune appears at the crossing. Let people skip the story entirely.
+**Navigation.** Home, Pay, Mine, Profile on the bottom bar. Keep Receive visible on Home. Use a 44 px help button for the current task. Keep the directory in Profile and collapse checks and badges until requested. Royal Bears explain first steps, Royal Doctor handles wallet safety, Davy Jones explains rental costs, Amphitrite explains locked rewards, Triton helps with requests and Proteus previews sharing. Neptune appears at the crossing. Let people skip the story entirely.
 
 **First-run copy**
 

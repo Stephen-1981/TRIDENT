@@ -16,7 +16,7 @@ for(const source of ['Wallet transfer','SafeTrade withdrawal']){
 }
 run("choose('wNPT');confirmDemo()");assert.equal(run('rank()'),'Pollywog');
 test("choose('Mining')",'Rent a miner');test('start()','Mining in progress');test('finish(false)','Rent a miner');test('rate=35;start();finish(true)','You crossed');assert.equal(run('rank()'),'Shellback');
-run('answerBadge(3,0)');assert.equal(run('extras.size'),0);test('answerLesson(0,1)','Royal Doctor');assert.equal(run('passed'),0);
+run('answerBadge(3,0)');assert.equal(run('extras.size'),0);test('openChecks();answerLesson(0,1)','Royal Doctor');assert.equal(run('passed'),0);
 ctx.localStorage={data:null,getItem(){return this.data},setItem(k,v){this.data=v},removeItem(){this.data=null}};
 test('keepLog(true);answerLesson(0,0);answerLesson(0,0)','Triton');
 assert.equal(run('passed'),1);
@@ -33,7 +33,7 @@ run('ceremony();leaveCourt(false);render();restoreLog()');assert.equal(els.induc
 run('ceremony();leaveCourt(false)');assert.equal(els.induction.count,2);ctx.compass=realCompass;
 assert.ok(els.panel.innerHTML.includes('Replay my ceremony'));
 els.story={open:false,showModal(){this.open=true}};
-run('inspectBadge(3);answerBadge(3,1)');assert.equal(run('extras.size'),0);
+run('tab(3);inspectBadge(3);answerBadge(3,1)');assert.equal(run('extras.size'),0);
 test('answerBadge(3,0);answerBadge(3,0)','4 / 6');
 test('answerBadge(4,1);answerBadge(5,1)','6 / 6');
 assert.equal(run('rank()'),'Golden Shellback');
@@ -50,7 +50,7 @@ run("updatePass(6,'A','transfer');ownership=titles.map(record);restoreLog()");
 assert.equal(run('ownership[6].owner'),'B');assert.equal(run('ownership[6].used'),true);
 assert.equal(run('rank()'),'Golden Shellback');
 run('keepLog(false)');assert.equal(ctx.localStorage.data,null);
-test('tab(1)','Social card');assert.equal(run('cardText()'),'Crossing the Line');assert.equal(run('$(\'pl\').checked=true;cardText()'),'Demo P&L  −$1.10');test('tab(3)','Meet your');assert.ok(els.people.innerHTML.includes('Proteus'));run('tab(2)');assert.ok(els.payForm.innerHTML.includes('Send NPT'));
+test('tab(1)','Social card');assert.equal(run('cardText()'),'Crossing the Line');assert.equal(run('$(\'pl\').checked=true;cardText()'),'Demo P&L  −$1.10');test('tab(3)','Neptune’s Court');assert.ok(!els.panel.innerHTML.includes('Proteus'));run('tab(2)');assert.ok(els.payForm.innerHTML.includes('Send NPT'));
 // Mobile routes must preserve the saved journey, including pending and timed runs.
 run("step=1;source='';won=false;passed=0;extras.clear();choose('Wallet transfer');keepLog(true)");
 test("tab(4)",'Payment pending');
@@ -109,4 +109,23 @@ els.payAsset.value='ETH';run("describeRoute()");assert.match(els.routeInfo.inner
 run("resetDemo();start();finish(true);tab(2)");els.payAmount.value='1.01';run('reviewSend()');assert.equal(run('review'),null);
 assert.equal(run('availableUnits()'),1000000);run('resetDemo()');assert.equal(run('availableUnits()'),0);
 assert.doesNotMatch(html,/Split Pay|Track receipts|Split the bill|BASE64APP/);
-console.log('Voyage, mobile and wallet checks passed');fs.writeFileSync('outputs/Trident-Voyage.html',html)
+els.courtHelp={open:false,showModal(){this.open=true},close(){this.open=false}};
+run('tab(3);court()');assert.match(els.helpBody.innerHTML,/Queen Amphitrite/);
+for(let i=0;i<=6;i++){
+ run('guide('+i+')');
+ for(const [,a] of els.helpBody.innerHTML.matchAll(/onclick="([^"]+)"/g))new Function(a)
+}
+assert.doesNotMatch(html,/id=guides|id=people|Today’s guide/);
+for(const i of [0,1,2,4]){
+ run('tab('+i+')');assert.doesNotMatch(els.panel.innerHTML,/askList|My badges|Meet your/)
+}
+run('tab(4);rate=35;contextGuide()');assert.match(els.helpBody.innerHTML,/2\.10/);
+run("tab(2);selectPay('swap')");els.payAsset.value='ETH';run('contextGuide()');assert.match(els.helpBody.innerHTML,/gas on Base/);
+run("selectPay('receive');beginReceive();acceptDemo();selectPay('send')");
+els.payAmount.value='0.75';run("reviewSend();contextGuide();closeHelp()");
+assert.equal(run('review.amount'),750000);
+run('privateView();guide(3)');assert.doesNotMatch(els.helpBody.innerHTML,/2\.00 NPT/);
+run('tab(3);openChecks()');assert.equal(els.rankChecks.open,true);
+run('guide(1);safetyReply(false)');assert.match(els.safetyReply.textContent,/Never share/);
+run('resetDemo()');
+console.log('Voyage, mobile, wallet and Court checks passed');fs.writeFileSync('outputs/Trident-Voyage.html',html)
