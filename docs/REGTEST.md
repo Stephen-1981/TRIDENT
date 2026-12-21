@@ -2,7 +2,7 @@
 
 **v0.3.1 · 21 December 2026 · Preparatory work for v0.4**
 
-The [demo](https://stephen-1981.github.io/TRIDENT/) runs synthetic receipt scenarios offline. The CLI probe is a separate Node.js program. The public website cannot reach a wallet through it. There is no production wallet, signing, live event feed or tested wallet recovery in this release.
+The receipt matcher now runs in the developer tests, outside the wallet UI. The CLI probe is a separate Node.js program. The public website cannot reach a wallet through it. There is no production wallet, signing, live event feed or tested wallet recovery in this release.
 
 ## What was checked
 
@@ -24,7 +24,7 @@ Do not export raw wallet status for a bug report. It can contain private output 
 
 [The matcher](../work/receipts.js) rebuilds state from supplied events. Every request needs a unique destination. Each output has a stable identity and an ordered observation sequence. Repeated observations do not add another credit. A newer reversal supersedes an earlier confirmation. Partial, late, multiple or excessive active outputs go to review. An unrelated output does not settle the request. Amounts use integer strings. The six-decimal fixture scale is specific to the demo.
 
-The example in [Pay](../work/voyage.html) is intentionally independent of the calculator. Its two requests each expect four NPT. A locked confirmation settles one request but contributes nothing to the example's available total. Here “available” means an unlocked matched amount in this exercise. It is not a wallet balance and does not account for subsequent spending.
+The [test fixture](../work/receipts.test.cjs) is independent of the wallet. Its two requests each expect four NPT. A locked confirmation settles one request but contributes nothing to the example's available total. Here “available” means an unlocked matched amount in this exercise. It is not a wallet balance and does not account for subsequent spending.
 
 ## Next integration gate
 
@@ -40,4 +40,4 @@ node build.cjs
 node --test work/test.cjs work/receipts.test.cjs
 ```
 
-The build also checks the Pay screen, expired timers, receipt replay, saved progress and reset behaviour. Follow with a manual check at 320 and 360 px and verify request B remains reachable above the bottom navigation.
+The build also checks the Pay screen, expired timers, receipt replay, saved progress and reset behaviour. Follow with a manual check at 320 and 360 px and verify Send, Receive and Swap are reachable above the bottom navigation.

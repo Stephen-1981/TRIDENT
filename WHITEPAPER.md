@@ -1,8 +1,8 @@
 # TRIDENT
 ## A mobile home for Neptune Cash
 
-**Product and engineering whitepaper · Edition 1.1 · 21 December 2026**  
-Lion’s Share Group · Independent project · Public prototype v0.2.8
+**Product and engineering whitepaper · Edition 1.2 · 21 December 2026**  
+Lion’s Share Group · Independent project · Public prototype v0.3.2
 
 [Try the demo](https://stephen-1981.github.io/TRIDENT/) · [Build and tests](README.md#development) · [Mobile specification](docs/MOBILE-PLAN.md) · [Integration checks](docs/ASSET-ROUTES.md)
 
@@ -38,16 +38,16 @@ Three entry points matter. A new user may arrive through a friend’s request, a
 
 ## 1. The first useful payment
 
-Imagine three crew members sharing a 12 NPT expense. One paid the bill. The organiser selects **Split Pay**, includes their own share and requests 4 NPT from each of the other two. In the proposed wallet, each request gets its own destination. The first payment confirms. One request stays open. When the second payment arrives, the organiser can see the bill is settled without publishing the crew’s names, balances or payment history.
+A friend sends 2 NPT. The recipient checks that it arrived on Neptune Cash, waits for confirmation and sends 0.5 NPT back. With a simulated fee of zero, 1.5 NPT remains. A second tap must never repeat the transfer. If part of a mining reward is locked, the review must exclude it from the spendable amount.
 
-That example defines our first engineering milestone for payments. Two equal amounts must settle the right requests. A duplicate notification must never settle both. A screenshot of a transfer cannot mark an invoice paid. The existing calculator generates shares and demo requests. The organiser workflow and independent payment matching are planned.
+The design has three actions. **Send** reviews the recipient, amount, fee and remaining funds. **Receive** identifies the native network and tracks confirmation. **Swap** distinguishes native NPT from wrapped assets before showing a route. The public build uses fictional recipients and simulated receipts. Its swap screens explain routes without requesting credentials or executing orders. Bill splitting and reconciliation examples stay outside the wallet as engineering tests.
 
 ### What people can use
 
 | Capability | Public browser demo | Product destination |
 |---|---|---|
 | Wallet | Simulated balances, receipt routes and locked rewards | Create or restore a user-controlled wallet, receive, send and review confirmations |
-| Split Pay | Even splits with exact remainder allocation and separate demo requests | Scan, review, pay and reconcile each request. Later add merchant invoices and expiry |
+| Pay | Send to demo contacts, confirm simulated receipts and inspect routes | Scan, validate, review and authorise wallet actions |
 | Mining | Simulated work counter, capped example cost and zero-reward outcome | Compare eligible remote hosts, authorise a capped rental, monitor performance and verify payouts |
 | Markets | Illustrative exchange withdrawal and wrong-network guidance | Verified funding routes and optional partner quotes for swaps |
 | Portfolio | Sample wallet figures and optional demo P&L card | Time series, cost basis, net rental result, private export and explicit sharing controls |
@@ -56,7 +56,7 @@ That example defines our first engineering milestone for payments. Two equal amo
 
 ## 2. A phone-first wallet
 
-The proposed bottom bar has four destinations. **Home** shows available NPT, a hide-balances control, sync status and Receive. **Pay** opens Scan, Send, Request and Split Pay. **Mine** starts with the simulator. **Profile** houses recovery, privacy, the Court and achievements. Portfolio detail opens from the balance. A swap shortcut appears only for eligible routes. Experienced users can skip the narrative.
+The proposed bottom bar has four destinations. **Home** shows available NPT, a hide-balances control, sync status and Receive. **Pay** opens Send, Receive and Swap. **Mine** starts with the simulator. **Profile** houses recovery, privacy, the Court and achievements. Portfolio detail opens from the balance. Swap execution requires an eligible route. Experienced users can skip the narrative.
 
 1. **Set up.** Choose Demo, Create or Restore. Explain custody in plain language. Check recovery before allowing real deposits. If only an external wallet is supported, name that wallet and explain where authorisation happens.
 2. **Receive.** Show the full network name above the address and QR. Give a copy fallback. Distinguish waiting, detected, confirmed, time-locked, available and reversed. Show when the wallet last synced.
@@ -100,7 +100,7 @@ The Royal Bears guide first steps. The Royal Doctor explains recovery. Triton he
 | First visit | Choose a demo, restore or create. Royal Bears show one task at a time | Finish setup without pressure to deposit |
 | First confirmed receipt | A short crossing marks Shellback. Show the actual available amount immediately | Understand what arrived and what is locked |
 | First week | Three optional lessons, a practice request and a replayable ceremony | Learn recovery, network selection and privacy |
-| Weeks two to four | Try an expense split, review a lock or compare a hypothetical rental | Put a skill to use with a second person |
+| Weeks two to four | Review a transfer, review a lock or compare a hypothetical rental | Put a skill to use with a second person |
 | After Gold | Keep the final rank, revisit saved guides or pursue three optional badges | Return for useful tools without rank inflation |
 
 A completion record and a collectible are different records. If a device is lost, the user may recover wallet funds without recovering local history. The app must state what a backup includes. A future portable achievement record would need a privacy review, an opt-in backup design and a way to recover it without creating a public identity directory.
@@ -114,7 +114,7 @@ A completion record and a collectible are different records. If a device is lost
 | Safe Harbour | Protect a recovery phrase | Sterling silver and emerald | Anchor |
 | True North | Identify native NPT | Platinum and aquamarine | Polaris |
 | Silent Running | Share without financial details | Black rhodium and amethyst | Whale flukes |
-| Fair Shares | Divide a crew expense | Rose gold and ruby | Merchant scales |
+| Fair Shares | Identify the spendable amount | Rose gold and ruby | Merchant scales |
 | Tide Watch | Recognise available funds | Palladium and sapphire | Breaking wave |
 | Steady Helm | Understand rental costs | Champagne gold and citrine | Ship’s wheel |
 | Golden Shellback | Complete the three Court checks | 24k gold and diamond | Royal trident |
@@ -170,6 +170,10 @@ The partnership proposal is a limited trial with approved hosts, a published fee
 **Native NPT.** Keep Neptune Cash as the accounting unit for the wallet. [SafeTrade’s NPT/USDT market](https://safetrade.com/exchange/NPT-USDT) is a candidate external route. Check availability, fees, minimums, supported territories and native withdrawals before directing users there. An exchange balance cannot unlock Shellback. Verify the receipt in the wallet.
 
 **Wrapped NPT.** Display wNPT on Base as a separate public-chain asset. An EVM address alone cannot establish which network the sender intends. Block incompatible destinations, verify the token contract and bridge independently, explain custody and exit risk and disclose any link between public and private activity. Never assume equal redemption value or combine native and wrapped spendable balances.
+
+**Route priority.** First evaluate SafeTrade’s [market and API](https://safetrade.com/Api) for native NPT/USDT. Start with public order-book depth and stale-price detection. An exchange order, deposit and withdrawal are separate operations. Resolve account authorisation, custody, fees, limits and withdrawal networks before attempting execution. Do not embed exchange keys in the app.
+
+Treat [wNPT/ETH on Base](https://dexscreener.com/base/0x0dacf76284b8e0767004a881116f4b12ab0f38cc5ae40665214ee7fcc748d6ca) as a route for existing wrapped-token holders. Check contract identity, pool depth, price impact and gas independently. ETH on Base is distinct from ETH on Ethereum mainnet. A pool listing does not prove that native NPT can be wrapped or redeemed. Offer no automatic conversion between the two balances.
 
 **Swap workflow.** Start with information and read-only quotes. An executable route must identify the provider, assets, networks, rate, price impact, fees, minimum received, expiry, settlement method and remedy for a failed order. Require a fresh review after expiry. Block execution where liquidity, licensing, custody or regional eligibility is unresolved. Never ask for exchange credentials in the demo.
 
@@ -299,7 +303,7 @@ Versions express sequence. Dates depend on evidence. Payments can advance while 
 
 | Stage | Deliverable | Exit test |
 |---|---|---|
-| **0.2.8 · Public prototype** | Browser voyage, simulator, Split Pay, Court, compass gallery, replayable induction and rank card | Run automated checks, inspect narrow layouts and collect voluntary feedback |
+| **0.3.2 · Public prototype** | Browser voyage, simulator, Send, Receive, Swap previews, Court, compass gallery, replayable induction and rank card | Run automated checks, inspect narrow layouts and collect voluntary feedback |
 | **0.3 · Android demo** | Installable four-tab app with persistent demo labelling and accessible controls | Test two physical phones including one lower-spec model. Resume without duplicated activity |
 | **0.4 · Wallet feasibility** | Compare embedded and external signing on an isolated local test network | Demonstrate create, restore and sync. Publish resource measurements and the trust model |
 | **0.5 · Payments** | Two independent wallets, requests, QR fallback and payment reconciliation | Correctly settle equal payments to separate addresses. Pass lock, replay, offline, reversal and recovery scenarios |

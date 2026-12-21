@@ -4,7 +4,7 @@
 
 **Cross the Line.** Give someone new to Neptune Cash a way to receive private digital cash, see what they can spend and make their first payment from a phone. Let them explore mining without committing money.
 
-**Starting position.** Voyage v0.2.8 is an offline HTML concept. Split Pay includes a separate experimental regtest connector. The project has no production wallet, verified settlement, exchange connection, paid GPU integration or mobile store build. Keep the demo accessible while building the mobile app.
+**Starting position.** v0.3.2 is an installable mobile web prototype. Pay has three actions, Send, Receive and Swap. Sends and receipts are simulated and swaps are route previews only. No production signing, exchange access, paid compute or app store build.
 
 **Proposed first audience.** Existing NPT community members willing to test with a second person, including someone who has never used Neptune. The first useful action should work without an exchange account, a GPU or knowledge of naval tradition.
 
@@ -35,7 +35,7 @@
 | Court check | Safe Harbour | Protect the recovery phrase |
 | Court check | True North | Identify native NPT |
 | Court check | Silent Running | Choose private sharing |
-| Optional after Gold | Fair Shares | Divide a crew bill |
+| Optional after Gold | Fair Shares | Identify spendable NPT |
 | Optional after Gold | Tide Watch | Identify available funds |
 | Optional after Gold | Steady Helm | Calculate a rental cost |
 
@@ -75,7 +75,7 @@ Use one primary action per screen. Design at 360 × 800 first, then check 320, 3
 | Home | Receive NPT | Spendable amount first. Separate locked and pending figures. Show sync age, privacy toggle and the next action. Collapse the hero after onboarding. |
 | Receive | Show QR or copy address | Display asset and network above the QR. Offer a fresh address. Provide a text fallback and a separate SafeTrade guide. |
 | Activity | Check receipt | Show the origin of the status and distinguish waiting, detected, confirmed, locked, failed and reversed. Never show success from a timer. |
-| Pay | Review payment | Scan or paste. Show amount, destination, fee, total and remaining spendable balance. Make Split Pay a secondary action. Provide a review step before authorisation. |
+| Pay | Review payment | Scan or paste. Show amount, destination, fee, total and remaining spendable balance. Keep Send, Receive and Swap as the only Pay actions. Provide a review step before authorisation. |
 | Mine | Try a free simulation | Show work rate, runtime and cost separately from earned NPT. Explain that a run can cost money and earn zero. Keep real rentals disabled until tested. |
 | Profile | View rank | Optional Court guidance, wallet security, recovery and a preview of the share card. Rank only by default. No address, balances, identifying metadata or automatic posting. |
 

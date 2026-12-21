@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
-const html=fs.readFileSync('work/voyage.html','utf8').replace('/*COMPASS*/',()=>fs.readFileSync('work/compass.js','utf8')).replace('/*RECEIPTS*/',()=>fs.readFileSync('work/receipts.js','utf8')).replace('HEROPIC',fs.readFileSync('work/hero.jpg').toString('base64')).replace('COURTPIC',fs.readFileSync('work/court.jpg').toString('base64')).replace('BASE64APP',fs.readFileSync('outputs/Trident.html').toString('base64'));
-const els={calcMode:{setAttribute(){}},trackMode:{setAttribute(){}}},ctx=vm.createContext({document:{getElementById:id=>els[id]??={innerHTML:''},querySelectorAll:()=>[]},setInterval(){},URL,Blob,atob});
+const html=fs.readFileSync('work/voyage.html','utf8').replace('/*COMPASS*/',()=>fs.readFileSync('work/compass.js','utf8')).replace('HEROPIC',fs.readFileSync('work/hero.jpg').toString('base64')).replace('COURTPIC',fs.readFileSync('work/court.jpg').toString('base64'));
+const els={'pay-send':{setAttribute(){}},'pay-receive':{setAttribute(){}},'pay-swap':{setAttribute(){}}},ctx=vm.createContext({document:{getElementById:id=>els[id]??={innerHTML:''},querySelectorAll:()=>[]},setInterval(){},URL,Blob,atob});
 function run(code){return vm.runInContext(code,ctx)}
 run(html.split('<script>')[1].split('</script>')[0]);
 function test(s,t){run(s);assert.ok(els.panel.innerHTML.includes(t),t);for(const [,a] of els.panel.innerHTML.matchAll(/on(?:click|change)="([^"]+)"/g))new Function(a)}
@@ -50,7 +50,7 @@ run("updatePass(6,'A','transfer');ownership=titles.map(record);restoreLog()");
 assert.equal(run('ownership[6].owner'),'B');assert.equal(run('ownership[6].used'),true);
 assert.equal(run('rank()'),'Golden Shellback');
 run('keepLog(false)');assert.equal(ctx.localStorage.data,null);
-test('tab(1)','Social card');assert.equal(run('cardText()'),'Crossing the Line');assert.equal(run('$(\'pl\').checked=true;cardText()'),'Demo P&L  −$1.10');test('tab(3)','Meet your');assert.ok(els.people.innerHTML.includes('Proteus'));run('tab(2)');assert.ok(els.pay.src.startsWith('blob:'));
+test('tab(1)','Social card');assert.equal(run('cardText()'),'Crossing the Line');assert.equal(run('$(\'pl\').checked=true;cardText()'),'Demo P&L  −$1.10');test('tab(3)','Meet your');assert.ok(els.people.innerHTML.includes('Proteus'));run('tab(2)');assert.ok(els.payForm.innerHTML.includes('Send NPT'));
 // Mobile routes must preserve the saved journey, including pending and timed runs.
 run("step=1;source='';won=false;passed=0;extras.clear();choose('Wallet transfer');keepLog(true)");
 test("tab(4)",'Payment pending');
@@ -78,7 +78,7 @@ test("tab(1)",'1.00 NPT available');
 els.rig={value:'20'};
 test('tab(4)','Compare rental costs');
 assert.ok(els.estimate.innerHTML.includes('$1.20'));
-els.erase={close(){}};els.pay.removeAttribute=()=>{els.pay.src=''};
+els.erase={close(){}};
 test('resetDemo()','Pollywog');
 assert.equal(ctx.localStorage.data,null);
 assert.equal(run('step'),0);
@@ -92,15 +92,21 @@ for(const stage of [0,4,8,null,'3']){
 ctx.localStorage.data=null;
 test('start();t0=Date.now()-21600100;finish(true)','Rent a miner');
 assert.equal(run('won'),false);
-run("tab(2);selectPay(true);simulateReceipt(1,'detected');simulateReceipt(1,'locked');simulateReceipt(1,'locked')");
-assert.equal(run('receiptEvents.length'),2);
-assert.equal(run('currentReceipts().rows[0].state'),'open');
-assert.equal(run('currentReceipts().available'),'0');
-for(const [,a] of els.settle.innerHTML.matchAll(/onclick="([^"]+)"/g))new Function(a);
-run("tab(3);tab(2);simulateReceipt(1,'available')");
-assert.equal(run('currentReceipts().available'),'4000000');
-run("simulateReceipt(1,'reversed')");
-assert.equal(run('currentReceipts().available'),'0');
-assert.equal(run('rank()'),'Pollywog');
-run('resetDemo()');assert.equal(run('receiptEvents.length'),0);
-console.log('Voyage, mobile and receipt checks passed');fs.writeFileSync('outputs/Trident-Voyage.html',html)
+run("resetDemo();tab(2);beginReceive();beginReceive()");
+assert.equal(run('availableUnits()'),0);
+run('acceptDemo();acceptDemo()');assert.equal(run('availableUnits()'),2000000);
+for(const val of ['0','-1','0.0000001','2e3',' ','1.2.3','0x12'])assert.equal(run('parseDemoUnits('+JSON.stringify(val)+')'),0);
+els.payAmount={value:'2.000001'};els.payTo={value:'0'};
+run("selectPay('send');reviewSend()");assert.equal(run('review'),null);
+els.payAmount.value='0.500001';run('reviewSend()');
+const id=run('review.id');run('commitSend('+id+');commitSend('+id+')');
+assert.equal(run('availableUnits()'),1499999);
+run("selectPay('receive');beginReceive();beginReceive();acceptDemo();acceptDemo()");
+assert.equal(run('availableUnits()'),3499999);
+run('keepLog(true);adjustment=0;restoreLog()');assert.equal(run('availableUnits()'),3499999);
+els.payAsset={value:'USDT'};run("selectPay('swap')");assert.match(els.routeInfo.innerHTML,/NPT\/USDT/);
+els.payAsset.value='ETH';run("describeRoute()");assert.match(els.routeInfo.innerHTML,/wNPT on Base/);
+run("resetDemo();start();finish(true);tab(2)");els.payAmount.value='1.01';run('reviewSend()');assert.equal(run('review'),null);
+assert.equal(run('availableUnits()'),1000000);run('resetDemo()');assert.equal(run('availableUnits()'),0);
+assert.doesNotMatch(html,/Split Pay|Track receipts|Split the bill|BASE64APP/);
+console.log('Voyage, mobile and wallet checks passed');fs.writeFileSync('outputs/Trident-Voyage.html',html)
