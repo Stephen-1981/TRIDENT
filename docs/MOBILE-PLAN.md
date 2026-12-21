@@ -1,10 +1,10 @@
 # TRIDENT | Mobile product plan
 
-**Working draft 0.1 · 21 December 2026 · Lion’s Share Group**
+**Working draft 0.2 · 21 December 2026 · Lion’s Share Group**
 
 **Cross the Line.** Give someone new to Neptune Cash a way to receive private digital cash, see what they can spend and make their first payment from a phone. Let them explore mining without committing money.
 
-**Starting position.** Voyage v0.2.1 is an offline HTML concept. Split Pay includes a separate experimental regtest connector. The project has no production wallet, verified settlement, exchange connection, paid GPU integration or mobile store build. Keep the demo accessible while building the mobile app.
+**Starting position.** Voyage v0.2.2 is an offline HTML concept. Split Pay includes a separate experimental regtest connector. The project has no production wallet, verified settlement, exchange connection, paid GPU integration or mobile store build. Keep the demo accessible while building the mobile app.
 
 **Proposed first audience.** Existing NPT community members willing to test with a second person, including someone who has never used Neptune. The first useful action should work without an exchange account, a GPU or knowledge of naval tradition.
 
@@ -14,11 +14,11 @@
 |---|---|---|
 | First success | Receive a native test payment | Tests the wallet foundation shared by mining and payments |
 | Platform | Android closed pilot, then iOS | Lets us test one native integration before paying for a second release path |
-| Shellback milestone | First confirmed native receipt, including a mining payout | Gives non-miners an equal path. The current demo awards this on a simulated mining reward. Keep that behaviour until agreed. |
+| Shellback milestone · agreed | First confirmed positive receipt of native NPT from any legitimate source | Wallet transfers, gifts, merchant payments, exchange withdrawals and mining payouts qualify equally. No minimum beyond a positive amount. |
 | Business model | Free core wallet. Evaluate disclosed rental commission later | No speculative token, paid rank or forced rental |
 | Delivery | No paid services or real funds in the initial build | Any spending, partner outreach or public release is a separate decision |
 
-## Phone experience
+**Receipt rule.** Use wallet-confirmed incoming native NPT, independent of sender identity. No exchange purchase alone, pending payment, change output, duplicate event or Base wNPT counts. Keep demo and test ranks separate from real activity. Recompute eligibility after chain reversals.\n\n## Phone experience
 
 Use one primary action per screen. Design at 360 × 800 first, then check 320, 390 and 430 px widths, large text, screen readers, offline recovery and one-handed use. Respect system insets, target at least 48 dp on Android and 44 pt on iOS. No essential action should depend on a swipe, colour or motion.
 
