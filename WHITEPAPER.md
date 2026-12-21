@@ -1,12 +1,16 @@
 # TRIDENT
 ## A mobile home for Neptune Cash
 
-**Product and engineering whitepaper · Edition 1.0 · 21 December 2026**  
+**Product and engineering whitepaper · Edition 1.1 · 21 December 2026**  
 Lion’s Share Group · Independent project · Public prototype v0.2.8
 
 [Try the demo](https://stephen-1981.github.io/TRIDENT/) · [Build and tests](README.md#development) · [Mobile specification](docs/MOBILE-PLAN.md) · [Integration checks](docs/ASSET-ROUTES.md)
 
 > **Cross the Line.** Receive your first Neptune Cash payment. Know what you can spend. Decide what you share.
+
+[Developer work packages](CONTRIBUTING.md) · [Protocol and wallet](#6-how-we-will-build-it) · [Commercial model](#7-adoption-and-commercial-model) · [Delivery roadmap](#8-delivery-roadmap)
+
+![Neptune and a sailor at the crossing](work/hero.jpg)
 
 ### Abstract
 
@@ -17,6 +21,20 @@ TRIDENT brings a private wallet, payment requests, optional remote mining and pe
 Our first test of adoption is straightforward. Two people should be able to settle a real-world expense with test funds, understand the result and do it again a week later without help. Success here would give Neptune a practical route from curious newcomers to regular users, including people who will never rent a GPU.
 
 **Scope.** This paper describes an independent application proposal. It does not represent the Neptune protocol roadmap, claim an endorsement or offer a token. The public demo simulates payments, mining and collectible ownership. Never enter a recovery phrase or send money to the demo. All later milestones depend on working integrations, security review and applicable market approvals.
+
+### Why Neptune needs a flagship consumer application
+
+A privacy protocol can protect a transaction while the surrounding experience still reveals the user. A public screenshot can connect a social account to a balance. A rental form can give an operator more information than it needs. A wrapped token can move activity onto a public network. A person who understands none of those distinctions should still be able to make a first payment safely.
+
+TRIDENT treats the phone as the place where those choices become visible. We want to give Neptune’s private, post-quantum payment vision a familiar daily use. The application must tell users when an action leaves the native wallet, what the recipient or service will see and what can be undone. A public rank card, a mining invoice and a native receipt each reveal different information. They should never be assembled into one public profile by default.
+
+Three entry points matter. A new user may arrive through a friend’s request, a holder may want to withdraw from an exchange, and a prospective miner may want to participate without buying hardware. Each should end up at the same simple wallet. A partner outage should leave a user able to inspect their funds and recover their keys. A badge should remain optional for every financial action.
+
+| What we expect to learn | Evidence that supports the idea | What would change the design |
+|---|---|---|
+| Private payment requests can bring a second person into Neptune | Recipients can settle the right request, then initiate one themselves | If setup or sync blocks the second person, simplify handoff before recruiting more users |
+| Guided rental can lower the hardware barrier | A novice can state the maximum loss, stop the session and verify a payout | If the provider cannot enforce the cap or demonstrate payout integrity, keep the simulator |
+| A naval identity can make privacy education memorable | People can explain the three skills a week later without prompting | If the ceremony obscures the wallet, move it behind a voluntary invitation |
 
 ## 1. The first useful payment
 
@@ -29,7 +47,7 @@ That example defines our first engineering milestone for payments. Two equal amo
 | Capability | Public browser demo | Product destination |
 |---|---|---|
 | Wallet | Simulated balances, receipt routes and locked rewards | Create or restore a user-controlled wallet, receive, send and review confirmations |
-| Split Pay | Equal or custom shares and separate demo requests | Scan, review, pay and reconcile each request. Later add merchant invoices and expiry |
+| Split Pay | Even splits with exact remainder allocation and separate demo requests | Scan, review, pay and reconcile each request. Later add merchant invoices and expiry |
 | Mining | Simulated work counter, capped example cost and zero-reward outcome | Compare eligible remote hosts, authorise a capped rental, monitor performance and verify payouts |
 | Markets | Illustrative exchange withdrawal and wrong-network guidance | Verified funding routes and optional partner quotes for swaps |
 | Portfolio | Sample wallet figures and optional demo P&L card | Time series, cost basis, net rental result, private export and explicit sharing controls |
@@ -47,6 +65,18 @@ The proposed bottom bar has four destinations. **Home** shows available NPT, a h
 
 The interface must work with large text, one hand, reduced motion and a screen reader. An unreliable connection should show the age of the last verified state. Never turn a timeout into a payment confirmation.
 
+### From first receipt to everyday use
+
+**A newcomer** opens a shared demonstration from a friend. They can practise with synthetic funds before creating or restoring a real wallet. A production payment request must survive the setup detour. When the user returns, TRIDENT should revalidate the request, display the destination and fee and ask for approval. A link can never initiate signing by itself.
+
+**A holder** chooses Receive, checks the network and copies a native address into the sending service. If the service reports a successful withdrawal while the wallet is still syncing, the app shows the last checked time and a route to help. The exchange status is useful context. The wallet determines when to show a confirmed receipt.
+
+**A merchant** can eventually display a single-use invoice at a counter. The proposed invoice has an amount, network, expiry and private local reference. A cashier sees only the status needed to release goods. The business owner can reconcile invoices locally without giving staff a recovery phrase or a view of all balances. Merchant access controls, refunds and accounting exports require a separate design review.
+
+### Simplicity as a release requirement
+
+Keep one prominent action per screen. A new wallet opens on Receive. A returning user sees spendable NPT first. A current rental adds one compact status row. An upcoming unlock opens an explanation only when selected. Market charts, address details and performance calculations stay a tap away. Give users a plain-language mode that omits character dialogue. Measure the extra taps and errors caused by each feature before keeping it on Home.
+
 ## 3. Neptune’s Court and the first 30 days
 
 The [naval Crossing the Line tradition](https://www.history.navy.mil/content/history/nhhc/news-and-events/news/2021/nhm-101221.html) gives the experience its vocabulary. At sea the crossing is geographic. TRIDENT adapts it to a wallet journey. The engraved position **00° 00′ latitude · 180° 00′ longitude** marks the equator and the 180th meridian. It never records the user’s location.
@@ -63,7 +93,21 @@ Gifts, payments, native exchange withdrawals and mining payouts count on equal t
 
 The Royal Bears guide first steps. The Royal Doctor explains recovery. Triton helps with payments and network selection. Proteus guards sharing choices. Queen Amphitrite explains locked balances. Davy Jones explains rental costs. Neptune presides over the crossing. Each guide answers a question at the point where the user needs help.
 
+### The first month
+
+| Moment | Proposed experience | Reason to return |
+|---|---|---|
+| First visit | Choose a demo, restore or create. Royal Bears show one task at a time | Finish setup without pressure to deposit |
+| First confirmed receipt | A short crossing marks Shellback. Show the actual available amount immediately | Understand what arrived and what is locked |
+| First week | Three optional lessons, a practice request and a replayable ceremony | Learn recovery, network selection and privacy |
+| Weeks two to four | Try an expense split, review a lock or compare a hypothetical rental | Put a skill to use with a second person |
+| After Gold | Keep the final rank, revisit saved guides or pursue three optional badges | Return for useful tools without rank inflation |
+
+A completion record and a collectible are different records. If a device is lost, the user may recover wallet funds without recovering local history. The app must state what a backup includes. A future portable achievement record would need a privacy review, an opt-in backup design and a way to recover it without creating a public identity directory.
+
 ### Series 01 · The compass collection
+
+![The seven maritime compasses of Series 01](docs/Trident-Series-01.png)
 
 | Achievement | Skill or milestone | Finish and stone | Engraving |
 |---|---|---|---|
@@ -100,6 +144,27 @@ A six-hour rental at $0.20 per hour costs $1.20 before fees. If it pays nothing,
 
 Before a paid trial, benchmark the specific Neptune workload on the offered hardware, check software provenance, validate the payout path and confirm support for provider outages, cancellation and disputes. A provider receives only the public payout information it requires. No signing material goes to a host.
 
+### What a Neptune GPU rental actually supplies
+
+The [Neptune mining FAQ](https://talk.neptune.cash/t/faq-frequently-asked-questions/16) distinguishes composing a block and proving its contents from guessing a valid nonce. A GPU listing says nothing about which role is supported. The first adapter should identify the miner implementation, version, role, supported device, work unit, counterparty, reward split and settlement method. Compare like workloads on a common test fixture. Do not combine proofs per second with guesses per second or market a generic GPU benchmark as expected NPT.
+
+A second distinction is **block reward versus service payout**. The FAQ describes a native mining reward split between an immediately liquid half and a half locked for three years. That explains the demo’s 2 NPT example. A third-party operator could account for its own payouts differently. Verify the applicable network rules, operator contract and actual outputs for each integration. Use the wallet’s lock information for a real spendable balance and unlock schedule. Never apply the illustrative split to an ordinary transfer.
+
+### A proposed provider contract
+
+| Operation | Required response | Behaviour when evidence is missing |
+|---|---|---|
+| Discover | Supported workload, explicit mining permission, location, capacity and price unit | Suppress incompatible hosts |
+| Quote | Currency, all fees, maximum charge, expiry, cancellation and payout terms | Block approval and request a new quote |
+| Reserve | One booking ID for the approved quote and client request ID | Look up the booking before retrying |
+| Observe | Monotonic event sequence, measurement time, work unit and cumulative charge | Retain last known data with a stale indicator |
+| Stop | Provider-enforced cutoff, stop acknowledgement and final charge | Escalate an uncertain stop. Never describe the machine as stopped on a phone timeout |
+| Settle | Itemised invoice and a reference to the proposed payout | Keep provider accounting separate from verified wallet receipts |
+
+For example, at the six-hour cap the phone could be in flight mode. A server-side control must still terminate the job. On reconnect, the app retrieves the same booking, checks the invoice and displays any unresolved payout independently. An operator unable to demonstrate this sequence cannot enter a paid pilot.
+
+The partnership proposal is a limited trial with approved hosts, a published fee schedule and a named incident contact. Begin with a synthetic booking and a signed-off workload benchmark. Agree who handles overbilling, compromised images, hardware failure, payout errors and refunds before a paid test. Evaluate a distributed provider network by the same criteria as a single operator. Extra supply is useful only if each host can honour the same safeguards.
+
 ## 5. Markets, swaps and personal performance
 
 **Native NPT.** Keep Neptune Cash as the accounting unit for the wallet. [SafeTrade’s NPT/USDT market](https://safetrade.com/exchange/NPT-USDT) is a candidate external route. Check availability, fees, minimums, supported territories and native withdrawals before directing users there. An exchange balance cannot unlock Shellback. Verify the receipt in the wallet.
@@ -109,6 +174,26 @@ Before a paid trial, benchmark the specific Neptune workload on the offered hard
 **Swap workflow.** Start with information and read-only quotes. An executable route must identify the provider, assets, networks, rate, price impact, fees, minimum received, expiry, settlement method and remedy for a failed order. Require a fresh review after expiry. Block execution where liquidity, licensing, custody or regional eligibility is unresolved. Never ask for exchange credentials in the demo.
 
 **Portfolio.** Separate transfers from trading performance. Record acquisition cost, fees and the valuation source with a timestamp. Show realised and unrealised figures separately. Report missing cost basis as unknown. For mining, value confirmed rewards under a disclosed method, subtract actual rental and service costs and identify any locked portion. Suppress stale fiat totals when reliable pricing is unavailable. Keep reports local by default.
+
+### Worked example · a portfolio that tells the truth
+
+Suppose a simulated session costs $1.20 including fees and the wallet confirms 2 NPT. One is spendable and one is locked. For illustration only, use a reference value of $0.80 per NPT. This is a teaching example, not a market quotation.
+
+| Item | Calculation | Display |
+|---|---|---|
+| Gross reference value | 2 × $0.80 | $1.60 |
+| Value currently available | 1 × $0.80 | $0.80 before selling costs |
+| Locked reference value | 1 × $0.80 | $0.80 unavailable today |
+| Estimated net result | $1.60 less $1.20 | +$0.40 unrealised |
+| Available value less cost | $0.80 less $1.20 | −$0.40 before selling costs |
+
+A single green profit number would conceal the shortfall. The proposed portfolio shows both views and makes the price timestamp visible. A withdrawal of the user’s own NPT from an exchange should appear as a transfer, with acquisition cost unknown until supplied. A period return should exclude deposits and withdrawals and state the method. Show a gap when the data cannot support a reliable figure.
+
+### Social cards and the privacy boundary
+
+The default card answers one question, “What did I achieve?” It may use a public artwork design, rank and generic demo link. A future performance card would let a user explicitly choose a period and percentage, then separately opt into currency amounts. A preview must show the exact exported pixels. Explain that even a percentage can disclose information in a small community. Never add the receiving address, QR, customer invoice, transaction reference, unique NFT identifier, contact list or location. Keep the financial toggle off for a new export.
+
+A possible public caption is “I crossed the Line with TRIDENT. Try the Neptune Cash demo.” The user decides whether to share. A forwarded card is neither evidence of funds nor proof of current NFT ownership. An opt-in merchant receipt has a different audience and must use a separate export path.
 
 ## 6. How we will build it
 
@@ -131,6 +216,36 @@ The [browser prototype](work/voyage.html) is a product test. Its [compass render
 
 **Privacy and operations.** Separate simulation, local regression testing and mainnet builds and storage. Use platform-backed protection where supported. Exclude recovery data, full addresses and payment histories from diagnostics. Keep secrets out of client bundles. Explain what a provider or exchange can learn from a payout address, device connection or account. Let users decline notifications, clear local history and inspect any report before submitting it. Pause only the affected integration during an incident and preserve recovery access.
 
+### Implementation boundaries and first integration test
+
+The current JavaScript prototype and a future production wallet have different responsibilities. The prototype can teach state transitions without a key. A production adapter must expose only the minimum capabilities a screen needs. The following names describe proposed internal interfaces, not claims about existing Neptune RPCs.
+
+| Proposed call | Source of truth | Required invariant |
+|---|---|---|
+| `walletStatus()` | Selected wallet and chain view | Include network, freshness and sync progress with each balance |
+| `newRequest(amount)` | Local request store and receiving address allocator | Isolate destinations and keep batch relationships private |
+| `observeReceipt(request)` | Wallet output history | Match destination, network and exact amount. Track lock state separately |
+| `reviewPayment(intent)` | Wallet fee calculation and available funds | Show the amount, fee and destination that will actually be authorised |
+| `authorisePayment(review)` | User-controlled signer | Reject a changed review. Reconcile uncertain submission before retrying |
+| `rebuildActivity()` | Restored wallet plus available local records | Restore verified outputs without inventing missing labels or double-counting |
+
+The proposed [PAY-01 fixture](CONTRIBUTING.md#pay-01) deliberately gives A and B identical amounts. A confirmed, locked output to B closes B alone. A second observation changes neither balance. Unlocking increases spendability once. A chain reversal reopens B and flags any dependent entitlement for review. A local simulation can prove the application logic before the same test is repeated with independent wallets.
+
+**What the existing connector does.** It calls a local CLI to check the network, capture height and allocate unique receiving addresses. It restricts operation to regtest. The resulting standalone batch groups multiple addresses and should never be published. There is no active wallet listener in the public prototype. A live integration must handle address discovery after restore, device interruption and the rules for the selected payment notification method.
+
+### Who can see what?
+
+| Observer | Potential exposure | Design response |
+|---|---|---|
+| Someone looking at the phone | Balance, transaction details, notifications | Hide amounts, obscure app previews and keep alerts generic by default |
+| A person receiving a payment request | Destination, amount and any included memo | Issue an individual request. Omit other payers and private labels |
+| Remote infrastructure | Connection metadata and timing | Document the sync model and do not promise anonymity from the service |
+| Rental operator | Booking account, public payout destination and usage | Minimise and isolate booking data. Never provide a signing or recovery secret |
+| Exchange or Base service | Account records and potentially linkable public transactions | Separate network views and warn before leaving the native wallet |
+| Social audience or perk partner | Chosen card contents or evidence of ownership | Preview exports, avoid permanent tracking IDs and request only needed proof |
+
+Before production, publish the exact wallet and dependency versions, the signing boundary and the results of independent review. Review transaction construction, recovery, device storage, software distribution and partner authentication separately. Protocol security alone cannot protect a compromised phone, misleading quote or leaked backup.
+
 ## 7. Adoption and commercial model
 
 Adapt the [Hooked model](https://www.nirandfar.com/download/hooked-workbook.pdf) to useful, voluntary activity. A payment arrives. The user checks what is available. A Court guide explains a relevant detail, such as why part of a reward remains locked. Saving a preferred shortcut makes the next visit easier. Guidance varies with context. Financial terms and advancement criteria remain predictable.
@@ -138,6 +253,45 @@ Adapt the [Hooked model](https://www.nirandfar.com/download/hooked-workbook.pdf)
 **Distribution.** Start with ten volunteers in five pairs. Give each pair a small task and ask the recipient to initiate the next request. Publish short walkthroughs and a public demo link for community hosts. The Golden Shellback ceremony offers a rank card with a generic link, no identifiers and no automatic post. A separate wallet card can include sample P&L only by explicit choice. Test whether recipients understand the card and can start a voyage. Never reward fake volume or require referrals.
 
 **Economics.** The proposed core wallet is free. The first commercial experiment is a disclosed commission on a permitted rental. Compare commission revenue with provider fees borne by TRIDENT, support, refunds and infrastructure per completed booking. Show the full cost before consent. Do not rank offers by commission. Consider merchant reconciliation tools and partner-funded discounts only after demonstrated demand. No new TRIDENT token, token sale or promised yield is required.
+
+### How a single user can bring in a second one
+
+1. **Discovery.** A community member shares a branded rank card with the public demo link. The recipient can explore without buying NPT or connecting a wallet.
+2. **Activation.** The newcomer selects a route and learns the difference between detected, confirmed and spendable. Only a separately verified native payment can count towards production activation.
+3. **Practical use.** The new recipient originates a request to a second person. Either participant can decline public sharing. The task still succeeds if the bill is settled privately.
+4. **Retention.** A pending request, updated unlock or saved shortcut gives the owner a reason to return. Offer a discreet alert only after explicit consent. Never require a daily check-in.
+5. **Advocacy.** A user can show their achievement, offer feedback or demonstrate the same task to another pair. No contact scraping, referral payment or public balance leaderboard.
+
+### Experiments for Lion’s Share Group
+
+| Pilot | Question | Evidence and decision |
+|---|---|---|
+| Five pairs | Can a newcomer understand and repeat a payment? | Observe setup separately from network wait time. Remove the most common failure before widening recruitment |
+| Community walkthrough | Does a three-minute wallet demonstration explain the product better than a mining-first introduction? | Compare volunteers’ ability to identify the correct network and begin a request. Keep both routes if they serve different audiences |
+| Court versus plain mode | Do users remember safety guidance seven days later? | Ask the same three practical questions without revealing answers. Keep essential guidance accessible in both modes |
+| Social card review | Can an unfamiliar viewer tell this is a demo and explain what the card discloses? | Revise the card if viewers mistake it for investment performance or a minted asset |
+| Provider rehearsal | Can a user distinguish cost, work and verified payout? | Test an outage, a locked reward and a zero-reward run before considering a paid session |
+
+The proposed primary measure is **30-day repeat payment use**. Among consenting first-time recipients with a complete 30-day observation period, count the share who initiate a new genuine payment or request that settles with another person on a later day. Exclude rescan duplicates, self-transfers, staged reward farming and demonstrations. Report the cohort size and unknown outcomes. A voluntary pilot can use interviews and observed tasks without a production address database. Never pool simulated activity with real adoption figures.
+
+Track first receipt completion, seven-day return, Golden Shellback completion, voluntary sharing and support requests separately. High badge completion alongside low repeat payment use would point to a wallet usability or utility problem. A low public share rate on its own is compatible with a successful privacy product.
+
+### Partnership economics and accountability
+
+The proposed free wallet is the starting point. An optional rental can generate a disclosed referral fee or service commission. Calculate contribution per completed booking as commission actually retained less attributable support, refunds, payment processing and infrastructure costs. Measure disputes and unresolved stops as carefully as revenue.
+
+For illustration, a 5% commission included in a $1.20 booking yields $0.06. If attributable service costs are $0.08, the booking loses $0.02. Neither number is an agreed commercial term. Small rentals could attract users while costing more to support than they earn. Test this before relying on rentals to fund wallet development.
+
+| Participant | Proposed contribution | Evidence required before launch |
+|---|---|---|
+| Lion’s Share Group | Product direction, maritime identity, volunteer recruitment and plain-language education | Named delivery owners, support routes and disclosure of commercial interests |
+| Neptune contributors | Optional technical feedback on wallet and protocol assumptions | Reproducible interoperation results. No implied endorsement |
+| GPU provider | Permitted hardware, cap enforcement, billing and support | Written terms, sample invoices, interruption tests and dispute ownership |
+| Merchant pilot | A real use case for request and reconciliation design | Consent, a test-funds workflow and a clear exception procedure |
+| Perk sponsor | A funded benefit with eligibility and expiry terms | Verified entitlement, redemption controls and a limit on total liability |
+| Independent reviewers | Wallet, privacy, platform and operational review | Findings, fixes and retest evidence before affected features launch |
+
+A potential benefit could be one discount on a future permitted rental. If an eligible holder transfers the compass before redemption, the next holder may use it under the published terms. If the discount has already been consumed, the next holder receives no second discount. A transfer during redemption requires a consistent ownership check and a single recorded decision. A sponsor withdrawal or expired campaign must never prevent wallet use. No future benefit is promised.
 
 ## 8. Delivery roadmap
 
@@ -154,6 +308,14 @@ Versions express sequence. Dates depend on evidence. Payments can advance while 
 | **0.8 · Closed beta** | Android pilot, portfolio reporting, recovery drills and support procedures | Meet pilot thresholds and resolve independent review findings before real funds |
 | **1.0 · Release decision** | Signed builds, market-specific approvals, incident response and rollback | Release only reviewed features. Evaluate iOS after the Android pilot |
 | **Separate workstreams** | Executable swaps, paid rentals, merchant tools and native NFTs | Each requires its own integration, privacy, commercial and security review. No dependency on a speculative launch date |
+
+### First build sequence for contributors
+
+**In parallel**, prototype Home and Receive with synthetic data, evaluate wallet feasibility and implement isolated receipt matching. The remote mining team can develop a mock provider without vendor credentials. The [contribution guide](CONTRIBUTING.md) defines proposed work IDs, acceptance tests and a fixture.
+
+**Integration checkpoint.** Connect the chosen wallet adapter to the request matcher on a dedicated regression-test network. Capture two equal requests, interrupt the app, restore the wallet, then rescan. Record which outputs are spendable and why. Repeat on two physical devices. Publish sanitised evidence and unresolved problems. If the embedded approach fails, document the external wallet experience and its limitations before proceeding.
+
+**Production checkpoint.** Assign incident, release and support owners. Rehearse disabling a partner while preserving wallet recovery, payment history and access to funds. Establish a disclosure channel, signed release process, dependency review and rollback plan. Recheck regional eligibility, platform rules and all external routes. No stage advances merely because the next version number has been assigned.
 
 ### How the pilot will be judged
 

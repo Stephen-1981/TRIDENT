@@ -1,45 +1,161 @@
-# TRIDENT • Neptune Cash
+# TRIDENT · Build the mobile experience for Neptune Cash
 
-**[Try the mobile demo](https://stephen-1981.github.io/TRIDENT/) · [Read the whitepaper](WHITEPAPER.md) · [Release roadmap](WHITEPAPER.md#8-delivery-roadmap)**
+**[Try the demo](https://stephen-1981.github.io/TRIDENT/) · [Whitepaper](WHITEPAPER.md) · [Pick a first contribution](CONTRIBUTING.md#pick-a-first-contribution) · [Roadmap](WHITEPAPER.md#8-delivery-roadmap)**
 
-An independent Lion’s Share Group prototype for exploring Neptune Cash. Receive simulated NPT, split a payment, try remote mining and earn your place in Neptune’s Court.
+TRIDENT is an independent Lion’s Share Group project to bring **private payments, remote mining and portfolio management** into one mobile app. Our first engineering target is a native NPT payment between two independently recoverable test wallets. The recipient should know what arrived, which request it settles and how much they can spend.
 
-[Mobile product plan](docs/MOBILE-PLAN.md) · [Asset and partner checks](docs/ASSET-ROUTES.md)
+**Where we need help now** · Android developers for the mobile shell, Rust and Neptune contributors for wallet feasibility, and QA engineers for payment matching and recovery. Contributors can start with the browser build using only Node.js.
 
-**Offline version.** Download the [Voyage demo](outputs/Trident-Voyage.html) using GitHub’s Download raw file button and open it in a browser. It runs offline. You can also open [Split Pay](outputs/Trident.html) separately.
+## Run it locally
 
-## Voyage • v0.2.8
+```sh
+git clone https://github.com/Stephen-1981/TRIDENT.git
+cd TRIDENT
+node build.cjs
+node work/test.cjs
+```
 
-Cross the Line with Neptune and six illustrated guides. Choose a portrait to explore mining costs, wallet safety, payment requests or sharing controls. The standalone build embeds both original illustrations from `work/hero.jpg` and `work/court.jpg`.
+Open `outputs/Trident-Voyage.html` in your browser. No package install, node sync, GPU rental or wallet is needed. Tested with Node.js 24. The build runs the Voyage checks and generates the offline demo and seven interactive compasses. The second command runs nine Split Pay tests.
 
-Create a demo wallet and try a transfer, SafeTrade withdrawal or simulated mining. Your first confirmed native NPT receipt earns Shellback regardless of source. Pending payments and Base wNPT do not qualify. Complete three Court checks to unlock Golden Shellback. The first 30 days are a goal without a deadline. Golden Shellback is the final rank. Collect six private badges, including three optional challenges after Gold. Save demo progress locally if desired. The social card leaves financial figures out unless you opt in.
+| Start here | First useful change | How to prove it works |
+|---|---|---|
+| [Mobile · MOB-01](CONTRIBUTING.md#mob-01) | Build the Home → Receive → Activity journey with simulated data | Resume a pending request without duplicating it |
+| [Neptune · NPT-01](CONTRIBUTING.md#npt-01) | Compare a wallet handoff with an embedded Rust integration | Document a reproducible create, restore and sync experiment on regtest |
+| [Payments · PAY-01](CONTRIBUTING.md#pay-01) | Build a local receipt matcher using synthetic events | Two equal requests, one confirmed payment, exactly one settled request |
+| [Mining · GPU-01](CONTRIBUTING.md#gpu-01) | Model expiring quotes and spending caps | An offline phone or a second tap cannot start another paid session |
+| [Accessibility · UX-01](CONTRIBUTING.md#ux-01) | Test the voyage at narrow widths and large text | A tester can finish without a drag gesture or compulsory animation |
 
-All prices, mining activity, rewards and balances are simulated. No keys are generated, no GPU is booked and no funds are sent. Refreshing resets unsaved progress.
+**Current boundary** · v0.2.8 is a browser prototype. The separate local connector can request regtest addresses. Live payment detection, signing, production recovery, exchange execution, paid rentals and NFT issuance remain unverified or unbuilt. Never enter a seed phrase or send money to the demo.
 
-**New in this build.** Pass the third Court check to see the Golden Shellback ceremony. Replay it from Voyage. Share a rank-only card through the device share sheet where supported, or download the PNG. No wallet information is included.
+## Architecture at a glance
 
-## Compass NFTs • artwork preview
+```mermaid
+flowchart TD
+    A["Voyage and Court"] --> B["Local demo state"]
+    A --> C["Compass renderer"]
+    A --> D["Split Pay"]
+    D --> E["Exact split calculation"]
+    F["Optional local CLI connector"] --> G["Regtest address batch"]
+    G --> H["Private standalone request page"]
+    E --> H
+    E --> I["Public demo without addresses"]
+```
 
-Each compass features an enamel dial, raised rose, fluted bezel and a reverse engraved with the equator and date line coordinates. Animation respects reduced motion. Open **Compass NFTs** on the first screen. Drag to spin, flip to read the coordinates and browse the seven editions. Earn a badge to simulate transferring it between two fictitious holders and redeeming a sample discount. No live token, wallet connection or active reward programme. Native Neptune issuance is pending.
+The browser never calls a wallet node. The optional CLI flow generates a separate HTML file locally. Keep that file private. See the [connector guide](work/README.md), [proposed production architecture](WHITEPAPER.md#proposed-production-architecture) and [contribution workflow](CONTRIBUTING.md).
 
-Run `node build.cjs` to generate the individual interactive editions and draft metadata under `outputs/compasses/`. [Ownership and launch criteria](docs/MOBILE-PLAN.md#compass-collection--series-01).
+![A sailor facing Neptune at the equator](work/hero.jpg)
+
+## Cross the Line
+
+Imagine opening one app on your phone, creating a wallet and choosing how to receive your first Neptune Cash payment. A friend could send it. You could withdraw it from an exchange. Or you could rent a remote miner, watch it work and see exactly what the session cost.
+
+**The first time native NPT arrives, you become a Shellback.** From then on, the question that matters is what you can do with it. Pay a friend. Split a bill. Track a mining payout as it unlocks. Swap when a suitable route is available. Share a milestone while keeping your financial life private.
+
+TRIDENT is Lion’s Share Group’s independent proposal for a flagship consumer app on Neptune Cash. Our aim is to make private, post-quantum digital cash approachable for people who have never run a node, operated a miner or held their own keys.
+
+> **Public prototype v0.2.8** · Try the journey without an account, installation or deposit. The browser demo simulates the wallet, mining and collectible ownership. Never enter a seed phrase or send funds to it. The native app and production services are proposed work.
+
+## Why build this for Neptune?
+
+A first payment teaches a new user what Neptune can do. A second payment tells us whether we built something worth keeping. TRIDENT gives both sides of that payment a reason to use the app.
+
+- **For a newcomer**, one clear receive screen explains which network to choose and when money is spendable.
+- **For a miner**, one session record connects remote hardware, the actual bill and wallet-confirmed payouts.
+- **For a group or merchant**, each payment request can be reconciled separately, even when two people owe the same amount.
+- **For the community**, a recognisable compass and a voluntary share card give people a way to introduce Neptune without displaying their holdings.
+
+Our proposed measure of adoption is how many first-time recipients return to make or request another genuine payment within 30 days. We’ll test that through voluntary pilots.
+
+## One app, four destinations
+
+| On your phone | What the full product should do | What you can try today |
+|---|---|---|
+| **Home** | Create or restore a wallet. Receive native NPT. See spendable, pending and time-locked funds, performance and upcoming unlocks. | Create a demo wallet and compare transfer, withdrawal and mining outcomes. |
+| **Pay** | Send, receive, scan a QR, divide bills, track invoices and review eligible swaps. | Calculate 1–12 equal shares with exact remainder handling and explore demo requests. |
+| **Mine** | Compare permitted GPU rentals, set a maximum spend, monitor work and reconcile payouts. | Run the simulator. Try both a confirmed reward and a session that earns zero. |
+| **Profile** | Manage recovery, privacy, notifications, Neptune’s Court, the collection and optional benefits. | Meet the guides, complete checks, inspect the compasses and export a rank card. |
+
+The live demo uses **Voyage, Wallet, Split Pay and Neptune’s Court**. The four destinations above describe the Android design.
+
+### Try the two journeys
+
+1. **Receive from a friend.** [Start your voyage](https://stephen-1981.github.io/TRIDENT/), choose a wallet transfer and confirm the simulated receipt. Complete three Court checks to reveal the Golden Shellback compass. Share the rank card or keep it private.
+2. **Explore mining.** Start a fresh, unsaved session and choose mining. Compare the six-hour example cost with the result. Try ending with zero rewards. Then simulate a payout and compare the available amount with the locked portion.
+
+## The Kingdom of Neptune
+
+In the naval Crossing the Line tradition, a sailor’s first equator crossing is a rite of passage. TRIDENT brings that sense of belonging to a first payment. You can skip the story and still use the financial tools.
+
+| Rank | How to earn it |
+|---|---|
+| **Pollywog** | Begin a voyage. Explore without spending. |
+| **Shellback** | Receive any positive, confirmed native NPT payment from a legitimate source. A gift, payment, exchange withdrawal or mining payout counts. |
+| **Golden Shellback** | Protect a recovery phrase in a learning exercise, recognise native NPT and choose a private way to share. |
+
+**Gold is achievable in the first 30 days, even on day one.** No purchase, balance threshold, daily streak, referral or mining rental is required. There is no expiry. Pending transfers, change and Base wNPT do not count as a native receipt.
+
+### Meet the Court
+
+| Guide | Where they help |
+|---|---|
+| Royal Bears | First steps, wallet setup and optional challenges |
+| Royal Doctor | Wallet health, backup and recovery |
+| Davy Jones | Rental costs, alerts and what happens when a run fails |
+| Neptune | Crossing the Line and the Golden Shellback ceremony |
+| Queen Amphitrite | Savings, locked rewards and the difference between value and available cash |
+| Triton | Payment requests, network selection and splitting bills |
+| Proteus | Private sharing and protection against accidental disclosure |
+
+### Seven compasses, one crossing
+
+![Series 01 showing the seven TRIDENT compass finishes, stones and maritime engravings](docs/Trident-Series-01.png)
+
+The reverse of each compass carries **00° 00′ latitude · 180° 00′ longitude**, the ceremonial meeting of the equator and the 180th meridian. No GPS location is collected. Open **Compass NFTs** in the demo to spin and flip all seven editions.
+
+**The achievement stays with the sailor. The collectible can change hands.** The proposed native Neptune NFT carries eligible unused benefits to its new owner. A buyer cannot acquire someone else’s earned rank or redeem a spent discount twice. The current collection is interactive artwork with simulated transfers. We will wait for verified native Neptune support. There is no substitute mint on Base.
+
+## Mining, markets and privacy
+
+A rolling counter should tell you what the hardware is doing. Only the wallet can tell you what arrived. A paid session could end with zero rewards. Before booking, the proposed app will show the hourly rate, full spending limit, fees, cancellation terms and payout destination. The phone manages the remote machine. It never gives the provider wallet keys.
+
+SafeTrade is a candidate external NPT trading route. Wrapped NPT on Base requires a separate network label, balance and risk explanation. TRIDENT will show a swap only where the route, costs and settlement can be verified. No provider partnership, live exchange integration or backing guarantee is implied.
+
+The Golden Shellback card contains the artwork, demo rank and a common project link. The separate portfolio card can include sample profit or loss by choice. No wallet address, balance or payment history is needed to tell someone you crossed the Line.
+
+## From prototype to release
+
+| Version | Deliverable | Test that matters |
+|---|---|---|
+| **0.2.8 · Live** | Browser experience and compass ceremony | Can a first-time visitor explain their balance and share safely? |
+| **0.3** | Installable Android demo | Can it resume on two physical phones without duplicate activity? |
+| **0.4–0.5** | Wallet feasibility and two-device test payments | Can a restored wallet identify one payment out of two equal requests? |
+| **0.6–0.7** | Funding safeguards and remote rental trials | Can it block a wrong network, stale quote or duplicate booking? |
+| **0.8** | Closed beta and independent review | Can volunteer pairs repeat a payment without help? |
+| **1.0** | Release decision by market | Have recovery, security, support and store requirements passed? |
+
+These are proposed milestones. Paid mining, swaps, merchant services and native NFTs each have independent launch criteria. A delay in one should leave the wallet usable.
+
+## Where we need collaborators
+
+- **Neptune engineers** — review the wallet assumptions, supported interfaces, mobile proving requirements and test-payment plan.
+- **Mining operators** — demonstrate an expressly permitted Neptune workload, verifiable payouts, reliable cancellation and an enforceable cost ceiling.
+- **Community testers** — try the demo with someone new to Neptune. Tell us which step needed an explanation. Never publish wallet details, recovery information or private payment requests.
+
+[Full product and engineering whitepaper](WHITEPAPER.md) · [Mobile product plan](docs/MOBILE-PLAN.md) · [Asset and provider checks](docs/ASSET-ROUTES.md) · [Developer guide](work/README.md)
 
 ## Development
 
-Use Node.js 22 or 24 from the repository root. No package install is needed.
+| Source | What to change here |
+|---|---|
+| [build.cjs](build.cjs) | Generate the offline demo from source |
+| [work/voyage.html](work/voyage.html) | Onboarding, mining simulation, ranks, Court, ceremony and social cards |
+| [work/compass.js](work/compass.js) and [work/editions.cjs](work/editions.cjs) | Canvas rendering, finishes, engravings and preview metadata |
+| [work/core.js](work/core.js) and [work/template.html](work/template.html) | Split arithmetic, address validation and payment request UI |
+| [work/connect.cjs](work/connect.cjs) | Optional local regtest integration |
+| [work/verify.cjs](work/verify.cjs) and [work/test.cjs](work/test.cjs) | Voyage regression checks and Split Pay tests |
+| [work/qr.js](work/qr.js) | QR generator with its MIT licence |
 
-```sh
-node work/test.cjs
-node work/verify.cjs
-```
-
-The first command tests Split Pay. The second exercises Voyage in a simulated DOM and builds the combined HTML using the standalone Split Pay demo. To rebuild both after a source change, run `node build.cjs` first.
-
-- [Voyage source](work/voyage.html) contains the onboarding, mining simulation, court and social card.
-- [Split Pay guide](work/README.md) includes the regtest connector instructions, limitations and source references. Run its commands inside `work/`.
-- [QR generator](work/qr.js) includes its MIT licence.
-
-The optional Neptune connector is restricted to regtest. Live node operation and wallet scanning remain unverified. Keep generated request batches private. Never commit wallet data, credentials or rental keys.
+The [standalone Voyage build](outputs/Trident-Voyage.html) and [Split Pay demo](outputs/Trident.html) can also be downloaded for offline testing. The public site points to the committed Voyage build. Include updated public demo output when changing the interface. Review every generated file before committing. Never commit a regtest batch, wallet data or credentials.
 
 ## Series 01 artwork
 
