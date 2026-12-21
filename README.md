@@ -6,13 +6,19 @@ An independent Lion’s Share Group prototype for exploring Neptune Cash.
 
 **Start here.** Download the [Voyage demo](outputs/Trident-Voyage.html) using GitHub’s Download raw file button and open it in a browser. It runs offline. You can also open [Split Pay](outputs/Trident.html) separately.
 
-## Voyage • v0.2.4
+## Voyage • v0.2.5
 
 Cross the Line with Neptune and six illustrated guides. Choose a portrait to explore mining costs, wallet safety, payment requests or sharing controls. The standalone build embeds both original illustrations from `work/hero.jpg` and `work/court.jpg`.
 
 Create a demo wallet and try a transfer, SafeTrade withdrawal or simulated mining. Your first confirmed native NPT receipt earns Shellback regardless of source. Pending payments and Base wNPT do not qualify. Complete three Court checks to unlock Golden Shellback. The first 30 days are a goal without a deadline. Golden Shellback is the final rank. Collect six private badges, including three optional challenges after Gold. Save demo progress locally if desired. The social card leaves financial figures out unless you opt in.
 
 All prices, mining activity, rewards and balances are simulated. No keys are generated, no GPU is booked and no funds are sent. Refreshing resets the session.
+
+## Compass NFTs • artwork preview
+
+Open **Compass NFTs** on the first screen. Drag to spin, flip to read the coordinates and browse the seven editions. Earn a badge to simulate transferring it between two fictitious holders and redeeming a sample discount. No live token, wallet connection or active reward programme. Native Neptune issuance is pending.
+
+Run `node build.cjs` to generate the individual interactive editions and draft metadata under `outputs/compasses/`. [Ownership and launch criteria](docs/MOBILE-PLAN.md#compass-collection--series-01).
 
 ## Development
 

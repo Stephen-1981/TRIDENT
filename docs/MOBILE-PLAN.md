@@ -1,10 +1,10 @@
 # TRIDENT | Mobile product plan
 
-**Working draft 0.4 · 21 December 2026 · Lion’s Share Group**
+**Working draft 0.5 · 21 December 2026 · Lion’s Share Group**
 
 **Cross the Line.** Give someone new to Neptune Cash a way to receive private digital cash, see what they can spend and make their first payment from a phone. Let them explore mining without committing money.
 
-**Starting position.** Voyage v0.2.4 is an offline HTML concept. Split Pay includes a separate experimental regtest connector. The project has no production wallet, verified settlement, exchange connection, paid GPU integration or mobile store build. Keep the demo accessible while building the mobile app.
+**Starting position.** Voyage v0.2.5 is an offline HTML concept. Split Pay includes a separate experimental regtest connector. The project has no production wallet, verified settlement, exchange connection, paid GPU integration or mobile store build. Keep the demo accessible while building the mobile app.
 
 **Proposed first audience.** Existing NPT community members willing to test with a second person, including someone who has never used Neptune. The first useful action should work without an exchange account, a GPU or knowledge of naval tradition.
 
@@ -24,7 +24,7 @@
 
 **Current prototype.** After the first simulated receipt, complete three retryable Court checks. Royal Doctor covers recovery phrase safety, Triton covers native NPT versus Base wNPT and Proteus covers sharing a rank without financial details. These are learning checks, not verification of a real wallet backup. Show progress, allow optional local saving and offer deletion. Daily guidance rotates independently of visits. Demo progress cannot confer real wallet privileges.
 
-**Rank ceiling agreed.** Pollywog → Shellback → Golden Shellback. Further achievements are private collectibles. [Naval tradition](https://www.history.navy.mil/content/history/nhhc/news-and-events/news/2021/nhm-101221.html) associates Golden Shellback with the equator and International Date Line. The checks and badges are TRIDENT adaptations.
+**Rank ceiling agreed.** Pollywog → Shellback → Golden Shellback. Further achievements stay in the personal log. The corresponding NFT is intended to be transferable. [Naval tradition](https://www.history.navy.mil/content/history/nhhc/news-and-events/news/2021/nhm-101221.html) associates Golden Shellback with the equator and International Date Line. The checks and badges are TRIDENT adaptations.
 
 | Milestone | Badge | Requirement |
 |---|---|---|
@@ -36,6 +36,16 @@
 | Optional after Gold | Steady Helm | Calculate a rental cost |
 
 Collect in any order after Gold. No fees, time limit, public ledger, real transactions or purchases. Opt-in storage remembers progress on this device. Badge information stays off shared cards.
+
+## Compass collection • Series 01
+
+**Decision.** Native Neptune only. Wait for supported minting and transfer. No Base, wrapped token or external wallet workaround. Six badge editions plus the Golden Shellback compass. The artwork marks 0° latitude and 180° longitude, the equator and date line crossing. A coordinate denotes the ceremony, never a user's GPS location.
+
+**Ownership.** A wallet keeps its earned rank and learning progress. A holder may trade a collectible without selling the underlying achievement. The NFT holder is eligible for future unredeemed rewards, bonuses and discounts. No payments, financial value or commercial benefits are promised. A previous owner cannot use a sold token. A buyer cannot repeat an already used benefit. Acquiring a badge never certifies the buyer completed a safety check.
+
+**Prototype.** The transfer and one-use discount controls simulate both sides in one browser. Storage can be reset or edited, so never rely on it for eligibility, ownership or redemption. JSON files use local artwork links for review. These files do not define a Neptune standard.
+
+**Release gates.** Confirm native issuance, unique asset identity, wallet display, current ownership verification and trading support with maintainers. Require explicit opt-in before minting. Review privacy before attaching wallet-linked metadata. Verify eligibility independently from the demo. Prevent duplicate issuance using a stable entitlement, with no wallet or activity data in public artwork. Confirm ownership at redemption and record usage atomically per asset and campaign. Handle concurrent transfers, chain reversals, duplicate requests and recovery. Establish partner terms and review the implementation independently before real benefits. Run two-wallet test-network mint, sale, transfer, redemption and replay tests before mainnet.
 
 **Habit design.** Adapted from Nir Eyal’s [Hooked Model](https://www.nirandfar.com/download/hooked-workbook.pdf).
 

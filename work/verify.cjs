@@ -1,10 +1,10 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
-const html=fs.readFileSync('work/voyage.html','utf8').replace('HEROPIC',fs.readFileSync('work/hero.jpg').toString('base64')).replace('COURTPIC',fs.readFileSync('work/court.jpg').toString('base64')).replace('BASE64APP',fs.readFileSync('outputs/Trident.html').toString('base64'));
+const html=fs.readFileSync('work/voyage.html','utf8').replace('/*COMPASS*/',()=>fs.readFileSync('work/compass.js','utf8')).replace('HEROPIC',fs.readFileSync('work/hero.jpg').toString('base64')).replace('COURTPIC',fs.readFileSync('work/court.jpg').toString('base64')).replace('BASE64APP',fs.readFileSync('outputs/Trident.html').toString('base64'));
 const els={},ctx=vm.createContext({document:{getElementById:id=>els[id]??={innerHTML:''},querySelectorAll:()=>[]},setInterval(){},URL,Blob,atob});
 function run(code){return vm.runInContext(code,ctx)}
 run(html.split('<script>')[1].split('</script>')[0]);
 function test(s,t){run(s);assert.ok(els.panel.innerHTML.includes(t),t);for(const [,a] of els.panel.innerHTML.matchAll(/on(?:click|change)="([^"]+)"/g))new Function(a)}
-test('','Pollywog');test('step=1;render()','Receive your first');
+test('','Pollywog');assert.equal(run("updatePass(6,'A','transfer')"),false);test('step=1;render()','Receive your first');
 for(const source of ['Wallet transfer','SafeTrade withdrawal']){
  test("choose('"+source+"')",'Awaiting confirmation');
  assert.equal(run('rank()'),'Pollywog');
@@ -31,5 +31,16 @@ test('answerBadge(3,0);answerBadge(3,0)','4 / 6');
 test('answerBadge(4,1);answerBadge(5,1)','6 / 6');
 assert.equal(run('rank()'),'Golden Shellback');
 test('extras.clear();restoreLog();render()','6 / 6');
+for(let i=0;i<7;i++){
+ ctx.idx=i;
+ assert.equal(run("updatePass(idx,'A','transfer')"),true);
+ assert.equal(run("updatePass(idx,'A','redeem')"),false);
+ assert.equal(run("updatePass(idx,'B','redeem')"),true);
+ assert.equal(run("updatePass(idx,'B','transfer')"),true);
+ assert.equal(run("updatePass(idx,'A','redeem')"),false);
+}
+run("updatePass(6,'A','transfer');ownership=titles.map(record);restoreLog()");
+assert.equal(run('ownership[6].owner'),'B');assert.equal(run('ownership[6].used'),true);
+assert.equal(run('rank()'),'Golden Shellback');
 run('keepLog(false)');assert.equal(ctx.localStorage.data,null);
 test('tab(1)','Social card');assert.equal(run('cardText()'),'Crossing the Line');assert.equal(run('$(\'pl\').checked=true;cardText()'),'Demo P&L  −$1.10');test('tab(3)','Meet your');assert.ok(els.people.innerHTML.includes('Proteus'));run('tab(2)');assert.ok(els.pay.src.startsWith('blob:'));console.log('OK');fs.writeFileSync('outputs/Trident-Voyage.html',html)
