@@ -4,7 +4,9 @@ An independent Lion’s Share Group prototype for exploring Neptune Cash.
 
 **Start here.** Download the [Voyage demo](outputs/Trident-Voyage.html) using GitHub’s Download raw file button and open it in a browser. It runs offline. You can also open [Split Pay](outputs/Trident.html) separately.
 
-## Voyage • v0.2
+## Voyage • v0.2.1
+
+Cross the Line with Neptune and six illustrated guides. Choose a portrait to explore mining costs, wallet safety, payment requests or sharing controls. The standalone build embeds both original illustrations from `work/hero.jpg` and `work/court.jpg`.
 
 Create a simulated wallet, choose a sample GPU and try both mining outcomes. A demo reward takes you from Pollywog to Shellback. Complete the privacy challenge to unlock Golden Shellback. The social card leaves financial figures out unless you opt in.
 
