@@ -2,10 +2,10 @@
 
 [Try the demo](https://stephen-1981.github.io/TRIDENT/) · [Mobile roadmap](docs/MOBILE-PLAN.md) · [How to contribute](CONTRIBUTING.md)
 
-## Unreleased
+## Android 0.3.3-demo.1 · 22 December 2026
 
 - Added the [offline Android demo build](android/README.md) for device testing. It packages the 0.3.3 simulation, disables network access and previews cards locally. No wallet or signing keys are included.
-- Voyage assertions and 17 Node tests passed locally. Android compilation and physical phone checks are tracked separately.
+- Voyage assertions and 17 Node tests passed locally. [Test archive](https://github.com/Stephen-1981/TRIDENT/actions/runs/50957642775/artifacts/17503419569) available until 5 January 2027. APK SHA-256 `ff550b79a04a33093af3b44f6585f543b64d57002c8793a50ea0fb924603d048`. The [Android build](https://github.com/Stephen-1981/TRIDENT/actions/runs/50957642775) compiled and verified the APK signature and permission list. A desktop browser check at 360 px exercised the mining quote and rank preview. Physical phone checks remain open.
 
 ## 0.3.3 · 21 December 2026
 

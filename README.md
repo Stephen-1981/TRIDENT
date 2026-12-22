@@ -39,7 +39,7 @@ Open [TRIDENT](https://stephen-1981.github.io/TRIDENT/) in your phone browser. O
 
 **Offline use.** Open the app online once and let the offline cache finish. Launch the installed shortcut or bookmark the [app page](https://stephen-1981.github.io/TRIDENT/outputs/Trident-Voyage.html) for offline access. The repository root redirect, external documentation and private regtest batches are outside the cache. Use **Save my progress** to remember a pending transfer, active mining timer or earned rank on this device. **Profile → Reset demo** clears the local journey. A mining timer continues to age while the app is closed and expires without inventing a reward.
 
-**Current boundary** · v0.3.3 is an installable web prototype. A native Android package and physical-device verification remain outstanding. The separate local connector can request regtest addresses. Live payment detection, signing, production recovery, exchange execution, paid rentals and NFT issuance remain unverified or unbuilt. Never enter a seed phrase or send money to the demo.
+**Current boundary** · v0.3.3 is an installable web prototype. The [offline Android package](https://github.com/Stephen-1981/TRIDENT/actions/runs/50957642775) passed build checks. Physical device testing remains open. The separate local connector can request regtest addresses. Live payment detection, signing, production recovery, exchange execution, paid rentals and NFT issuance remain unverified or unbuilt. Never enter a seed phrase or send money to the demo.
 
 ## Architecture at a glance
 
@@ -143,7 +143,7 @@ The Golden Shellback card contains the artwork, demo rank and a common project l
 | Version | Deliverable | Test that matters |
 |---|---|---|
 | **0.2.8** | Browser experience and compass ceremony | Can a first-time visitor explain their balance and share safely? |
-| **0.3.3 · Live web demo** | Contextual help, three-action wallet, optional resume and offline caching. Native Android testing pending | Can it resume on two physical phones without duplicate activity? |
+| **0.3.3 · Live web demo** | Contextual help, three-action wallet, optional resume and offline caching. Android demo packaged, phone testing pending | Can it resume on two physical phones without duplicate activity? |
 | **0.4–0.5** | Wallet feasibility and two-device test payments | Can a restored wallet identify one payment out of two equal requests? |
 | **0.6–0.7** | Funding safeguards and remote rental trials | Can it block a wrong network, stale quote or duplicate booking? |
 | **0.8** | Closed beta and independent review | Can volunteer pairs repeat a payment without help? |

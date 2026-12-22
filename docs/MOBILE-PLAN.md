@@ -4,7 +4,7 @@
 
 **Cross the Line.** Give someone new to Neptune Cash a way to receive private digital cash, see what they can spend and make their first payment from a phone. Let them explore mining without committing money.
 
-**Starting position.** [v0.3.3](../CHANGELOG.md) is an installable mobile web prototype. Pay has three actions, Send, Receive and Swap. Sends and receipts are simulated and swaps are route previews only. No production signing, exchange access, paid compute or app store build.
+**Starting position.** [v0.3.3](../CHANGELOG.md) is an installable mobile web prototype. Pay has three actions, Send, Receive and Swap. Sends and receipts are simulated and swaps are route previews only. The [offline Android demo](https://github.com/Stephen-1981/TRIDENT/actions/runs/50957642775) compiled and passed package verification. It requires physical phone testing. No production signing, exchange access, paid compute or app store build.
 
 **Proposed first audience.** Existing NPT community members willing to test with a second person, including someone who has never used Neptune. The first useful action should work without an exchange account, a GPU or knowledge of naval tradition.
 
@@ -87,6 +87,8 @@ Use one primary action per screen. Design at 360 × 800 first, then check 320, 3
 > Receive Neptune Cash, see what’s yours to spend and explore mining at your own pace.
 >
 > **Start your voyage** · Restore wallet · Try the demo
+
+See the [wallet compatibility review](REGTEST.md#android-wallet-compatibility) before selecting a wallet stack. The APK tests interface behaviour only.
 
 ## Build sequence
 

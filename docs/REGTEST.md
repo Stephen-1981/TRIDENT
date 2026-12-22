@@ -41,3 +41,16 @@ node --test work/test.cjs work/receipts.test.cjs
 ```
 
 The build also checks the Pay screen, expired timers, receipt replay, saved progress and reset behaviour. Follow with a manual check at 320 and 360 px and verify Send, Receive and Swap are reachable above the bottom navigation.
+
+## Android wallet compatibility
+
+22 December 2026 · Source review only
+
+The [mobile lockfile](https://github.com/zeokin/npt-mobile-wallet/blob/b9758b89dfd75827f6a78df997dafbb69562cd0b/src-tauri/Cargo.lock) resolves neptune-cash 0.11.0. The [Core manifest](https://github.com/Neptune-Crypto/neptune-core/blob/ebfeacf388ebaae1b48bf5e71dc26595e70de749/neptune-core/Cargo.toml) declares 0.21.0. The gap requires testing. It does not prove incompatibility.
+
+The [mobile implementation](https://github.com/zeokin/npt-mobile-wallet/blob/b9758b89dfd75827f6a78df997dafbb69562cd0b/src-tauri/src/lib.rs) includes mainnet defaults. Its [README](https://github.com/zeokin/npt-mobile-wallet/tree/b9758b89dfd75827f6a78df997dafbb69562cd0b) describes local keys, local proving and a supporting node. Treat it as a reference until reuse rights and compatibility are established. No wallet code was imported into the demo.
+
+1. Require explicit regtest selection and verify the node network before wallet creation. Refuse missing, unexpected or changed networks. Keep the native test process separate from WebView.
+2. Compare the node, chain, wallet, archival and utxoindex calls used by the mobile client against the pinned node. Check request types, response decoding, proof acceptance and data visible to the node.
+3. Demonstrate create, restore, sync and the two-wallet receipt test above. Measure proof latency, peak memory and interrupted sends before committing to embedded signing.
+4. Keep collectibles local until a distinct native test proves unique issuance, transfer and current ownership. [Type scripts](https://docs.neptune.cash/consensus/utxo.html) describe state transitions. They alone do not establish mobile NFT support. Verify that transferring a badge moves its perk once while the earned rank stays with the original user.
