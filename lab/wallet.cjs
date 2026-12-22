@@ -17,7 +17,7 @@ async function main(){
  const cli=(name,...args)=>execFileSync(path.join(bin,'neptune-cli'),['--data-dir',path.join(dir,name),...args],{
    cwd:dir,env,stdio:['ignore','pipe','ignore'],encoding:'utf8',timeout:30000,maxBuffer:65536
  }).trim();
- const nth=name=>cli(name,'nth-receiving-address','0','generation','--network','regtest');
+ const nth=(name,index='0')=>cli(name,'nth-receiving-address',index,'generation','--network','regtest');
  try{
   stage='generate';
   for(const name of ['a','b'])cli(name,'generate-wallet','--network','regtest');
@@ -30,6 +30,23 @@ async function main(){
   fs.cpSync(path.join(dir,'a'),path.join(dir,'restore'),{recursive:true});
   if(nth('restore')!==a)throw Error();
   console.log('Copied wallet state reproduces the first address');
+  stage='seed recovery';
+  // Only the brand-new disposable wallet. Pipe words privately, never as arguments.
+  {
+   const words=[...cli('a','export-seed-phrase','--network','regtest')
+     .matchAll(/^(\d+)\. ([a-z]+)$/gm)];
+   if(words.length!==18||words.some((m,i)=>Number(m[1])!==i+1))throw Error();
+   const input=Buffer.from(words.map(m=>m[2]).join('\n')+'\n');
+   try{
+    execFileSync(path.join(bin,'neptune-cli'),['--data-dir',path.join(dir,'recovered'),
+      'import-seed-phrase','--network','regtest'],{
+      cwd:dir,env,input,stdio:['pipe','ignore','ignore'],timeout:30000
+    });
+   }finally{input.fill(0)}
+  }
+  const later=nth('a','7');
+  if(nth('recovered')!==a||later===a||nth('recovered','7')!==later)throw Error();
+  console.log('Fresh seed import reproduced two different address indices');
   stage='address format';
   console.log('Generation address length',a.length);
   address(a);address(b);
