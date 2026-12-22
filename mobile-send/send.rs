@@ -21,6 +21,8 @@ use neptune_wallet::transaction_details::TransactionDetails;
 use neptune_wallet::transaction_output::TxOutput;
 use neptune_wallet::unlocked_utxo::UnlockedUtxo;
 use neptune_consensus::transaction::Transaction;
+use neptune_consensus::transaction::announcement::Announcement;
+use neptune_consensus::transaction::transparent_input::TransparentInput;
 use neptune_consensus::transaction::validity::proof_collection::ProofCollection;
 use neptune_consensus::transaction::transaction_proof::TransactionProof;
 use neptune_consensus::consensus_rule_set::ConsensusRuleSet;
@@ -132,7 +134,22 @@ async fn prepare(base:&Path){
     // All spending material and VM validation stay on this Android emulator.
     let unlocked=UnlockedUtxo::unlock(incoming.utxo.clone(),key.lock_script_and_witness(),proof.clone());
     let output=TxOutput::onchain_native_currency(payment,rand::rng().random(),recipient,false);
-    let details=TransactionDetails::new_without_coinbase(unlocked,vec![output],fee,timestamp,msa.clone(),Network::RegTest);
+    // The chain can require a lustration announcement even when the actual
+    // output is newer than the barrier: the consensus rule uses its plausible
+    // absolute-index range. Obtain status from the trusted block's PoW field.
+    // Disclosure is explicitly limited to this disposable regtest identity.
+    // Never automatically lustrate a user/mainnet input.
+    let kernel:BlockKernel=two.kernel.clone().into();
+    let consensus=ConsensusRuleSet::infer_from(Network::RegTest,kernel.header.height);
+    assert!(consensus.requires_lustration_status_in_block_header());
+    let lustration_status=kernel.header.pow.lustration_status().expect("canonical lustration status");
+    let lustrations=Announcement::lustration_announcements(lustration_status,&[TransparentInput::from(unlocked.clone())]);
+    assert!(lustrations.len()<=1&&lustrations.iter().all(Announcement::looks_like_lustration));
+    let details=TransactionDetails::new_without_coinbase(unlocked,vec![output],fee,timestamp,msa.clone(),Network::RegTest)
+        .with_announcements(lustrations);
+    let policy=details.transaction_kernel().verified_lustration_amount(lustration_status.max_lustrating_aocl_leaf_index,consensus.fix_lustration_double_counting()).expect("required test lustration valid");
+    assert!(policy<=lustration_status.counter);
+    println!("TRIDENT_ANDROID_REGTEST_LUSTRATION_POLICY_VALIDATED");
     assert!(details.tx_inputs.total_native_coins()==input&&details.tx_outputs.total_native_coins()==payment&&details.spend_amount()==payment&&details.fee==fee);
     let witness=details.primitive_witness();
     assert!(witness.kernel.inputs.len()==1&&witness.kernel.outputs.len()==1&&witness.kernel.coinbase.is_none()&&
@@ -150,7 +167,6 @@ async fn prepare(base:&Path){
     // allow witness export, mainnet or a user-funded transaction.
     let proof=TransactionProof::ProofCollection(ProofCollection::produce_mock(&witness,true));
     let tx=Transaction{kernel:witness.kernel.clone(),proof};
-    let kernel:BlockKernel=two.kernel.clone().into();
     assert!(tx.is_valid(Network::RegTest,ConsensusRuleSet::infer_from(Network::RegTest,kernel.header.height)).await);
     let expected_kernel=tx.kernel.clone();
     let exported=RpcTransaction::try_from(tx).expect("public regtest transaction only");

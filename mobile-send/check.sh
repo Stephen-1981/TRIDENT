@@ -54,7 +54,7 @@ test -f "$fixture/ready" && test -s "$fixture/blocks-2.json" && test -s "$fixtur
 adb push "$fixture/blocks-2.json" /data/local/tmp/trident-send/blocks.json >/dev/null
 adb push "$fixture/checkpoint-2.json" /data/local/tmp/trident-send/checkpoint.json >/dev/null
 result="$(timeout 180 adb shell /data/local/tmp/trident-send/send prepare /data/local/tmp/trident-send | tr -d '\r')"
-test "$result" = "$(printf '%s\n%s' TRIDENT_ANDROID_NATIVE_TRANSACTION_VM_VALIDATED TRIDENT_ANDROID_PUBLIC_REGTEST_MOCK_PROOF_TX_EXPORTED)"
+test "$result" = "$(printf '%s\n%s\n%s' TRIDENT_ANDROID_REGTEST_LUSTRATION_POLICY_VALIDATED TRIDENT_ANDROID_NATIVE_TRANSACTION_VM_VALIDATED TRIDENT_ANDROID_PUBLIC_REGTEST_MOCK_PROOF_TX_EXPORTED)"
 printf '%s\n' "$result"
 # Public RPC transaction only. No seed, private witness, wallet material or other files pulled.
 adb exec-out cat /data/local/tmp/trident-send/transaction.json > "$fixture/transaction.tmp"
