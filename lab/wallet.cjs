@@ -1,0 +1,63 @@
+'use strict';
+// Disposable Linux CI only. No CLI output, addresses or wallet files leave this process.
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {execFileSync,spawn}=require('node:child_process');
+const {address}=require('../work/core.js');
+const {probe}=require('../work/probe.cjs');
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const bin=path.resolve('tools-bin');
+async function main(){
+ if(process.platform!=='linux'||Object.keys(os.networkInterfaces()).some(k=>k!=='lo')||
+    fs.readdirSync('/sys/class/net').some(k=>k!=='lo'))throw Error('isolation');
+ process.umask(0o077);
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'trident-regtest-'));
+ const env={HOME:dir,PATH:bin+':/usr/bin:/bin',RUST_LOG:'error'};
+ let node,stage='initialise';
+ const cli=(name,...args)=>execFileSync(path.join(bin,'neptune-cli'),['--data-dir',path.join(dir,name),...args],{
+   cwd:dir,env,stdio:['ignore','pipe','ignore'],encoding:'utf8',timeout:30000,maxBuffer:65536
+ }).trim();
+ const nth=name=>cli(name,'nth-receiving-address','0','generation','--network','regtest');
+ try{
+  stage='generate';
+  for(const name of ['a','b'])cli(name,'generate-wallet','--network','regtest');
+  console.log('Two fresh regtest wallets generated');
+  stage='derive';
+  const a=nth('a'),b=nth('b');
+  if(!a||!b||a===b)throw Error();
+  console.log('Independent generation addresses differ');
+  stage='backup';
+  fs.cpSync(path.join(dir,'a'),path.join(dir,'restore'),{recursive:true});
+  if(nth('restore')!==a)throw Error();
+  console.log('Copied wallet state reproduces the first address');
+  stage='address format';
+  console.log('Generation address length',a.length);
+  address(a);address(b);
+  console.log('Both native addresses passed TRIDENT validation');
+  stage='startup';
+  node=spawn(path.join(bin,'neptune-core'),['--network','regtest','--data-dir',path.join(dir,'a')],{env,cwd:dir,stdio:'ignore'});
+  for(let i=0;i<120;i++){
+   await sleep(1000);
+   if(node.exitCode!==null)throw Error();
+   let net;
+   try{net=cli('a','network')}catch{continue}
+   stage='network';
+   if(net!=='regtest')throw Error();
+   stage='read-only probe';
+   console.log(probe(cmd=>cli('a',cmd)));
+   stage='receive';
+   address(cli('a','next-receiving-address'));
+   console.log('Node-backed receive address accepted');
+   return
+  }
+  throw Error();
+ }catch{throw Error(stage)}
+ finally{
+  if(node&&node.exitCode===null){
+   node.kill('SIGTERM');
+   for(let i=0;i<50&&node.exitCode===null&&node.signalCode===null;i++)await sleep(100);
+   if(node.exitCode===null&&node.signalCode===null)node.kill('SIGKILL')
+  }
+  fs.rmSync(dir,{recursive:true,force:true})
+ }
+}
+main().catch(err=>{console.error('Regtest stopped at',err.message);process.exitCode=1});
