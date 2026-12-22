@@ -34,3 +34,21 @@ An arbitrary 0x address does not prove Base. For unknown EVM addresses use “Th
 [TrustOTC](https://trustotc.space/) shows a public NPT/USDT order book and requires sign-in to trade. It names BEP-20 USDT and matches NPT deposits by distinct amounts. The displayed fees were 0.50% on deposit, 0.50% on withdrawal and 0.00% on the buyer’s incoming NPT. Check the applicable asset, minimum and network cost for each leg. In one snapshot, the best displayed bid was 0.10 and the lowest ask 0.40 USDT per NPT. This is historical evidence of a wide spread. Never use the midpoint as an executable quote.
 
 Treat this as an external venue candidate. The reviewed page did not establish integration rights, a supported API, audited custody, dispute terms, region coverage or native NFT settlement. Ask for written terms, depth and timestamp semantics, sandbox credentials, withdrawal limits, refunds and handling of late or duplicate equal deposits. Test outage and partial fills. Keep secrets and identifiers out of the public app. BEP-20 USDT is separate from Base and native Neptune. Do not route a user automatically or release funds on an amount match alone.
+
+## GPU catalogue experiment · 0.4
+
+[Adapter](../mining/market.cjs) · [Offline examples](../tests/mining.test.cjs) · [Clore API schema](https://docs.clore.ai/developers/cli-sdk)
+
+Run `node --test tests/mining.test.cjs`. This uses a fabricated response and requires no account. The browser and APK have no access to this module. A future operator can call `readClore` from a separate Node process with a protected credential. It makes one authenticated marketplace GET, refuses redirects and limits the response to 4 MiB. There is no order or cancellation method.
+
+The adapter keeps the GPU label, maximum rental hours and on-demand BTC price expressed in satoshis. It ignores spot bids, host identity and location. An available NVIDIA listing proves neither permission to mine nor compatibility with a Neptune guesser. The API example alone does not establish the time basis of that price. Never pass a raw listed price into the daily model.
+
+**Example budget.** Suppose the confirmed daily rate is 1,001 sats, the chosen run is six hours and the total additional charge is 10 sats. Round the prorated amount up to 251 sats. The simulated total is 261 sats. A cap of 260 fails. This example assumes continuous proration. It says nothing about actual minimum charges, taxes or yield.
+
+| Before a paid pilot | Evidence required |
+|---|---|
+| Permission | Provider and host allow this specific mining workload. Exclude RentGPUPower Compute under its [terms](https://rentgpupower.com/privacy). |
+| Quote | Validate the authenticated response, rate period, billing increments, minimum, fees, expiry and refund rules against an invoice or sandbox. |
+| Limit | Prove a provider-enforced deadline and spending cap with automatic renewal off, including during a client outage. Reconcile an ambiguous order before any retry. |
+| Performance | Measure accepted work, rejected work, uptime and actual cost on a specific GPU. Never project guaranteed NPT from a timer. |
+| Payout | Confirm the destination and match an independent native wallet receipt. If paid directly, show **View in wallet**. Only show **Send to wallet** for a confirmed, withdrawable provider balance. |

@@ -1,0 +1,19 @@
+name: Mining catalogue checks
+on:
+  push:
+    paths: ['mining/**', 'tests/mining.test.cjs', '.github/workflows/mining.yml']
+  pull_request:
+    paths: ['mining/**', 'tests/mining.test.cjs', '.github/workflows/mining.yml']
+permissions:
+  contents: read
+jobs:
+  fixtures:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: node --test tests/mining.test.cjs
