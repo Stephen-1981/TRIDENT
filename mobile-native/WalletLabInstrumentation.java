@@ -51,7 +51,7 @@ public final class WalletLabInstrumentation extends Instrumentation {
         Bundle result = new Bundle();
         try {
             File record=new File(getTargetContext().getNoBackupFilesDir(),LabVault.FILE);
-            require(Arrays.asList("create","reopen","receipt","receipt_reopen","forged_tip","tamper","missing_key").contains(phaseName),"unknown storage phase");
+            require(Arrays.asList("create","reopen","receipt","receipt_reopen","receipt_second","receipt_second_reopen","forged_tip","tamper","missing_key").contains(phaseName),"unknown storage phase");
             if("create".equals(phaseName)) require(!record.exists(),"vault unexpectedly exists");
             else require(record.isFile() && record.length()==72,"vault missing or wrong length");
             byte[] authentic = "tamper".equals(phaseName) ? Files.readAllBytes(record.toPath()) : null;
@@ -110,7 +110,7 @@ public final class WalletLabInstrumentation extends Instrumentation {
             }
             require(status.get().startsWith("PASS · native address and recovery checks ("),status.get());
             String expected="create".equals(phaseName)?"PASS · protected test wallet created":
-                    Arrays.asList("reopen","receipt","receipt_reopen","forged_tip").contains(phaseName)?"PASS · protected test wallet reopened":
+                    Arrays.asList("reopen","receipt","receipt_reopen","receipt_second","receipt_second_reopen","forged_tip").contains(phaseName)?"PASS · protected test wallet reopened":
                     "FAIL · protected storage did not pass";
             require(storage.get().equals(expected),"storage outcome: "+storage.get());
             require(record.length()==72,"vault record length changed");
@@ -123,7 +123,7 @@ public final class WalletLabInstrumentation extends Instrumentation {
             // Test harness only: restore original encrypted record so the next
             // missing-key test isolates key loss rather than corrupted bytes.
             if(authentic!=null)Files.write(record.toPath(),authentic);
-            String expectedAddressState=Arrays.asList("create","reopen","receipt","receipt_reopen","forged_tip").contains(phaseName)?"visible":"locked";
+            String expectedAddressState=Arrays.asList("create","reopen","receipt","receipt_reopen","receipt_second","receipt_second_reopen","forged_tip").contains(phaseName)?"visible":"locked";
             AtomicReference<String> actualAddress=new AtomicReference<>("");
             AtomicReference<String> visibility=new AtomicReference<>("missing");
             AtomicReference<String> receipt=new AtomicReference<>("missing");
@@ -140,9 +140,12 @@ public final class WalletLabInstrumentation extends Instrumentation {
                 require(findText(root,"REGTEST ONLY · never send mainnet NPT here",false)!=null,"regtest warning missing");
             });
             require(visibility.get().equals(expectedAddressState),"receive view state mismatch");
-            boolean paid=Arrays.asList("receipt","receipt_reopen").contains(phaseName);
-            require(receipt.get().equals(paid?"0.10000000 test NPT · confirmed receipt":"— NPT · no verified test receipt"),"test receipt state mismatch");
-            result.putString("receipt_state",paid?"exact":"unavailable");
+            boolean firstPaid=Arrays.asList("receipt","receipt_reopen").contains(phaseName);
+            boolean secondPaid=Arrays.asList("receipt_second","receipt_second_reopen").contains(phaseName);
+            String balance=firstPaid?"0.10000000 test NPT · block 2 · 1 unspent output":
+                    secondPaid?"0.30000000 test NPT · block 3 · 2 unspent outputs":"— NPT · no verified test balance";
+            require(receipt.get().equals(balance),"checkpoint balance state mismatch");
+            result.putString("receipt_state",firstPaid?"exact_0.1":secondPaid?"exact_0.3":"unavailable");
             File proof=new File(getTargetContext().getNoBackupFilesDir(),"ci-receive-address.sha256");
             if(expectedAddressState.equals("visible")){
                 require(actualAddress.get().startsWith("nolgar1") && actualAddress.get().length()>16,"invalid regtest display");

@@ -65,19 +65,23 @@ adb shell am start -W --user "$user" -n "$resolved"
 adb install --user "$user" mobile-native/out/TRIDENT-Wallet-Lab-Test.apk
 runner="$package.test/$package.WalletLabInstrumentation"
 adb shell pm list instrumentation | grep -F "$runner"
-for pass in create reopen receipt receipt_reopen forged_tip tamper missing_key; do
+for pass in create reopen receipt receipt_reopen receipt_second receipt_second_reopen forged_tip tamper missing_key; do
   if [[ "$pass" == receipt ]]; then
     adb exec-out run-as "$package" cat no_backup/ci-public-address.txt > "$fixture/public-address.txt"
     test -s "$fixture/public-address.txt"
     sudo unshare --net bash -c 'ip link set lo up && exec runuser -u "$1" -- "$2" mobile-native/device-receipt.cjs "$3"' lab "$(id -un)" "$(command -v node)" "$fixture"
-    test -s "$fixture/blocks.json" && test -s "$fixture/checkpoint.json"
-    adb shell "run-as $package sh -c 'umask 077; cat > no_backup/ci-receipt-blocks.json'" < "$fixture/blocks.json"
-    adb shell "run-as $package sh -c 'umask 077; cat > no_backup/ci-receipt-checkpoint.json'" < "$fixture/checkpoint.json"
+    test -s "$fixture/blocks-2.json" && test -s "$fixture/checkpoint-2.json"
+    adb shell "run-as $package sh -c 'umask 077; cat > no_backup/ci-receipt-blocks.json'" < "$fixture/blocks-2.json"
+    adb shell "run-as $package sh -c 'umask 077; cat > no_backup/ci-receipt-checkpoint.json'" < "$fixture/checkpoint-2.json"
+  elif [[ "$pass" == receipt_second ]]; then
+    test -s "$fixture/blocks-3.json" && test -s "$fixture/checkpoint-3.json"
+    adb shell "run-as $package sh -c 'umask 077; cat > no_backup/ci-receipt-blocks.json'" < "$fixture/blocks-3.json"
+    adb shell "run-as $package sh -c 'umask 077; cat > no_backup/ci-receipt-checkpoint.json'" < "$fixture/checkpoint-3.json"
   elif [[ "$pass" == forged_tip ]]; then
-    node -e 'const fs=require("node:fs"), cp=JSON.parse(fs.readFileSync(process.argv[1]));cp.tip="0".repeat(80);process.stdout.write(JSON.stringify(cp))' "$fixture/checkpoint.json" > "$fixture/forged.json"
+    node -e 'const fs=require("node:fs"), cp=JSON.parse(fs.readFileSync(process.argv[1]));cp.tip="0".repeat(80);process.stdout.write(JSON.stringify(cp))' "$fixture/checkpoint-3.json" > "$fixture/forged.json"
     adb shell "run-as $package sh -c 'umask 077; cat > no_backup/ci-receipt-checkpoint.json'" < "$fixture/forged.json"
   elif [[ "$pass" == tamper ]]; then
-    adb shell "run-as $package sh -c 'umask 077; cat > no_backup/ci-receipt-checkpoint.json'" < "$fixture/checkpoint.json"
+    adb shell "run-as $package sh -c 'umask 077; cat > no_backup/ci-receipt-checkpoint.json'" < "$fixture/checkpoint-3.json"
   fi
   adb shell am force-stop --user "$user" "$package"
   adb logcat -c
@@ -93,7 +97,7 @@ for pass in create reopen receipt receipt_reopen forged_tip tamper missing_key; 
 done
 adb shell "run-as $package rm -f no_backup/ci-receipt-blocks.json no_backup/ci-receipt-checkpoint.json no_backup/ci-public-address.txt"
 adb uninstall "$package.test"
-echo TRIDENT_ANDROID_APP_DEVICE_GENERATED_ADDRESS_EXACT_RECEIPT_REOPEN_AND_FORGED_TIP_REJECTED
+echo TRIDENT_ANDROID_APP_CHECKPOINT_BALANCES_0_1_AND_0_3_UNSPENT_REOPEN_FORGED_TIP_REJECTED
 echo TRIDENT_ANDROID_JNI_UI_RESTART_OK
 echo TRIDENT_ANDROID_PROTECTED_VAULT_CREATE_REOPEN_TAMPER_MISSING_KEY_OK
 

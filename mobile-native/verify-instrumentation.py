@@ -8,11 +8,11 @@ def verify(log, phase=None):
     codes = [line for line in lines if line.startswith("INSTRUMENTATION_CODE:")]
     results = [line for line in lines if line.startswith("INSTRUMENTATION_RESULT: trident_result=")]
     statuses = [line for line in lines if line.startswith("INSTRUMENTATION_RESULT: trident_status=")]
-    expected = {"create": "PASS · protected test wallet created", "reopen": "PASS · protected test wallet reopened", "receipt":"PASS · protected test wallet reopened", "receipt_reopen":"PASS · protected test wallet reopened", "forged_tip":"PASS · protected test wallet reopened", "tamper":"FAIL · protected storage did not pass", "missing_key":"FAIL · protected storage did not pass"}
+    expected = {"create": "PASS · protected test wallet created", "reopen": "PASS · protected test wallet reopened", "receipt":"PASS · protected test wallet reopened", "receipt_reopen":"PASS · protected test wallet reopened", "receipt_second":"PASS · protected test wallet reopened", "receipt_second_reopen":"PASS · protected test wallet reopened", "forged_tip":"PASS · protected test wallet reopened", "tamper":"FAIL · protected storage did not pass", "missing_key":"FAIL · protected storage did not pass"}
     if phase is not None:
         if phase not in expected: return False
-        receive = "visible" if phase in ("create", "reopen", "receipt", "receipt_reopen", "forged_tip") else "locked"
-        receipt = "exact" if phase in ("receipt", "receipt_reopen") else "unavailable"
+        receive = "visible" if phase in ("create", "reopen", "receipt", "receipt_reopen", "receipt_second", "receipt_second_reopen", "forged_tip") else "locked"
+        receipt = "exact_0.1" if phase in ("receipt", "receipt_reopen") else "exact_0.3" if phase in ("receipt_second", "receipt_second_reopen") else "unavailable"
         if [l for l in lines if l.startswith("INSTRUMENTATION_RESULT: receipt_state=")] != ["INSTRUMENTATION_RESULT: receipt_state="+receipt]: return False
         if [l for l in lines if l.startswith("INSTRUMENTATION_RESULT: receive_state=")] != ["INSTRUMENTATION_RESULT: receive_state="+receive]: return False
         if [l for l in lines if l.startswith("INSTRUMENTATION_RESULT: storage_phase=")] != ["INSTRUMENTATION_RESULT: storage_phase="+phase]: return False

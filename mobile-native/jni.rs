@@ -132,7 +132,7 @@ pub extern "system" fn Java_org_lionshare_trident_walletlab_WalletLab_nativeRece
 // Test-only receipt scan. The trusted tip is a CI-provided checkpoint, not a
 // standalone consensus proof; no live node, spending claim or exported seed.
 #[derive(serde::Deserialize)]
-struct ReceiptCheckpoint { network:String, address:String, first:String, tip:String }
+struct ReceiptCheckpoint { network:String, address:String, first:String, tip:String, height:u64 }
 #[derive(serde::Deserialize)]
 struct ReceiptEnvelope { jsonrpc:String, id:u64, result:neptune_rpc_api::model::message::GetBlocksResponse }
 fn scan_ci_receipt(entropy_bytes: &[i8;24], raw: &[i8], checkpoint: &[i8]) -> Option<String> {
@@ -158,28 +158,84 @@ fn scan_ci_receipt(entropy_bytes: &[i8;24], raw: &[i8], checkpoint: &[i8]) -> Op
         ReceivingAddress::from_bech32m(&cp.address,Network::Main).is_ok(){return None}
     let response:ReceiptEnvelope=serde_json::from_slice(&raw.iter().map(|&b|b as u8).collect::<Vec<_>>()).ok()?;
     if response.jsonrpc!="2.0"||response.id!=73{return None}
-    let [one,two]=response.result.blocks.as_slice() else {return None};
-    if one.kernel.header.height.value()!=1 || two.kernel.header.height.value()!=2 ||
-        format!("{:x}",one.hash())!=cp.first || format!("{:x}",two.hash())!=cp.tip ||
-        two.kernel.header.prev_block_digest!=one.hash(){return None}
-    let first:TransactionKernel=one.kernel.body.transaction_kernel.clone().into();
-    let confirmed:TransactionKernel=two.kernel.body.transaction_kernel.clone().into();
-    let owned=|kernel:&TransactionKernel| {
-        let mut found=HashMap::new();
-        for incoming in SpendingKey::scan_announcements_for_keys(&kernel.announcements,[key.clone()]){
-            let record=incoming.addition_record();
-            if !kernel.outputs.contains(&record){continue}
-            if !incoming.utxo.all_type_script_states_are_valid(){return None}
-            let amount=incoming.utxo.get_native_currency_amount();
-            if let Some(previous)=found.insert(record,amount){if previous!=amount{return None}}
-        }
-        Some(found)
+    use neptune_consensus::block::block_kernel::BlockKernel;
+    use neptune_mutator_set::ms_membership_proof::MsMembershipProof;
+    use neptune_mutator_set::mutator_set_accumulator::MutatorSetAccumulator;
+    use neptune_mutator_set::removal_record::RemovalRecord;
+    use neptune_wallet::incoming_utxo::IncomingUtxo;
+    use neptune_rpc_api::model::wallet::block::RpcWalletBlock;
+    use tasm_lib::prelude::{Digest,Tip5};
+    if !(2..=3).contains(&cp.height)||response.result.blocks.len()!=cp.height as usize{return None}
+    let blocks=&response.result.blocks;
+    if format!("{:x}",blocks[0].hash())!=cp.first||
+        format!("{:x}",blocks.last()?.hash())!=cp.tip{return None}
+    for (i,block) in blocks.iter().enumerate(){
+        if block.kernel.header.height.value()!=(i as u64+1)||
+            (i>0&&block.kernel.header.prev_block_digest!=blocks[i-1].hash()){return None}
+    }
+    let post=|block:&RpcWalletBlock| -> Option<MutatorSetAccumulator>{
+        let kernel:BlockKernel=block.kernel.clone().into();
+        Some(kernel.body.mutator_set_accumulator_after(kernel.guesser_fee_addition_records(block.hash()).ok()?))
     };
-    if !owned(&first)?.is_empty(){return None}
-    let values=owned(&confirmed)?;
-    let expected=NativeCurrencyAmount::coins_from_str("0.10000000").ok()?;
-    if values.len()!=1 || values.values().next()!=Some(&expected){return None}
-    Some(values.values().next()?.display_n_decimals(8))
+    let first:TransactionKernel=blocks[0].kernel.body.transaction_kernel.clone().into();
+    // New disposable device wallet only; do not claim genesis or older wallet recovery.
+    if SpendingKey::scan_announcements_for_keys(&first.announcements,[key.clone()]).into_iter().any(|u|first.outputs.contains(&u.addition_record())){return None}
+    struct Tracked{incoming:IncomingUtxo,item:Digest,proof:MsMembershipProof,spent:bool}
+    let mut tracked=Vec::<Tracked>::new();
+    let mut msa=post(&blocks[0])?;
+    for block in &blocks[1..]{
+        let kernel:BlockKernel=block.kernel.clone().into();
+        let update=kernel.mutator_set_update(block.hash(),Network::RegTest).ok()?;
+        let expected=post(block)?;
+        let mut independently=msa.clone();
+        update.apply_to_accumulator(&mut independently).ok()?;
+        if independently.hash()!=expected.hash(){return None}
+        let txn=&kernel.body.transaction_kernel;
+        let mut own=HashMap::new();
+        for incoming in SpendingKey::scan_announcements_for_keys(&txn.announcements,[key.clone()]){
+            let record=incoming.addition_record();
+            if !txn.outputs.contains(&record){continue}
+            if !incoming.utxo.all_type_script_states_are_valid(){return None}
+            if let Some(previous)=own.insert(record,incoming.clone()){if previous!=incoming{return None}}
+        }
+        let mut removals=update.removals.clone();
+        for addition in &update.additions{
+            let items:Vec<_>=tracked.iter().map(|t|t.item).collect();
+            let mut proofs:Vec<_>=tracked.iter_mut().map(|t|&mut t.proof).collect();
+            MsMembershipProof::batch_update_from_addition(&mut proofs,&items,&msa,addition).ok()?;
+            RemovalRecord::batch_update_from_addition(&mut removals.iter_mut().collect::<Vec<_>>(),&msa);
+            if let Some(incoming)=own.remove(addition){
+                let item=Tip5::hash(&incoming.utxo);
+                let proof=msa.prove(item,incoming.sender_randomness,incoming.receiver_preimage);
+                tracked.push(Tracked{incoming,item,proof,spent:false});
+            }
+            msa.add(addition);
+        }
+        if !own.is_empty(){return None}
+        removals.reverse();
+        while let Some(removal)=removals.pop(){
+            if !msa.can_remove(&removal){return None}
+            for t in &mut tracked{
+                if t.proof.compute_indices(t.item)==removal.absolute_indices{
+                    if t.spent{return None}
+                    t.spent=true;
+                }
+            }
+            let mut proofs:Vec<_>=tracked.iter_mut().map(|t|&mut t.proof).collect();
+            MsMembershipProof::batch_update_from_remove(&mut proofs,&removal).ok()?;
+            RemovalRecord::batch_update_from_remove(&mut removals.iter_mut().collect::<Vec<_>>(),&removal);
+            msa.remove(&removal);
+        }
+        if msa.hash()!=expected.hash(){return None}
+        // An unexpected membership failure is unavailable, never a silent zero.
+        for t in &tracked {
+            if msa.verify(t.item,&t.proof)==t.spent{return None}
+        }
+    }
+    let timestamp=blocks.last()?.kernel.header.timestamp;
+    let available:Vec<_>=tracked.iter().filter(|t|!t.spent&&t.incoming.utxo.release_date().is_none_or(|date|date<=timestamp)).collect();
+    let amount:NativeCurrencyAmount=available.iter().map(|t|t.incoming.utxo.get_native_currency_amount()).sum();
+    Some(format!("{}|{}|{}",cp.height,amount.display_n_decimals(8),available.len()))
 }
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_org_lionshare_trident_walletlab_WalletLab_nativeScanReceipt<'local>(

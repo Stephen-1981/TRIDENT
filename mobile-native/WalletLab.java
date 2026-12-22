@@ -54,10 +54,10 @@ public final class WalletLab extends Activity {
         LinearLayout portfolio=card(column);
         portfolio.addView(label("WALLET BALANCE",12,MUTED));portfolio.addView(label("— NPT",34,PALE));
         portfolio.addView(label("Unavailable · no node connected",14,MUTED));
-        portfolio.addView(label("CONFIRMED TEST RECEIPT",12,GOLD));
-        receiptValue=label("— NPT · no verified test receipt",19,PALE);
+        portfolio.addView(label("VERIFIED TEST CHECKPOINT",12,GOLD));
+        receiptValue=label("— NPT · no verified test balance",19,PALE);
         receiptValue.setTag("ci-test-receipt");portfolio.addView(receiptValue);
-        portfolio.addView(label("Offline CI checkpoint only · not spendable balance",12,MUTED));
+        portfolio.addView(label("Unspent at trusted test block · not a live balance",12,MUTED));
         run=new Button(this);run.setText("Open test wallet");run.setAllCaps(false);run.setTextColor(NAVY);
         run.setBackgroundTintList(ColorStateList.valueOf(GOLD));run.setMinHeight(dp(54));
         LinearLayout.LayoutParams runParams=new LinearLayout.LayoutParams(-1,-2);runParams.topMargin=dp(14);column.addView(run,runParams);
@@ -82,7 +82,7 @@ public final class WalletLab extends Activity {
         if(!loaded||!run.isEnabled())return;
         run.setEnabled(false);status.setText("Running native check…");storageStatus.setText("Checking protected test storage…");
         receiveAddress.setText("");receiveAddress.setVisibility(View.GONE);receiveState.setText("Opening protected test wallet…");
-        receiptValue.setText("— NPT · no verified test receipt");
+        receiptValue.setText("— NPT · no verified test balance");
         new Thread(()->{
             long start=android.os.SystemClock.elapsedRealtime();
             int result=0;
@@ -104,7 +104,10 @@ public final class WalletLab extends Activity {
                 if(storageResult.startsWith("PASS") && !verifiedAddress.isEmpty()){
                     receiveState.setText("Native receiving address · index 0");receiveAddress.setText(verifiedAddress);receiveAddress.setVisibility(View.VISIBLE);
                     run.setText("Reopen test wallet");
-                    if("0.10000000".equals(verifiedReceipt))receiptValue.setText(verifiedReceipt+" test NPT · confirmed receipt");
+                    if(!verifiedReceipt.isEmpty()){
+                        String[] fields=verifiedReceipt.split("\\|");
+                        if(fields.length==3)receiptValue.setText(fields[1]+" test NPT · block "+fields[0]+" · "+fields[2]+("1".equals(fields[2])?" unspent output":" unspent outputs"));
+                    }
                 }else{receiveState.setText("Address unavailable · wallet remains locked");}
                 run.setEnabled(true);
             });

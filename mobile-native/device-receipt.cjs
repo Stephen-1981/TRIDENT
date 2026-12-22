@@ -49,45 +49,52 @@ async function main(){
      cli('b','block-height')==='Block height: 1'&&cli('a','mempool-tx-count')==='0'&&cli('b','mempool-tx-count')==='0'&&
      cli('b','confirmed-available-balance')==='0.00000000'});
   const list=(value)=>{let values=value.trim().split(/\r?\n/);check(values.length&&values.every(x=>digest.test(x)));return values};
-  // Device-generated receiving address: one send, no seed export and no retry.
-  stage='pay device-created address';net();
-  let expectedTx=null;
-  try{const reply=cli('a','send',paymentAddress,amount,'0.01','trident-regtest','on-chain','on-chain','--accept-lustrations');
+  // Two genuinely separate payments, one send each, never retry a mutation.
+  async function pay(value,prior,height){
+    stage='pay device-created address at height '+height;net();
+    check(cli('a','tip-digest')===prior&&cli('b','tip-digest')===prior&&
+      cli('a','mempool-tx-count')==='0'&&cli('b','mempool-tx-count')==='0');
+    let expectedTx=null;
+    try{
+      const reply=cli('a','send',paymentAddress,value,'0.01','trident-regtest','on-chain','on-chain','--accept-lustrations');
       const match=reply.match(/Successfully created transaction: ([0-9a-f]{80})/i);if(match)expectedTx=match[1].toLowerCase();
-      console.log('Device test send: '+(expectedTx?'acknowledged':'awaiting observation'));
-  }catch(error){console.log('Device test send: '+classify(error))}
-  let sentOutputs;
-  await until(()=>{net();const ids=list(cli('a','list-mempool-transaction-ids'));
-    if(ids.length!==1||(expectedTx&&ids[0].toLowerCase()!==expectedTx))return false;
-    sentOutputs=list(cli('a','mempool-tx-outputs',ids[0]));return new Set(sentOutputs).size===sentOutputs.length});
-  await sleep(5000);
-  net();check(cli('a','tip-digest')===first&&cli('b','tip-digest')===first);
-  stage='confirm device test payment';
-  try{cli('a','mine-blocks-to-wallet','1')}catch(error){console.log('Confirmation: '+classify(error))}
-  let tip;
-  await until(()=>{net();const candidate=cli('a','tip-digest');
-    if(!digest.test(candidate)||candidate===first||cli('b','tip-digest')!==candidate||
-       cli('a','block-height')!=='Block height: 2'||cli('b','block-height')!=='Block height: 2')return false;
-    const aOutputs=new Set(list(cli('a','block-outputs',candidate))),bOutputs=new Set(list(cli('b','block-outputs',candidate)));
-    if(!sentOutputs.every(x=>aOutputs.has(x)&&bOutputs.has(x)))return false;
-    tip=candidate;return true});
-  console.log('TRIDENT_DEVICE_PAYMENT_OUTPUTS_CONFIRMED_ON_TWO_NODES');
-  stage='export canonical wallet blocks';
-  const request={jsonrpc:'2.0',id:73,method:'wallet_getBlocks',params:[1,2]};
-  const response=await fetch('http://127.0.0.1:9797/',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(request),redirect:'error',signal:AbortSignal.timeout(30000)});
-  check(response.ok&&response.body);
-  const reader=response.body.getReader(),chunks=[];let bytes=0;
-  for(;;){const {done,value}=await reader.read();if(done)break;bytes+=value.length;check(bytes<=16*1024*1024);chunks.push(Buffer.from(value))}
-  const raw=Buffer.concat(chunks);const envelope=JSON.parse(raw.toString('utf8'));
-  check(envelope.jsonrpc==='2.0'&&envelope.id===73&&!envelope.error&&Array.isArray(envelope.result?.blocks)&&envelope.result.blocks.length===2);
-  // Critical: do NOT stringify parsed block fields; JS's numbers can round u64s.
-  fs.writeFileSync(path.join(destination,'blocks.json'),raw,{mode:0o600,flag:'wx'});
-  stage='save private CI checkpoint';
-  net();check(cli('a','tip-digest')===tip&&cli('b','tip-digest')===tip);
-  fs.writeFileSync(path.join(destination,'checkpoint.json'),JSON.stringify({
-    network:'regtest',address:paymentAddress,first,tip
-  }),{mode:0o600,flag:'wx'});
-  console.log('TRIDENT_DEVICE_PAYMENT_FIXTURE_CONFIRMED');
+      console.log('Device test payment '+height+': '+(expectedTx?'acknowledged':'awaiting observation'));
+    }catch(error){console.log('Device test payment '+height+': '+classify(error))}
+    let sentOutputs;
+    await until(()=>{net();const ids=list(cli('a','list-mempool-transaction-ids'));
+      if(ids.length!==1||(expectedTx&&ids[0].toLowerCase()!==expectedTx))return false;
+      sentOutputs=list(cli('a','mempool-tx-outputs',ids[0]));return new Set(sentOutputs).size===sentOutputs.length});
+    await sleep(5000);net();check(cli('a','tip-digest')===prior&&cli('b','tip-digest')===prior);
+    stage='confirm device payment at height '+height;
+    try{cli('a','mine-blocks-to-wallet','1')}catch(error){console.log('Confirmation: '+classify(error))}
+    let tip;
+    await until(()=>{net();const candidate=cli('a','tip-digest');
+      if(!digest.test(candidate)||candidate===prior||cli('b','tip-digest')!==candidate||
+         cli('a','block-height')!=='Block height: '+height||cli('b','block-height')!=='Block height: '+height)return false;
+      const aOutputs=new Set(list(cli('a','block-outputs',candidate))),bOutputs=new Set(list(cli('b','block-outputs',candidate)));
+      if(!sentOutputs.every(x=>aOutputs.has(x)&&bOutputs.has(x)))return false;
+      tip=candidate;return true});
+    console.log('TRIDENT_DEVICE_PAYMENT_OUTPUTS_CONFIRMED_ON_TWO_NODES_HEIGHT_'+height);return tip;
+  }
+  async function exportCheckpoint(tip,height){
+    stage='export canonical wallet blocks at '+height;
+    const request={jsonrpc:'2.0',id:73,method:'wallet_getBlocks',params:[1,height]};
+    const response=await fetch('http://127.0.0.1:9797/',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(request),redirect:'error',signal:AbortSignal.timeout(30000)});
+    check(response.ok&&response.body);
+    const reader=response.body.getReader(),chunks=[];let bytes=0;
+    for(;;){const {done,value}=await reader.read();if(done)break;bytes+=value.length;check(bytes<=16*1024*1024);chunks.push(Buffer.from(value))}
+    const raw=Buffer.concat(chunks),envelope=JSON.parse(raw.toString('utf8'));
+    check(envelope.jsonrpc==='2.0'&&envelope.id===73&&!envelope.error&&Array.isArray(envelope.result?.blocks)&&envelope.result.blocks.length===height);
+    // Preserve original JSON, especially 64-bit integers.
+    fs.writeFileSync(path.join(destination,'blocks-'+height+'.json'),raw,{mode:0o600,flag:'wx'});
+    net();check(cli('a','tip-digest')===tip&&cli('b','tip-digest')===tip);
+    fs.writeFileSync(path.join(destination,'checkpoint-'+height+'.json'),JSON.stringify({
+      network:'regtest',address:paymentAddress,first,tip,height
+    }),{mode:0o600,flag:'wx'});
+  }
+  const tip2=await pay('0.10000000',first,2);await exportCheckpoint(tip2,2);
+  const tip3=await pay('0.20000000',tip2,3);await exportCheckpoint(tip3,3);
+  console.log('TRIDENT_DEVICE_TWO_PAYMENT_FIXTURES_CONFIRMED');
  }catch(e){throw Error(stage+((typeof e?.code==='string'&&/^[a-z-]{1,64}$/.test(e.code))?' ['+e.code+']':''))}
  finally{
   for(const child of [b,a])if(child&&child.exitCode===null){

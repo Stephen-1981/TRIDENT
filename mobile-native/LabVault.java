@@ -110,7 +110,7 @@ final class LabVault {
                     try {
                         receipt=WalletLab.nativeScanReceipt(seed,java.nio.file.Files.readAllBytes(blocks.toPath()),
                             java.nio.file.Files.readAllBytes(checkpoint.toPath()));
-                        if(!"0.10000000".equals(receipt))receipt="";
+                        if(receipt==null || !receipt.matches("[23]\\|[0-9]+\\.[0-9]{8}\\|[0-9]+"))receipt="";
                     }catch(Exception | LinkageError ignored){receipt="";}
                 }
                 return new Opened(created,address,receipt);
