@@ -23,9 +23,13 @@ done
 adb shell input keyevent 82
 adb shell wm size 720x1536
 adb shell wm density 320
-adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton
+adb shell cmd overlay enable-exclusive --user 0 --category com.android.internal.systemui.navbar.threebutton
+adb shell cmd overlay enable --user 0 com.android.internal.systemui.navbar.threebutton
 sleep 6
-adb shell settings get secure navigation_mode | grep '^0'
+adb shell settings get secure navigation_mode
+adb shell cmd overlay list | grep navbar || true
+adb shell input keyevent 82
+adb shell wm dismiss-keyguard
 adb install TRIDENT-demo.apk
 adb shell am start -W -n org.lionsshare.trident.demo2/.Voyage
 sleep 8
@@ -38,12 +42,16 @@ def check(index, name):
     image.save('tabs-'+name+'.png')
     w,h=image.size
     assert (w,h)==(720,1536),image.size
+    if name=='launch':
+        # Check for the three distinct clusters of navigation icons.
+        print('System bar pixel ranges',[(x,sum(1 for u in range(x,x+120) for y in range(h-80,h-12,2) if min(image.getpixel((u,y)))>150)) for x in range(0,w,120)])
     # Active tab has a gold horizontal line across its upper edge.
     x=90+180*index
     def gold(rgb):
         r,g,b=rgb
         return r>230 and 190<g<240 and b<180
     rows=[y for y in range(h-350,h) if all(gold(image.getpixel((x+dx,y))) for dx in range(-60,61,10))]
+    print('Highlight rows',rows[:8],flush=True)
     assert rows and h-300 <= min(rows) <= h-96-136, (name,rows)
     print(name, 'active at row',min(rows),'above 96px system controls')
     return min(rows)
