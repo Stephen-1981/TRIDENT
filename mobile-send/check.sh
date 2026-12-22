@@ -53,8 +53,11 @@ done
 test -f "$fixture/ready" && test -s "$fixture/blocks-2.json" && test -s "$fixture/checkpoint-2.json"
 adb push "$fixture/blocks-2.json" /data/local/tmp/trident-send/blocks.json >/dev/null
 adb push "$fixture/checkpoint-2.json" /data/local/tmp/trident-send/checkpoint.json >/dev/null
-result="$(timeout 180 adb shell /data/local/tmp/trident-send/send prepare /data/local/tmp/trident-send | tr -d '\r')"
-test "$result" = "$(printf '%s\n%s\n%s' TRIDENT_ANDROID_REGTEST_LUSTRATION_POLICY_VALIDATED TRIDENT_ANDROID_NATIVE_TRANSACTION_VM_VALIDATED TRIDENT_ANDROID_PUBLIC_REGTEST_MOCK_PROOF_TX_EXPORTED)"
+result="$(timeout 180 adb shell 'RAYON_NUM_THREADS=2 /data/local/tmp/trident-send/send prepare /data/local/tmp/trident-send' | tr -d '\r')"
+printf '%s\n' "$result" | grep -Ex 'TRIDENT_ANDROID_LOCK_PROOF_TRACE_HEIGHT=[0-9]+'
+printf '%s\n' "$result" | grep -Ex 'TRIDENT_ANDROID_LOCK_PROOF_ELAPSED_MS=[0-9]+'
+markers="$(printf '%s\n' "$result" | grep -vE '^TRIDENT_ANDROID_LOCK_PROOF_(TRACE_HEIGHT|ELAPSED_MS)=[0-9]+$')"
+test "$markers" = "$(printf '%s\n%s\n%s\n%s' TRIDENT_ANDROID_REGTEST_LUSTRATION_POLICY_VALIDATED TRIDENT_ANDROID_NATIVE_TRANSACTION_VM_VALIDATED TRIDENT_ANDROID_REAL_LOCK_PROOF_VERIFIED TRIDENT_ANDROID_PUBLIC_REGTEST_MOCK_PROOF_TX_EXPORTED)"
 printf '%s\n' "$result"
 # Public RPC transaction only. No seed, private witness, wallet material or other files pulled.
 adb exec-out cat /data/local/tmp/trident-send/transaction.json > "$fixture/transaction.tmp"

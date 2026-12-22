@@ -164,6 +164,31 @@ async fn prepare(base:&Path){
     // Upstream RPC explicitly rejects transparent secret-bearing witnesses.
     assert!(RpcTransaction::try_from(Transaction{kernel:witness.kernel.clone(),proof:TransactionProof::Witness(witness.clone())}).is_err());
     println!("TRIDENT_ANDROID_NATIVE_TRANSACTION_VM_VALIDATED");
+    // A genuine STARK for this transaction's generation-address lock claim.
+    // Not a complete transaction proof. No private nondeterminism or proof
+    // bytes leave the offline Android process.
+    {
+        use tasm_lib::triton_vm::{self, proof::Claim, stark::Stark, vm::VM};
+        assert!(witness.lock_scripts_and_witnesses.len()==1);
+        let lock=&witness.lock_scripts_and_witnesses[0];
+        let claim=Claim::new(lock.program.hash())
+            .about_version(consensus.triton_proof_version().version())
+            .with_input(witness.kernel.mast_hash().reversed().values());
+        let (trace,_)=VM::trace_execution(lock.program.clone(),(&claim.input).into(),lock.nondeterminism())
+            .expect("native lock trace");
+        let height=trace.padded_height();
+        // Bound the first experiment; no unbounded prover work.
+        assert!(height<=4096);
+        println!("TRIDENT_ANDROID_LOCK_PROOF_TRACE_HEIGHT={height}");
+        let started=std::time::Instant::now();
+        let genuine=Stark::default().prove(&claim,&trace).expect("native real lock proof");
+        assert!(triton_vm::verify(Stark::default(),&claim,&genuine));
+        let mut altered=claim.clone();
+        altered.input[0]+=tasm_lib::triton_vm::prelude::BFieldElement::new(1);
+        assert!(!triton_vm::verify(Stark::default(),&altered,&genuine));
+        println!("TRIDENT_ANDROID_REAL_LOCK_PROOF_VERIFIED");
+        println!("TRIDENT_ANDROID_LOCK_PROOF_ELAPSED_MS={}",started.elapsed().as_millis());
+    }
     // Regtest consensus uses mock proofs. We do NOT claim a genuine STARK or
     // allow witness export, mainnet or a user-funded transaction.
     let proof=TransactionProof::ProofCollection(ProofCollection::produce_mock(&witness,true));
