@@ -168,12 +168,14 @@ async fn prepare(base:&Path){
     // Not a complete transaction proof. No private nondeterminism or proof
     // bytes leave the offline Android process.
     {
-        use tasm_lib::triton_vm::{self, proof::Claim, stark::Stark, vm::VM};
+        use tasm_lib::triton_vm::{self, stark::Stark, vm::VM};
         assert!(witness.lock_scripts_and_witnesses.len()==1);
         let lock=&witness.lock_scripts_and_witnesses[0];
-        let claim=Claim::new(lock.program.hash())
-            .about_version(consensus.triton_proof_version().version())
-            .with_input(witness.kernel.mast_hash().reversed().values());
+        // Public upstream claim constructor selects the exact pinned consensus proof version.
+        let claims=ProofCollection::produce_mock(&witness,true).lock_script_claims(consensus);
+        assert!(claims.len()==1);
+        let claim=claims[0].clone();
+        assert!(claim.program_digest==lock.program.hash());
         let (trace,_)=VM::trace_execution(lock.program.clone(),(&claim.input).into(),lock.nondeterminism())
             .expect("native lock trace");
         let height=trace.padded_height();
