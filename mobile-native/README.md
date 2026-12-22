@@ -12,6 +12,8 @@ Run the example in the pinned upstream workspace using its Cargo.lock and Androi
 
 [CI 50989154131](https://github.com/Stephen-1981/TRIDENT/actions/runs/50989154131) passed the pinned x86_64 Android build and offline emulator shell execution: `TRIDENT_ANDROID_NATIVE_REGTEST_ADDRESS_RECOVERY_OK`. This verifies native derivation and phrase round-trip from public test entropy on Android, not mobile funds or key security.
 
+[CI 50991705313](https://github.com/Stephen-1981/TRIDENT/actions/runs/50991705313) built both x86_64 and AArch64 JNI shared libraries and verified their method exports. Java compilation reported a deprecation note, but D8 received an unexpanded class glob and failed with NoSuchFileException; the APK was not built and the UI was not tested. The next build packages classes into a JAR, explicitly verifies the expected entry, and passes that JAR to D8.
+
 The next developer-only checkpoint builds a separate, no-permission, no-WebView Wallet Lab APK containing both x86_64 and ARM64 native libraries. A single JNI method with no user arguments returns only a pass/fail integer; it generates two disposable random test entropies, derives distinct receiving addresses, reconstructs two indices from each in-memory phrase, verifies the regtest address codec and rejects mainnet decoding. No address/seed is displayed, exported or persisted. Android UI invokes the native check off its main thread. The emulator must pass on launch and after a force-stop/relaunch before the disposable APK is made available. ARM64 hardware execution, permanent key storage and actual network functions remain separate gates. Do not deposit funds or use a real seed in this lab.
 
 ## Architecture roadmap

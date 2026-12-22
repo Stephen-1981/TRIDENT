@@ -32,7 +32,12 @@ test -z "$(git -C upstream diff --name-only -- Cargo.lock)"
 "$tools/aapt2" compile --dir "$dir/res" -o "$dir/res.zip"
 "$tools/aapt2" link -I "$platform" --manifest mobile-native/AndroidManifest.xml -o "$dir/app.apk" "$dir/res.zip"
 javac --release 8 -classpath "$platform" -d "$dir/classes" mobile-native/WalletLab.java
-"$tools/d8" --min-api 26 --lib "$platform" --output "$dir" "$dir"/classes/org/lionshare/trident/walletlab/*.class
+find "$dir/classes" -type f -name '*.class' -printf '%P\n' | sort
+jar cf "$dir/walletlab.jar" -C "$dir/classes" .
+jar tf "$dir/walletlab.jar" > "$dir/jar-entries.txt"
+grep -Fx "org/lionshare/trident/walletlab/WalletLab.class" "$dir/jar-entries.txt"
+"$tools/d8" --min-api 26 --lib "$platform" --output "$dir" "$dir/walletlab.jar"
+test -s "$dir/classes.dex"
 (cd "$dir" && zip -q app.apk classes.dex lib/x86_64/libtrident_android_jni.so lib/arm64-v8a/libtrident_android_jni.so)
 "$tools/zipalign" -f 4 "$dir/app.apk" "$dir/aligned.apk"
 keytool -genkeypair -keystore "$dir/lab.p12" -storepass android -keypass android -alias lab -keyalg RSA -keysize 2048 -validity 90 -dname "CN=TRIDENT disposable wallet lab"
