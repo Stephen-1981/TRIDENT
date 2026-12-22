@@ -5,9 +5,14 @@ cd android/out
 export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
 image="system-images;android-35;google_apis;x86_64"
 sdkmanager "emulator" "$image" > sdk.log
-echo no | avdmanager create avd -n tabs -k "$image" -d pixel_5
+export ANDROID_USER_HOME="$HOME/.android"
+export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+mkdir -p "$ANDROID_AVD_HOME"
+echo no | avdmanager create avd -n tabs -k "$image" -d pixel_5 -p "$ANDROID_AVD_HOME/tabs.avd"
+printf 'avd.ini.encoding=UTF-8\npath=%s/tabs.avd\ntarget=android-35\n' "$ANDROID_AVD_HOME" > "$ANDROID_AVD_HOME/tabs.ini"
+emulator -list-avds
 sudo chown "$(whoami)" /dev/kvm
-emulator -avd tabs -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
+emulator -avd tabs -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader > emulator.log 2>&1 &
 pid=$!
 trap 'kill "$pid" || true' EXIT
 for i in {1..100}; do
@@ -19,11 +24,11 @@ adb shell input keyevent 82
 adb shell wm size 720x1536
 adb shell wm density 320
 adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton
-sleep 3
+sleep 6
 adb shell settings get secure navigation_mode | grep '^0'
 adb install TRIDENT-demo.apk
 adb shell am start -W -n org.lionsshare.trident.demo2/.Voyage
-sleep 5
+sleep 8
 python3 -m pip install --quiet Pillow
 python3 - <<'PY'
 import io, subprocess, time
