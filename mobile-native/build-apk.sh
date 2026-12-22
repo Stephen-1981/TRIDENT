@@ -6,11 +6,9 @@ test "$(git -C upstream rev-parse HEAD)" = ebfeacf388ebaae1b48bf5e71dc26595e70de
 sdk="${ANDROID_HOME:?Android SDK required}"
 toolchain="$sdk/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin"
 tools="$sdk/build-tools/35.0.0"
-platform="$sdk/platforms/android-35/android.jar"
 dir="$(mktemp -d)"
 trap 'rm -rf "$dir"' EXIT
-mkdir -p "$dir/res/drawable-nodpi" "$dir/classes" "$dir/lib/x86_64" "$dir/lib/arm64-v8a"
-cp outputs/trident-192.png "$dir/res/drawable-nodpi/trident.png"
+mkdir -p "$dir/lib/x86_64" "$dir/lib/arm64-v8a"
 cp mobile-native/jni.rs upstream/neptune-wallet/examples/trident_android_jni.rs
 # Test-only example declaration; no dependency, lockfile or library modifications.
 printf '\n[[example]]\nname = "trident_android_jni"\ncrate-type = ["cdylib"]\n' >> upstream/neptune-wallet/Cargo.toml
@@ -29,30 +27,32 @@ for target in x86_64-linux-android aarch64-linux-android; do
     cp "$native" "$dir/lib/$abi/"
 done
 test -z "$(git -C upstream diff --name-only -- Cargo.lock)"
-"$tools/aapt2" compile --dir "$dir/res" -o "$dir/res.zip"
-"$tools/aapt2" link -I "$platform" --manifest mobile-native/AndroidManifest.xml -o "$dir/app.apk" "$dir/res.zip"
-javac --release 8 -classpath "$platform" -d "$dir/classes" mobile-native/WalletLab.java
-echo 'Compiled Java class paths:'
-find "$dir/classes" -type f -name '*.class' -printf '%P\n' | sort
-# WalletLab.java currently compiles a single class; use an explicit path.
-# No shell glob or intermediate archive is needed.
-classfile="$dir/classes/org/lionshare/trident/walletlab/WalletLab.class"
-test -s "$classfile" || { echo 'Expected WalletLab.class missing or empty'; exit 1; }
-echo 'Verified WalletLab.class; assembling DEX'
-mkdir -p "$dir/dex"
-"$tools/d8" --min-api 26 --lib "$platform" --output "$dir/dex" "$classfile" || { echo 'D8 invocation failed'; exit 1; }
-echo 'DEX output files:'
-find "$dir/dex" -maxdepth 1 -type f -printf '%f (%s bytes)\n'
-test -s "$dir/dex/classes.dex" || { echo 'Expected classes.dex missing or empty'; exit 1; }
-cp "$dir/dex/classes.dex" "$dir/classes.dex"
-echo 'DEX verified; packaging native libraries and signing test APK'
-(cd "$dir" && zip -q app.apk classes.dex lib/x86_64/libtrident_android_jni.so lib/arm64-v8a/libtrident_android_jni.so)
-"$tools/zipalign" -f 4 "$dir/app.apk" "$dir/aligned.apk"
-keytool -genkeypair -keystore "$dir/lab.p12" -storepass android -keypass android -alias lab -keyalg RSA -keysize 2048 -validity 90 -dname "CN=TRIDENT disposable wallet lab"
+echo 'Assemble disposable Wallet Lab with pinned Android Gradle Plugin'
+project="$dir/gradle-wallet-lab"
+mkdir -p "$project/src/main/java/org/lionshare/trident/walletlab" "$project/src/main/res/drawable-nodpi" "$project/src/main/jniLibs"
+cp mobile-native/settings.gradle mobile-native/build.gradle "$project/"
+cp mobile-native/WalletLab.java "$project/src/main/java/org/lionshare/trident/walletlab/"
+cp mobile-native/AndroidManifest.xml "$project/src/main/"
+cp outputs/trident-192.png "$project/src/main/res/drawable-nodpi/trident.png"
+cp -R "$dir/lib/." "$project/src/main/jniLibs/"
+gradle --no-daemon --stacktrace --console=plain -p "$project" assembleDebug
+apk="$project/build/outputs/apk/debug/gradle-wallet-lab-debug.apk"
+if [[ ! -s "$apk" ]]; then
+  echo 'Checking actual Gradle output location:'
+  find "$project/build/outputs/apk" -type f -name '*.apk' -printf '%P (%s bytes)\n'
+  mapfile -t candidates < <(find "$project/build/outputs/apk/debug" -maxdepth 1 -type f -name '*.apk')
+  test "${#candidates[@]}" -eq 1
+  apk="${candidates[0]}"
+fi
+test -s "$apk"
 mkdir -p mobile-native/out
-"$tools/apksigner" sign --ks "$dir/lab.p12" --ks-pass pass:android --out mobile-native/out/TRIDENT-Wallet-Lab.apk "$dir/aligned.apk"
+cp "$apk" mobile-native/out/TRIDENT-Wallet-Lab.apk
 "$tools/apksigner" verify --verbose mobile-native/out/TRIDENT-Wallet-Lab.apk
 "$tools/aapt2" dump badging mobile-native/out/TRIDENT-Wallet-Lab.apk > "$dir/manifest.txt"
 grep -F "package: name='org.lionshare.trident.walletlab'" "$dir/manifest.txt"
 if grep '^uses-permission' "$dir/manifest.txt"; then exit 1; fi
+unzip -Z1 mobile-native/out/TRIDENT-Wallet-Lab.apk > "$dir/apk-entries.txt"
+grep -Fx classes.dex "$dir/apk-entries.txt"
+grep -Fx lib/x86_64/libtrident_android_jni.so "$dir/apk-entries.txt"
+grep -Fx lib/arm64-v8a/libtrident_android_jni.so "$dir/apk-entries.txt"
 (cd mobile-native/out && sha256sum TRIDENT-Wallet-Lab.apk > SHA256SUMS && cat SHA256SUMS)
