@@ -6,6 +6,7 @@ const {address}=require('../work/core.js');
 const {probe}=require('../work/probe.cjs');
 const {fundDisposableRegtest,FundingError,classify}=require('./funding.cjs');
 const {twoWalletPayment,PaymentError}=require('./payment.cjs');
+const {recoverConfirmedRecipient,verifyRecoveredRestart,RecoveryError}=require('./recovery.cjs');
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const bin=path.resolve('tools-bin');
 async function main(){
@@ -18,13 +19,40 @@ async function main(){
  const logPath=path.join(dir,'node.log');
  const logFd=fs.openSync(logPath,'w',0o600);
  const peerFd=fs.openSync(path.join(dir,'peer.log'),'w',0o600);
+ const restoredLogPath=path.join(dir,'restored.log');
+ const restoredFd=fs.openSync(restoredLogPath,'w',0o600);
  const seen=new Set();
  const reportOnce=(key)=>{if(!seen.has(key)){seen.add(key);console.log(key)}};
- let node,peer,stage='initialise';
- const cli=(name,...args)=>execFileSync(path.join(bin,'neptune-cli'),['--port',name==='b'?'9899':'9799','--data-dir',path.join(dir,name),...args],{
+ let node,peer,restoredNode,stage='initialise';
+ const cli=(name,...args)=>execFileSync(path.join(bin,'neptune-cli'),['--port',name==='c'?'9999':name==='b'?'9899':'9799','--data-dir',path.join(dir,name),...args],{
    cwd:dir,env,stdio:['ignore','pipe','pipe'],encoding:'utf8',timeout:30000,maxBuffer:65536
  }).trim();
  const nth=(name,index='0')=>cli(name,'nth-receiving-address',index,'generation','--network','regtest');
+
+ const importFresh=(source,destination)=>{
+   if(fs.existsSync(path.join(dir,destination)))throw Error('destination exists');
+   const words=[...cli(source,'export-seed-phrase','--network','regtest')
+     .matchAll(/^(\d+)\. ([a-z]+)$/gm)];
+   if(words.length!==18||words.some((m,i)=>Number(m[1])!==i+1))throw Error();
+   const input=Buffer.from(words.map(m=>m[2]).join('\n')+'\n');
+   try{
+    execFileSync(path.join(bin,'neptune-cli'),['--data-dir',path.join(dir,destination),
+      'import-seed-phrase','--network','regtest'],{
+      cwd:dir,env,input,stdio:['pipe','ignore','ignore'],timeout:30000
+    });
+   }finally{input.fill(0)}
+ };
+ const launchRecovered=()=>spawn(path.join(bin,'neptune-core'),['--network','regtest','--peer-listen-addr','127.0.0.1',
+  '--rpc-port','9999','--peer-port','9998','--quic-port','10000','--tcp-port','10001',
+  '--peer','/ip4/127.0.0.1/udp/9800/quic-v1','--tx-proving-capability','proofcollection',
+  '--data-dir',path.join(dir,'c')],{env,cwd:dir,stdio:['ignore',restoredFd,restoredFd]});
+ const completionCount=()=>{
+  const fd=fs.openSync(restoredLogPath,'r');try{
+   const size=fs.fstatSync(fd).size;if(size>2*1024*1024)throw Error('recovery-log-limit');
+   const raw=Buffer.alloc(size);fs.readSync(fd,raw,0,size,0);
+   try{return (raw.toString('utf8').match(/Completed rescan successfully/g)||[]).length}finally{raw.fill(0)}
+  }finally{fs.closeSync(fd)}
+ };
  try{
   stage='generate';
   for(const name of ['a','b'])cli(name,'generate-wallet','--network','regtest');
@@ -38,19 +66,7 @@ async function main(){
   if(nth('restore')!==a)throw Error();
   console.log('Copied wallet state reproduces the first address');
   stage='seed recovery';
-  // Only the brand-new disposable wallet. Pipe words privately, never as arguments.
-  {
-   const words=[...cli('a','export-seed-phrase','--network','regtest')
-     .matchAll(/^(\d+)\. ([a-z]+)$/gm)];
-   if(words.length!==18||words.some((m,i)=>Number(m[1])!==i+1))throw Error();
-   const input=Buffer.from(words.map(m=>m[2]).join('\n')+'\n');
-   try{
-    execFileSync(path.join(bin,'neptune-cli'),['--data-dir',path.join(dir,'recovered'),
-      'import-seed-phrase','--network','regtest'],{
-      cwd:dir,env,input,stdio:['pipe','ignore','ignore'],timeout:30000
-    });
-   }finally{input.fill(0)}
-  }
+  importFresh('a','recovered');
   const later=nth('a','7');
   if(nth('recovered')!==a||later===a||nth('recovered','7')!==later)throw Error();
   console.log('Fresh seed import reproduced two different address indices');
@@ -87,9 +103,29 @@ async function main(){
     '--rpc-port','9899','--peer-port','9898','--quic-port','9900','--tcp-port','9901',
     '--peer','/ip4/127.0.0.1/udp/9800/quic-v1','--tx-proving-capability','proofcollection',
     '--data-dir',path.join(dir,'b')],{env,cwd:dir,stdio:['ignore',peerFd,peerFd]});
-   const payment=await twoWalletPayment((...args)=>cli('a',...args),(...args)=>cli('b',...args),
+   let paymentAddress;
+   const payment=await twoWalletPayment((...args)=>cli('a',...args),(...args)=>{
+    const output=cli('b',...args);if(args[0]==='next-receiving-address')paymentAddress=output;return output;
+   },
     {report:message=>console.log('Payment:',message)});
    console.log('Disposable two-wallet payment verified:',payment);
+   stage='funded seed recovery';
+   if(cli('b','network')!=='regtest')throw Error();
+   const idx=cli('b','get-derivation-index','generation');
+   if(!/^\d{1,2}$/.test(idx)||Number(idx)>16||!paymentAddress||nth('b',idx)!==paymentAddress)throw Error();
+   importFresh('b','c');
+   if(nth('c',idx)!==paymentAddress||nth('c')!==nth('b'))throw Error();
+   console.log('Fresh recipient seed reproduced the actual paid address');
+   restoredNode=launchRecovered();
+   const recovery=await recoverConfirmedRecipient((...args)=>cli('b',...args),(...args)=>cli('c',...args),
+    {expectedIndex:Number(idx),completionCount,report:message=>console.log('Recovery:',message)});
+   console.log('Disposable funded recovery verified:',recovery);
+   stage='recovered wallet restart';
+   restoredNode.kill('SIGTERM');
+   for(let i=0;i<100&&restoredNode.exitCode===null&&restoredNode.signalCode===null;i++)await sleep(100);
+   if(restoredNode.exitCode===null&&restoredNode.signalCode===null)throw Error();
+   restoredNode=launchRecovered();
+   console.log('Recovered wallet restart verified:',await verifyRecoveredRestart((...args)=>cli('b',...args),(...args)=>cli('c',...args)));
    return
   }
   throw Error();
@@ -118,15 +154,15 @@ async function main(){
     buf.fill(0);
    }finally{fs.closeSync(fd)}
   }
-  throw Error(stage+(error instanceof FundingError||error instanceof PaymentError?' ['+error.code+']':''))
+  throw Error(stage+(error instanceof FundingError||error instanceof PaymentError||error instanceof RecoveryError?' ['+error.code+']':''))
  }
  finally{
-  for(const child of [peer,node])if(child&&child.exitCode===null){
+  for(const child of [restoredNode,peer,node])if(child&&child.exitCode===null){
    child.kill('SIGTERM');
    for(let i=0;i<50&&child.exitCode===null&&child.signalCode===null;i++)await sleep(100);
    if(child.exitCode===null&&child.signalCode===null)child.kill('SIGKILL')
   }
-  fs.closeSync(peerFd);fs.closeSync(logFd);
+  fs.closeSync(restoredFd);fs.closeSync(peerFd);fs.closeSync(logFd);
   fs.rmSync(dir,{recursive:true,force:true})
  }
 }

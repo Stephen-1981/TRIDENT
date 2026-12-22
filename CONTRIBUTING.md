@@ -11,7 +11,7 @@ git clone https://github.com/Stephen-1981/TRIDENT.git
 cd TRIDENT
 node --version
 node build.cjs
-node --test work/test.cjs work/receipts.test.cjs tests/offline.test.cjs tests/mining.test.cjs lab/funding.test.cjs lab/payment.test.cjs
+node --test work/test.cjs work/receipts.test.cjs tests/offline.test.cjs tests/mining.test.cjs lab/funding.test.cjs lab/payment.test.cjs lab/recovery.test.cjs
 git status --short
 ```
 
