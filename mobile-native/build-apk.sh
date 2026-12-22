@@ -20,7 +20,9 @@ for target in x86_64-linux-android aarch64-linux-android; do
     tu="${t^^}"
     export "CC_$t=$toolchain/${target}26-clang" "CXX_$t=$toolchain/${target}26-clang++" "AR_$t=$toolchain/llvm-ar"
     export "CARGO_TARGET_${tu}_LINKER=$toolchain/${target}26-clang"
-    (cd upstream && cargo build --locked -p neptune-wallet --example trident_android_jni --target "$target")
+    # NDK r27 needs explicit 16 KiB link alignment for recent Android devices.
+    (cd upstream && cargo rustc --locked -p neptune-wallet --example trident_android_jni --target "$target" -- \
+      -C link-arg=-Wl,-z,max-page-size=16384 -C link-arg=-Wl,-z,common-page-size=16384)
     native="upstream/target/$target/debug/examples/libtrident_android_jni.so"
     "$toolchain/llvm-readelf" -h "$native"
     "$toolchain/llvm-nm" -D "$native" > "$dir/symbols-$abi.txt"
@@ -51,6 +53,8 @@ test -s "$apk"
 mkdir -p mobile-native/out
 cp "$apk" mobile-native/out/TRIDENT-Wallet-Lab.apk
 "$tools/apksigner" verify --verbose mobile-native/out/TRIDENT-Wallet-Lab.apk
+"$tools/zipalign" -c -P 16 -v 4 mobile-native/out/TRIDENT-Wallet-Lab.apk
+python3 mobile-native/verify-elf-alignment.py mobile-native/out/TRIDENT-Wallet-Lab.apk
 "$tools/aapt2" dump badging mobile-native/out/TRIDENT-Wallet-Lab.apk > "$dir/manifest.txt"
 grep -F "package: name='org.lionshare.trident.walletlab'" "$dir/manifest.txt"
 grep -F "launchable-activity: name='org.lionshare.trident.walletlab.WalletLab'" "$dir/manifest.txt"
