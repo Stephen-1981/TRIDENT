@@ -4,6 +4,11 @@
 
 ## 0.3.6 · 22 December 2026
 
+[Android Test 5 archive](https://github.com/Stephen-1981/TRIDENT/actions/runs/50963541901/artifacts/17506474465) · [Build](https://github.com/Stephen-1981/TRIDENT/actions/runs/50963541901) · [Emulator screenshots](https://github.com/Stephen-1981/TRIDENT/actions/runs/50963541901/artifacts/17507184352)
+
+- APK SHA-256 `d8fd9d9fe8cec0a90b29f0eb2b4c43ce7c5ccd93c7b105706b4f86214b7e0b45`.
+- Android 15 passed tab navigation and opened the share sheet with the image, caption and URL. No post was sent. The emulator needed a second tap on the preview trigger. Check first-tap behaviour and cancellation on physical devices.
+
 - Added the supplied Neptune token logo, an instrument dial, rolling estimate, speed, time left, rental cap and collected total. The estimated counter is fictional.
 - Share my voyage previews a milestone image and the demo URL. Sharing never changes rewards. A supported browser can share the image or save it. Android Test 5 uses the system chooser with temporary read access to the public card.
 - Browser inspection at 360 px, Voyage assertions and 17 Node tests passed. Test 5 installs separately from earlier builds.

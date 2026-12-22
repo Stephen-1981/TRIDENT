@@ -340,7 +340,7 @@ Versions express sequence. Dates depend on evidence. Payments can advance while 
 | Stage | Deliverable | Exit test |
 |---|---|---|
 | **0.3.6 · Public prototype** | Browser voyage, simulator, Send, Receive, simulated swaps and private offers, Court, compass gallery, replayable induction and rank card | Run automated checks, inspect narrow layouts and collect voluntary feedback |
-| **0.3 · Android demo** | [Offline demo APK](https://github.com/Stephen-1981/TRIDENT/actions/runs/50959693798) built from the web simulation. Wallet integration remains separate | Test two physical phones including one lower-spec model. Resume without duplicated activity |
+| **0.3 · Android demo** | [Offline demo APK](https://github.com/Stephen-1981/TRIDENT/actions/runs/50963541901) built from the web simulation. Wallet integration remains separate | Test two physical phones including one lower-spec model. Resume without duplicated activity |
 | **0.4 · Wallet feasibility** | Check [version compatibility](docs/REGTEST.md#android-wallet-compatibility), then compare embedded and external signing on an isolated local test network | Demonstrate create, restore and sync. Publish resource measurements and the trust model |
 | **0.5 · Payments** | Two independent wallets, requests, QR fallback and payment reconciliation | Correctly settle equal payments to separate addresses. Pass lock, replay, offline, reversal and recovery scenarios |
 | **0.6 · Funding** | Native receive guidance, exchange status and Base safeguards | Reject every wrong-network fixture. Disable uncertain or unavailable routes |

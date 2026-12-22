@@ -6,7 +6,13 @@ TRIDENT is an independent Lion’s Share Group project to bring **private paymen
 
 **Where we need help now** · Android developers for the mobile shell, Rust and Neptune contributors for wallet feasibility, and QA engineers for payment matching and recovery. Contributors can start with the browser build using only Node.js.
 
-[Build the Android offline demo](android/README.md) · [Wallet integration checks](docs/REGTEST.md)
+[Android Test 5 ZIP](https://github.com/Stephen-1981/TRIDENT/actions/runs/50963541901/artifacts/17506474465) · [Build the Android offline demo](android/README.md) · [Wallet integration checks](docs/REGTEST.md)
+
+<p align="center">
+  <img width="29%" src="docs/android-running.png" alt="Mining simulation">
+  <img width="29%" src="docs/android-ready.png" alt="Payout ready for collection">
+  <img width="29%" src="docs/android-share.png" alt="Opt-in share card">
+</p>
 
 ## Run it locally
 
@@ -43,7 +49,7 @@ Open [TRIDENT](https://stephen-1981.github.io/TRIDENT/) in your phone browser. O
 
 **Offline use.** Open the app online once and let the offline cache finish. Launch the installed shortcut or bookmark the [app page](https://stephen-1981.github.io/TRIDENT/outputs/Trident-Voyage.html) for offline access. The repository root redirect, external documentation and private regtest batches are outside the cache. Use **Save my progress** to remember a pending transfer, active mining timer or earned rank on this device. **Profile → Reset demo** clears the local journey. A mining timer continues to age while the app is closed and expires without inventing a reward.
 
-**Current boundary** · v0.3.6 is an installable web prototype. The [offline Android package](https://github.com/Stephen-1981/TRIDENT/actions/runs/50959693798) passed build checks and all four tab taps on an Android 15 emulator. Physical device testing remains open. The separate local connector can request regtest addresses. Live payment detection, signing, production recovery, exchange execution, paid rentals and NFT issuance remain unverified or unbuilt. Never enter a seed phrase or send money to the demo.
+**Current boundary** · v0.3.6 is an installable web prototype. The [offline Android package](https://github.com/Stephen-1981/TRIDENT/actions/runs/50963541901) passed build checks and all four tab taps on an Android 15 emulator. Physical device testing remains open. The separate local connector can request regtest addresses. Live payment detection, signing, production recovery, exchange execution, paid rentals and NFT issuance remain unverified or unbuilt. Never enter a seed phrase or send money to the demo.
 
 ## Architecture at a glance
 
