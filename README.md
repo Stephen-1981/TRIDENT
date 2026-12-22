@@ -6,7 +6,7 @@ TRIDENT is an independent Lion’s Share Group project to bring **private paymen
 
 **Where we need help now** · Android developers for the mobile shell, Rust and Neptune contributors for wallet feasibility, and QA engineers for payment matching and recovery. Contributors can start with the browser build using only Node.js.
 
-[Android Test 5 ZIP](https://github.com/Stephen-1981/TRIDENT/actions/runs/50963541901/artifacts/17506474465) · [Build the Android offline demo](android/README.md) · [Wallet integration checks](docs/REGTEST.md)
+[Android Test 6 ZIP](https://github.com/Stephen-1981/TRIDENT/actions/runs/50967657534/artifacts/17508593026) · [Build the Android offline demo](android/README.md) · [Wallet integration checks](docs/REGTEST.md)
 
 <p align="center">
   <img width="29%" src="docs/android-running.png" alt="Mining simulation">
@@ -37,7 +37,7 @@ Open `outputs/Trident-Voyage.html` in your browser. No package install, node syn
 
 **Receive** a simulated 2 NPT payment. Confirm it, then **Send** a portion to a demo recipient. Review the amount and remaining balance before confirming. **Swap** adjusts demo balances for NPT ↔ USDT or a separate wNPT → ETH exercise. All rates are fictional. No live provider is connected.
 
-**Mine → Start mining demo** opens the live practice dashboard. **Share my voyage** previews the current demo milestone, including earned compass artwork and collection progress when available. Scan the QR code or [try the invitation](https://stephen-1981.github.io/TRIDENT/join/) to start a practice run. Choose a social app or cancel. Sharing is optional.
+**Mine → Start mining demo** opens the live practice dashboard. **Share my voyage** previews the current demo milestone, including earned compass artwork and collection progress when available. Scan the QR code or [try the invitation](https://stephen-1981.github.io/TRIDENT/join/) to start a practice run. [See the Golden Shellback card](docs/Golden-Shellback-invite.png). Choose a social app or cancel. Sharing is optional.
 
 **Mine** separates estimated work, confirmed payouts and lifetime collections. Mining runs again after the crossing. Use **Sell NPT directly** to negotiate a two-minute simulated offer with Triton. **Profile → Compass NFTs** lets you inspect, send, sell and buy back earned items. Apply an unused credit and compare the next rental quote. See [settlement and utility](WHITEPAPER.md#direct-offers-and-settlement).
 
@@ -49,7 +49,7 @@ Open [TRIDENT](https://stephen-1981.github.io/TRIDENT/) in your phone browser. O
 
 **Offline use.** Open the app online once and let the offline cache finish. Launch the installed shortcut or bookmark the [app page](https://stephen-1981.github.io/TRIDENT/outputs/Trident-Voyage.html) for offline access. The repository root redirect, external documentation and private regtest batches are outside the cache. Use **Save my progress** to remember a pending transfer, active mining timer or earned rank on this device. **Profile → Reset demo** clears the local journey. A mining timer continues to age while the app is closed and expires without inventing a reward.
 
-**Current boundary** · v0.3.7 is an installable web prototype. The [offline Android package](https://github.com/Stephen-1981/TRIDENT/actions/runs/50963541901) passed build checks and all four tab taps on an Android 15 emulator. Physical device testing remains open. The separate local connector can request regtest addresses. Live payment detection, signing, production recovery, exchange execution, paid rentals and NFT issuance remain unverified or unbuilt. Never enter a seed phrase or send money to the demo.
+**Current boundary** · v0.3.7 is an installable web prototype. The [offline Android package](https://github.com/Stephen-1981/TRIDENT/actions/runs/50967657534) passed build checks and all four tab taps on an Android 15 emulator. Physical device testing remains open. The separate local connector can request regtest addresses. Live payment detection, signing, production recovery, exchange execution, paid rentals and NFT issuance remain unverified or unbuilt. Never enter a seed phrase or send money to the demo.
 
 ## Architecture at a glance
 

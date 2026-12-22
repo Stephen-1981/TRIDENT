@@ -4,6 +4,11 @@
 
 ## 0.3.7 · 22 December 2026
 
+[Android Test 6 ZIP](https://github.com/Stephen-1981/TRIDENT/actions/runs/50967657534/artifacts/17508593026) · [Checks](https://github.com/Stephen-1981/TRIDENT/actions/runs/50967657534) · [Sample card](docs/Golden-Shellback-invite.png)
+
+- Android 15 emulator passed all four tab taps, decoded the public invitation from the rendered card and opened the system chooser without posting. Physical phone testing remains open.
+- APK SHA-256 `b3f3a4346fd7a41cffdaadeb60b50db6fcf4b62881a167ee3b51418dc39d938c`.
+
 - Share my voyage now celebrates the current demo milestone and shows compass progress after earning a badge. The ceremony uses the same share preview.
 - The QR and invitation link lead to a one-tap demo start. The generic URL has no account or referral identifier. An existing saved session takes priority.
 - Local build assertions cover milestone selection, achievements after transfer and new versus returning visitors. All 17 Node tests passed.
