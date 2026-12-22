@@ -31,6 +31,17 @@ change("'--rpc-port','9899','--peer-port'","'--listen-rpc','127.0.0.1:9897','--r
 change("'--tx-proving-capability','proofcollection'","'--tx-proving-capability','singleproof','--tx-proof-upgrading','--min-gobbling-fee','0.001','--gobbling-fraction','0.6','--mining-address',reward")
 change("  const raw=fs.readFileSync(file,'utf8'),parsed=JSON.parse(raw);","""  const parseExact=raw=>JSON.parse(raw,(k,v,ctx)=>typeof v==='number'&&!Number.isSafeInteger(v)&&/^-?\\d+$/.test(ctx?.source??'')?BigInt(ctx.source):v);
   const exactJson=v=>JSON.stringify(v,(k,x)=>typeof x==='bigint'?JSON.rawJSON(x.toString()):x);
+  // RPC object keys may be reordered by serde_json::Value. Compare the
+  // semantic pinned AbsoluteIndexSet fields, preserving all 45 distances in
+  // their exact order and full precision of the u128 minimum.
+  const sameIndices=(a,b)=>{
+    if(!a||!b||!Array.isArray(a.distances)||!Array.isArray(b.distances)||
+      a.distances.length!==45||b.distances.length!==45||a.minimum===undefined||b.minimum===undefined)return false;
+    const valid=v=>(typeof v==='number'&&Number.isSafeInteger(v)&&v>=0)||(typeof v==='bigint'&&v>=0n)||(typeof v==='string'&&/^[0-9]+$/.test(v));
+    if(!valid(a.minimum)||!valid(b.minimum)||BigInt(a.minimum)>(1n<<128n)-1n||BigInt(a.minimum)!==BigInt(b.minimum))return false;
+    return a.distances.every((d,i)=>Number.isInteger(d)&&d>=0&&d<1048576&&d===b.distances[i]);
+  };
+  {const d=Array.from({length:45},(_,i)=>i);const a={minimum:18446744073709551617n,distances:d},b={distances:d.slice(),minimum:18446744073709551617n};check(sameIndices(a,b));check(!sameIndices(a,{...b,minimum:b.minimum+1n}));check(!sameIndices(a,{...b,distances:d.slice().reverse()}));check(!sameIndices(a,{...b,minimum:Number(b.minimum)}));console.log('TRIDENT_REGTEST_EXACT_INDEX_COMPARE_SELFTEST_OK')}
   const raw=fs.readFileSync(file,'utf8'),parsed=parseExact(raw);""")
 change("parsed.kernel?.outputs?.length===1&&parsed.kernel.coinbase===null&&typeof parsed.proof==='string'&&\n    /^0x[0-9a-f]{16,64}$/i.test(parsed.proof)","parsed.kernel?.outputs?.length===1&&parsed.kernel.coinbase===null&&parsed.proof&&typeof parsed.proof==='object'&&typeof parsed.proof.removalRecordsIntegrity==='string'&&typeof parsed.proof.collectLockScripts==='string'")
 change("  stage='submit Android regtest mock-proof transaction';","  stage='submit Android regtest mock proof collection';")
@@ -65,11 +76,11 @@ s=s[:start]+'''  stage='observe foreign proof collection and upgraded single pro
     for(const item of [left,right]){
       if(item?.proof&&typeof item.proof==='object'&&item.kernel&&exactJson(item.kernel.outputs)===exactJson(parsed.kernel.outputs)&&
          item.kernel.inputs[0]?.absoluteIndices!==undefined&&parsed.kernel.inputs[0].absoluteIndices!==undefined&&
-         exactJson(item.kernel.inputs[0].absoluteIndices)===exactJson(parsed.kernel.inputs[0].absoluteIndices)){
+         sameIndices(item.kernel.inputs[0].absoluteIndices,parsed.kernel.inputs[0].absoluteIndices)){
         if(!sawCollection)console.log('TRIDENT_REGTEST_FOREIGN_COLLECTION_SEEN');
         sawCollection=true;
       }else if(item?.proof&&typeof item.proof==='object'&&item.kernel){
-        once('collection match','outputs '+(exactJson(item.kernel.outputs)===exactJson(parsed.kernel.outputs))+' input '+(exactJson(item.kernel.inputs?.[0]?.absoluteIndices)===exactJson(parsed.kernel.inputs[0].absoluteIndices)));
+        once('collection match','outputs '+(exactJson(item.kernel.outputs)===exactJson(parsed.kernel.outputs))+' input '+(sameIndices(item.kernel.inputs?.[0]?.absoluteIndices,parsed.kernel.inputs[0].absoluteIndices)));
       }
     }
     if(left&&right&&typeof left.proof==='string'&&typeof right.proof==='string'&&left.proof===right.proof&&exactJson(left.id)===exactJson(right.id)&&
@@ -78,7 +89,7 @@ s=s[:start]+'''  stage='observe foreign proof collection and upgraded single pro
       const fraction=(originalFee-remainingFee)*1000n/originalFee;
       once('single proof matching','inputs '+k.inputs?.length+' outputs '+k.outputs?.length+' merge '+k.mergeBit+' original output '+k.outputs?.some(o=>exactJson(o)===exactJson(parsed.kernel.outputs[0]))+' fee share '+Number(fraction)/10+' recipient exact '+(cli('b','unconfirmed-available-balance')==='0.09000000'));
       if(k.inputs?.length===1&&k.outputs?.length===2&&k.coinbase===null&&k.mergeBit===true&&
-        exactJson(k.inputs[0].absoluteIndices)===exactJson(parsed.kernel.inputs[0].absoluteIndices)&&
+        sameIndices(k.inputs[0].absoluteIndices,parsed.kernel.inputs[0].absoluteIndices)&&
         k.outputs.some(o=>exactJson(o)===exactJson(parsed.kernel.outputs[0]))&&
         remainingFee>0n&&fraction>=599n&&fraction<=601n&&
         cli('b','unconfirmed-available-balance')==='0.09000000'&&cli('b','confirmed-available-balance')==='0.00000000'){
