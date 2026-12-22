@@ -1,0 +1,18 @@
+# TRIDENT private beta: engineering readiness gates
+
+## Verified baseline (22 December 2026)
+- V6 protected native wallet lab, confirmed reduced balance and duplicate-send protection on isolated regtest.
+- Android authenticated paired sync: two native nodes independently confirm receipts; the device accepts signed checkpoints and scans its own wallet, refreshes 0.1 to 0.3 test NPT, rejects forged checkpoint, wrong key and signed rollback, and retains its cursor normally across restart.
+- One genuine lock-script STARK verified on an x86_64 emulator in 1.87 seconds. Whole-transaction proving remains a separate benchmark. No real funds or mainnet activity.
+
+## Beta architecture
+
+1. Preserve the user-approved voyage and progression design; integrate into a separate native beta package without diagnostic controls exposed to ordinary users. Use genuine regtest wallet creation/recovery, receiving address (copy and QR), balance with freshness/checkpoint status, fee and recipient review, send pending/confirmed state, and clear no-mainnet lab warning.
+2. First beta transport: user explicitly pairs a privately controlled **test** source. Pin the source public key outside the response; bound requests and responses and never send seed, witness, addresses, or wallet identity to a checkpoint source. No unauthenticated first use. Use an authenticated encrypted transport for any non-loopback deployment, private access, and a documented pairing reset flow. The CI loopback service proves the protocol only; it must not be exposed as a public service. 
+3. Retain verified block history and previous anchor separately from secrets; commit checkpoint and wallet state atomically only after native validation. Independent node agreement is a source-trust measure, not consensus. Design production reorg handling using canonical validated chain selection, common ancestor, verified rollback of receipts, and safe pending-send reconciliation. Never implement reorg recovery by silently accepting an older signed cursor. Explicitly label unavailable, stale or unverified balance.
+4. Complete genuine transaction proof collection with resource limits. If local proof generation is viable, verify exact recipient, fee, input and output, then create the public proof transaction without exposing spend witness. If recursive aggregation needs stronger hardware, investigate only protocol-approved aggregation of already public proofs; never export seed, private nondeterminism or unlocked inputs. Separate test-only disclosure consent from production privacy policy.
+5. Before a phone beta, test address/recovery, interrupted and restarted storage, repeat receipt, insufficient funds, explicit confirmation, cancellation and duplicate submission, stale/forged checkpoint, peer disagreement, and relaunch. Include physical ARM64 performance, memory and battery measurement; do not claim support from emulator alone. Ship to the owner privately only when a meaningful workflow is ready. Use disposable test identities exclusively.
+6. Mainnet is gated on genuine proofs, native consensus/checkpoint/reorg design, recovery and signing security, review and an explicit owner approval. Mining rental, swaps, collectible rewards and sharing follow wallet stability. External paid services, real funds and public release need separate approval.
+
+## Product experience
+The first useful private beta should enable the user to create or restore an isolated test wallet, receive a test payment and see verified status, then review and confirm a test send. Share cards never contain seed, balance details by default or private wallet identifiers. The public browser demo remains unchanged until an explicitly approved new version.
