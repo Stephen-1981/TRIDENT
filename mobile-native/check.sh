@@ -46,7 +46,13 @@ for i in {1..15}; do
   sleep 2
 done
 printf 'Launcher resolved for user %s: %s\n' "$user" "$resolved"
-adb shell pm path --user "$user" "$package"
+installed="$(adb shell pm path --user "$user" "$package" | tr -d '\r')"
+printf '%s\n' "$installed"
+[[ "$installed" == package:* && "$installed" != *$'\n'* ]]
+adb pull "${installed#package:}" /tmp/trident-installed.apk
+cmp mobile-native/out/TRIDENT-Wallet-Lab.apk /tmp/trident-installed.apk
+rm /tmp/trident-installed.apk
+echo TRIDENT_INSTALLED_APK_BYTES_MATCH
 if [[ "$resolved" != "$package/.WalletLab" && "$resolved" != "$package/$package.WalletLab" ]]; then
   adb shell dumpsys package "$package"
   exit 1

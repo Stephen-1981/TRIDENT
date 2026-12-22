@@ -1,4 +1,4 @@
-package org.lionsshare.trident.walletlab;
+package org.lionshare.trident.walletlab;
 import android.app.Activity;
 import android.os.Bundle;
 import android.content.res.ColorStateList;

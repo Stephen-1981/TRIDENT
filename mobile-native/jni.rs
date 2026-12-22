@@ -33,7 +33,7 @@ fn ephemeral_check() -> Option<ReceivingAddress> {
 }
 
 #[no_mangle]
-pub extern "system" fn Java_org_lionsshare_trident_walletlab_WalletLab_nativeSelfTest(
+pub extern "system" fn Java_org_lionshare_trident_walletlab_WalletLab_nativeSelfTest(
     _env: *mut c_void, _class: *mut c_void
 ) -> i32 {
     if !cfg!(target_os = "android") { return 0; }
