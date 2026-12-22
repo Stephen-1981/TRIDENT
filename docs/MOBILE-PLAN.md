@@ -4,7 +4,7 @@
 
 **Cross the Line.** Give someone new to Neptune Cash a way to receive private digital cash, see what they can spend and make their first payment from a phone. Let them explore mining without committing money.
 
-**Starting position.** [v0.3.5](../CHANGELOG.md) is an installable mobile web prototype. Pay has three actions, Send, Receive and Swap. Transfers, repeat mining runs, swaps and two-wallet offers are simulations. The [offline Android demo](https://github.com/Stephen-1981/TRIDENT/actions/runs/50959693798) compiled and passed package verification. It requires physical phone testing. No production signing, exchange access, paid compute or app store build.
+**Starting position.** [v0.3.6](../CHANGELOG.md) is an installable mobile web prototype. Pay has three actions, Send, Receive and Swap. Transfers, repeat mining runs, swaps and two-wallet offers are simulations. The [offline Android demo](https://github.com/Stephen-1981/TRIDENT/actions/runs/50959693798) compiled and passed package verification. It requires physical phone testing. No production signing, exchange access, paid compute or app store build.
 
 **Proposed first audience.** Existing NPT community members willing to test with a second person, including someone who has never used Neptune. The first useful action should work without an exchange account, a GPU or knowledge of naval tradition.
 
@@ -91,6 +91,8 @@ Use one primary action per screen. Design at 360 × 800 first, then check 320, 3
 See the [wallet compatibility review](REGTEST.md#android-wallet-compatibility) before selecting a wallet stack. The APK tests interface behaviour only.
 
 ## Payout acceptance checks
+
+Check the running meter and one-tap wallet transfer at 360 px. Preview a public card before and after crossing. The only variable public detail is the milestone. Cancel sharing without losing progress. Test the Android share sheet and browser download fallback.
 
 Mine → Start mining demo → Simulate confirmed payout → Collect to my wallet. Verify the estimate never changes available funds. Restart with a saved uncollected payout. Collect twice and check a single receipt. Repeat after crossing and verify no repeated ceremony. A zero-result run leaves collected totals unchanged. Compare [production requirements](../WHITEPAPER.md#one-tap-to-collect).
 

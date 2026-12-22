@@ -1,6 +1,6 @@
 # TRIDENT Android demo
 
-This is an offline WebView test shell for the same simulation as [the browser demo](https://stephen-1981.github.io/TRIDENT/). It has no permissions, native wallet, JavaScript bridge or external navigation. Card previews stay inside the app. Save progress explicitly before rotating or closing the app. This installation uses its own storage.
+This is an offline WebView test shell for the same simulation as [the browser demo](https://stephen-1981.github.io/TRIDENT/). It has no permissions, native wallet, JavaScript bridge or external navigation. Mining cards may leave the app via an explicit Android share action. Only the two public PNGs can be shared with temporary read access. Save progress explicitly before rotating or closing the app. This installation uses its own storage.
 
 ## Android navigation regression
 

@@ -1,9 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="org.lionsshare.trident.demo4" android:versionCode="4" android:versionName="0.3.5-demo.4">
+    package="org.lionsshare.trident.demo5" android:versionCode="5" android:versionName="0.3.6-demo.5">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
-    <application android:label="TRIDENT Test 4" android:icon="@drawable/trident"
+    <application android:label="TRIDENT Test 5" android:icon="@drawable/trident"
         android:allowBackup="false" android:usesCleartextTraffic="false"
         android:theme="@android:style/Theme.Material.NoActionBar">
+        <provider android:name=".Cards" android:authorities="org.lionsshare.trident.demo5.cards"
+            android:exported="false" android:grantUriPermissions="true"/>
         <activity android:name=".Voyage" android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>

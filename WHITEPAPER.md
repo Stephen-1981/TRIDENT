@@ -2,7 +2,7 @@
 ## A mobile home for Neptune Cash
 
 **Product and engineering whitepaper · Edition 1.2 · 21 December 2026**  
-Lion’s Share Group · Independent project · [Public prototype v0.3.5](CHANGELOG.md)
+Lion’s Share Group · Independent project · [Public prototype v0.3.6](CHANGELOG.md)
 
 [Try the demo](https://stephen-1981.github.io/TRIDENT/) · [Build and tests](README.md#development) · [Mobile specification](docs/MOBILE-PLAN.md) · [Integration checks](docs/ASSET-ROUTES.md)
 
@@ -129,6 +129,12 @@ The three optional challenges follow Gold in any order. The metals and stones de
 
 ## 4. Remote mining with a spending limit
 
+### A reason to return
+
+A session begins with a visible cost limit and end time. The dashboard gives a reason to check back by showing the session clock, guess rate, live estimate and confirmed collections. Its aqua arc compares the selected GPU speed with the faster example. The thin progress bar measures elapsed time. Financial outcomes come from the payout state alone.
+
+The voluntary habit loop starts when a payout is ready. A single tap collects it. The user sees what became available, can keep local progress and can mark the milestone with a branded social card. There is no reward for posting. A fresh visitor following the plain demo URL can try the same journey without exposing a referral identifier. The card changes at the first crossing. No balance, asset ID, address, profit or hardware identifier enters the public artwork. Measure comprehension, successful collection and voluntary return in consented pilots. No tracking is embedded in the card.
+
 ### One tap to collect
 
 Mine distinguishes estimated production, confirmed payouts ready for collection and cumulative wallet receipts. The practice estimate advances with elapsed time and the selected GPU. It is fictional and may end at zero. A service payout moves into **Ready to collect**. Tap **Collect to my wallet** once to credit the linked demo wallet. No address entry is needed. The first example credits 2 NPT with half locked. Repeat sessions illustrate a 1 NPT service payout. Spending the balance leaves the historical mining total unchanged.
@@ -179,7 +185,7 @@ The partnership proposal is a limited trial with approved hosts, a published fee
 
 A miner with an available payout can choose **Sell NPT directly**, enter an amount and a total USDT price, and send a time-limited offer to one buyer. A compass holder can offer a particular collectible for native NPT. Keep Pay focused on Send, Receive and Swap. Offer creation belongs beside the asset being sold.
 
-The 0.3.5 simulator plays both wallets on one device. A two-minute offer reserves nothing. Acceptance rechecks ownership, available funds, benefit status and expiry. A decline, cancellation or expired quote moves nothing. A local update cannot prove settlement across two independent wallets. Neither party deposits funds with TRIDENT.
+The 0.3.6 simulator plays both wallets on one device. A two-minute offer reserves nothing. Acceptance rechecks ownership, available funds, benefit status and expiry. A decline, cancellation or expired quote moves nothing. A local update cannot prove settlement across two independent wallets. Neither party deposits funds with TRIDENT.
 
 | Proposed route | Proof required before release |
 |---|---|
@@ -333,7 +339,7 @@ Versions express sequence. Dates depend on evidence. Payments can advance while 
 
 | Stage | Deliverable | Exit test |
 |---|---|---|
-| **0.3.5 · Public prototype** | Browser voyage, simulator, Send, Receive, simulated swaps and private offers, Court, compass gallery, replayable induction and rank card | Run automated checks, inspect narrow layouts and collect voluntary feedback |
+| **0.3.6 · Public prototype** | Browser voyage, simulator, Send, Receive, simulated swaps and private offers, Court, compass gallery, replayable induction and rank card | Run automated checks, inspect narrow layouts and collect voluntary feedback |
 | **0.3 · Android demo** | [Offline demo APK](https://github.com/Stephen-1981/TRIDENT/actions/runs/50959693798) built from the web simulation. Wallet integration remains separate | Test two physical phones including one lower-spec model. Resume without duplicated activity |
 | **0.4 · Wallet feasibility** | Check [version compatibility](docs/REGTEST.md#android-wallet-compatibility), then compare embedded and external signing on an isolated local test network | Demonstrate create, restore and sync. Publish resource measurements and the trust model |
 | **0.5 · Payments** | Two independent wallets, requests, QR fallback and payment reconciliation | Correctly settle equal payments to separate addresses. Pass lock, replay, offline, reversal and recovery scenarios |

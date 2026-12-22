@@ -2,6 +2,12 @@
 
 [Try the demo](https://stephen-1981.github.io/TRIDENT/) · [Mobile roadmap](docs/MOBILE-PLAN.md) · [How to contribute](CONTRIBUTING.md)
 
+## 0.3.6 · 22 December 2026
+
+- Added the supplied Neptune token logo, an instrument dial, rolling estimate, speed, time left, rental cap and collected total. The estimated counter is fictional.
+- Share my voyage previews a milestone image and the demo URL. Sharing never changes rewards. A supported browser can share the image or save it. Android Test 5 uses the system chooser with temporary read access to the public card.
+- Browser inspection at 360 px, Voyage assertions and 17 Node tests passed. Test 5 installs separately from earlier builds.
+
 ## 0.3.5 · 22 December 2026
 
 - Mine shows a rolling estimate, work speed, guesses, remaining time and cumulative payout totals. A simulated payout stays separate until **Collect to my wallet**.

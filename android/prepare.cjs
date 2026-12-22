@@ -9,12 +9,13 @@ function change(pattern, replacement) {
   html = updated;
 }
 change(/<link rel=manifest.*?<title>/, '<title>');
-change(/<a [^>]*>TRIDENT whitepaper<\/a>/, 'Android demo 4');
+change(/<a [^>]*>TRIDENT whitepaper<\/a>/, 'Android demo 5');
 change(/function installHelp\(\)\{[\s\S]*?async function installApp/, `function installHelp(){
   return '<p class=muted>Android demo · Works offline. Save progress before leaving. No real funds.</p>'
 }
 async function installApp`);
 change(/ if\(\(location.protocol===[\s\S]*?offlineText=.{0,130}Keep this browser online.';.*?\}\);/, '');
+change('<script>', '<script>window.androidDemo=true;');
 change('Share my rank','Preview my rank');
 change('Save branded PNG','Preview branded card');
 change(/async function shareHonour\(\)[\s\S]*?function answerLesson/, `function shareHonour(){

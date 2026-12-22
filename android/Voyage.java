@@ -1,6 +1,7 @@
-package org.lionsshare.trident.demo4;
+package org.lionsshare.trident.demo5;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.os.Bundle;
 import android.os.Build;
 import android.view.WindowInsets;
@@ -43,6 +44,15 @@ public final class Voyage extends Activity {
         s.setJavaScriptEnabled(true);
         page.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest r) {
+                String url = r.getUrl().toString();
+                boolean crossed = url.equals(ORIGIN + "share/crossed");
+                if (r.isForMainFrame() && r.hasGesture() && (crossed || url.equals(ORIGIN + "share/start"))) {
+                    String message = (crossed ? "I crossed the Line." : "My first voyage.")
+                        + " Try the TRIDENT mining demo for Neptune Cash. https://stephen-1981.github.io/TRIDENT/";
+                    // Only the fixed public artwork, never a screenshot of the wallet.
+                    w.evaluateJavascript("document.getElementById('mineCard')?.toDataURL('image/png')",
+                        data -> shareCard(message, crossed, data));
+                }
                 return true;
             }
         });
@@ -56,6 +66,28 @@ public final class Voyage extends Activity {
         } catch (IOException ex) {
             throw new IllegalStateException("Missing demo", ex);
         }
+    }
+
+    private void shareCard(String message, boolean crossed, String data) {
+        if (isDestroyed() || isFinishing()) return;
+        Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain")
+                .putExtra(Intent.EXTRA_TEXT, message);
+        String prefix = "\"data:image/png;base64,";
+        if (data != null && data.startsWith(prefix) && data.length() < 6000000) {
+            String name = crossed ? "crossing.png" : "voyage.png";
+            try {
+                byte[] png = android.util.Base64.decode(data.substring(prefix.length(), data.length()-1), android.util.Base64.DEFAULT);
+                File card = new File(getCacheDir(), name);
+                try (FileOutputStream out = new FileOutputStream(card)) { out.write(png); }
+                android.net.Uri uri = android.net.Uri.parse("content://" + getPackageName() + ".cards/" + name);
+                send.setType("image/png").putExtra(Intent.EXTRA_STREAM, uri)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                send.setClipData(android.content.ClipData.newUri(getContentResolver(), "TRIDENT", uri));
+            } catch (IOException | IllegalArgumentException ignored) {
+                android.widget.Toast.makeText(this, "Sharing message and link only", android.widget.Toast.LENGTH_SHORT).show();
+            }
+        }
+        startActivity(Intent.createChooser(send, "Share my voyage"));
     }
 
     @Override public void onBackPressed() {

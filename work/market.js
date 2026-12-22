@@ -134,7 +134,7 @@ function endRun(paid){
 }
 function repeatMine(){
  if(market.run||mining.ready)return miningDash();
- return mineTotals()+'<small>Mining · Simulation</small><h1>Rent a miner</h1><div id=resultMine role=status></div><label>Six-hour session<select id=rig onchange="market.gpu=Number(this.value);quoteDemo()"><option value=20>Single GPU · $0.20 / hour</option><option value=35 '+(market.gpu===35?'selected':'')+'>Faster GPU · $0.35 / hour</option></select></label><div id=estimate></div>'+btn('Start mining demo','again()','gold wide')+row('Available',hiddenBalance?'••••':fmtUnits(availableUnits())+' NPT')+btn('Sell NPT directly','directSale()','wide')+btn('Review wallet','tab(1)','plain')
+ return mineTotals()+'<small>Mining · Simulation</small><h1>Rent a miner</h1><div id=resultMine role=status></div><label>Six-hour session<select id=rig onchange="market.gpu=Number(this.value);quoteDemo()"><option value=20>Single GPU · $0.20 / hour</option><option value=35 '+(market.gpu===35?'selected':'')+'>Faster GPU · $0.35 / hour</option></select></label><div id=estimate></div>'+btn('Start mining demo','again()','gold wide')+row('Available',hiddenBalance?'••••':fmtUnits(availableUnits())+' NPT')+btn('Sell NPT directly','directSale()','wide')+btn('Review wallet','tab(1)','plain')+shareMineButton()
 }
 function quoteDemo(){
  if(!$('rig')||!$('estimate'))return;
@@ -163,13 +163,60 @@ function collect(){
  saveDemo();tab(n===2?0:4);
  if(n===1&&$('resultMine'))$('resultMine').textContent='Payout collected to your wallet.'
 }
+const shareSite='https://stephen-1981.github.io/TRIDENT/';
+function shareMineButton(){
+ return btn('Share my voyage  ↗','miningPreview()','plain launchShare')
+}
+function instrument(ready=false){
+ const gpu=step===2?rate:market.gpu;
+ const ticks=Array.from({length:61},(_,i)=>'<path d="M150 9v'+(i%5?5:11)+'" transform="rotate('+(i*4-120)+' 150 150)" stroke="'+(i%5?'#5993a7':'#fdd48e')+'"/>').join('');
+ return '<div class=bridge><div class=shipHead><small>♆ &nbsp; MINING DECK</small><span>'+(ready?'PAYOUT READY':'LIVE DEMO')+'</span></div>'+
+ '<div class=instrument><svg viewBox="0 0 300 240" aria-hidden=true>'+ticks+'<path d="M40 213 A127 127 0 1 1 260 213" fill="none" stroke="#244458" stroke-width="4"/><path class=sonar d="M40 213 A127 127 0 1 1 260 213" fill="none" stroke="#6cf7ee" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="'+(ready?100:gpu===20?63:100)+' 100"/></svg>'+
+ '<img class=token alt="Neptune Cash" src="'+$('nptToken').src+'"><small>'+(ready?'Ready to collect':'Estimated NPT')+'</small><strong id=rolling>'+(ready?mineAmount(mining.ready):'0.000000')+'</strong><em>'+(ready?'Confirmed · Demo':'Mining in progress')+'</em></div></div>'
+}
 function miningDash(){
  const first=step===2,gpu=first?rate:market.gpu;
- if(mining.ready)return '<small>Mining · Demo</small><h1>Payout ready</h1>'+mineTotals()+
- row('Destination','My TRIDENT wallet')+row('Network','Native NPT · Demo')+
- (first?'<p class=caption>Half becomes available now. Half stays locked in this example.</p>':'<p class=caption>The full service payout becomes available.</p>')+
- btn('Collect to my wallet','collect()','gold wide')+'<p class=caption>No address needed · No fee · Simulation only</p>';
- return '<small>Mining in progress · Demo</small><div class=mineMeter><small>Estimated NPT · Live simulation</small><strong id=rolling>0.000000</strong><progress id=mineProgress max=21600 value=0 aria-label="Session progress"></progress>'+row('Time left','<span id=seconds>06:00:00</span>')+row('Guesses','<span id=work>0</span>')+row('Speed',(gpu===20?'1,200':'1,900')+' guesses/s')+row('Collected to wallet',mineAmount(mining.collected))+'</div>'+
- '<p class=caption>Work estimate only. A session can still pay zero.</p>'+row('Example cap',dollars(gpu*6-(first?0:mining.applied)))+
- btn('Simulate confirmed payout',first?'finish(true)':'endRun(true)','gold wide')+btn('End with zero rewards',first?'finish(false)':'endRun(false)','wide')
+ if(mining.ready)return instrument(true)+
+ row('Destination','My TRIDENT wallet')+row('Already collected',mineAmount(mining.collected))+
+ (first?'<p class=caption>Half becomes available now. Half stays locked in this example.</p>':'<p class=caption>The full demo payout becomes available.</p>')+
+ btn('Collect to my wallet','collect()','gold wide')+shareMineButton();
+ return instrument()+'<div class=instruments><div>Guesses / s<b>'+(gpu===20?'1,200':'1,900')+'</b></div><div>Time left<b id=seconds>06:00:00</b></div><div>Cost cap<b>'+dollars(gpu*6-(first?0:mining.applied))+'</b></div></div>'+
+ '<progress id=mineProgress max=21600 value=0 aria-label="Session progress"></progress>'+
+ row('Guesses','<span id=work>0</span>')+row('Collected to wallet',mineAmount(mining.collected))+
+ '<p class=caption>Estimated only · A session may pay zero.</p>'+
+ btn('Simulate confirmed payout',first?'finish(true)':'endRun(true)','gold wide')+
+ '<div class=mineTools>'+btn('End at zero',first?'finish(false)':'endRun(false)','plain')+shareMineButton()+'</div>'
+}
+function miningPreview(){
+ const headline=step>=3?'I crossed the Line.':'My first voyage.';
+ const caption=headline+' Try the TRIDENT mining demo for Neptune Cash.';
+ desk('Share my voyage','<canvas id=mineCard width=1000 height=1080></canvas><p class=caption>Demo only · No amounts, addresses or activity history.</p><div id=shareMineAction></div>'+btn('Cancel','cancelOffer()','plain'));
+ const c=$('mineCard'),x=c.getContext('2d');
+ x.fillStyle='#031523';x.fillRect(0,0,1000,1080);
+ if($('scene').naturalWidth)x.drawImage($('scene'),-286,0,1410,810);
+ const g=x.createLinearGradient(0,0,0,840);g.addColorStop(0,'#00132942');g.addColorStop(.34,'#03152310');g.addColorStop(.84,'#031523ff');x.fillStyle=g;x.fillRect(0,0,1000,850);
+ x.strokeStyle='#d8ac68';x.lineWidth=2;x.strokeRect(26,26,948,1028);
+ x.textAlign='center';x.shadowBlur=10;x.shadowColor='#031523';
+ function line(text,y,size,color='#fff',family='Georgia'){x.fillStyle=color;x.font='bold '+size+'px '+family;x.fillText(text,500,y,894)}
+ line('T R I D E N T',114,54,'#ffdc9e');
+ x.save();x.beginPath();x.arc(500,520,85,0,Math.PI*2);x.clip();x.drawImage($('nptToken'),414,434,172,172);x.restore();
+ line(headline,720,77);line('NEPTUNE CASH   /   MINING DEMO',803,36,'#ffda91','Arial');
+ line('Start your voyage',906,46,'#88f7ed');line('stephen-1981.github.io/TRIDENT/',976,32,'white','Arial');
+ const controls=$('shareMineAction'),nativeUrl='https://trident.invalid/share/';
+ if(window.androidDemo){
+  controls.innerHTML='<p>'+caption+'</p><a class="gold wide nativeShare" href="'+nativeUrl+(step>=3?'crossed':'start')+'">Share card &amp; link</a>';
+  return
+ }
+ controls.innerHTML=btn('Share card & link','shareMiningCard()','gold wide')+'<a id=downloadMine class=plain download="TRIDENT-voyage.png">Save image</a>';
+ $('downloadMine').href=c.toDataURL();
+ c.toBlob(blob=>{if(blob)c.shareFile=new File([blob],'TRIDENT-voyage.png',{type:'image/png'})});
+ window.shareMiningCard=async()=>{
+  try{
+   if(!navigator.share){await navigator.clipboard.writeText(caption+' '+shareSite);controls.querySelector('button').textContent='Message & link copied';return}
+   const data={text:caption,url:shareSite};
+   if(c.shareFile&&navigator.canShare?.({files:[c.shareFile]}))data.files=[c.shareFile];
+   await navigator.share(data)
+  }catch(e){if(e.name!=='AbortError')controls.querySelector('button').textContent='Share unavailable · Save below'}
+ };
+ if(!navigator.share)controls.querySelector('button').textContent='Copy message & link'
 }

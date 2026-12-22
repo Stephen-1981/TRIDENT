@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
-const html=fs.readFileSync('work/voyage.html','utf8').replace('/*MARKET*/',()=>fs.readFileSync('work/market.js','utf8')).replace('/*COMPASS*/',()=>fs.readFileSync('work/compass.js','utf8')).replace('HEROPIC',fs.readFileSync('work/hero.jpg').toString('base64')).replace('COURTPIC',fs.readFileSync('work/court.jpg').toString('base64'));
+const html=fs.readFileSync('work/voyage.html','utf8').replace('TOKENIMAGE',fs.readFileSync('work/npt.webp').toString('base64')).replace('/*MARKET*/',()=>fs.readFileSync('work/market.js','utf8')).replace('/*COMPASS*/',()=>fs.readFileSync('work/compass.js','utf8')).replace('HEROPIC',fs.readFileSync('work/hero.jpg').toString('base64')).replace('COURTPIC',fs.readFileSync('work/court.jpg').toString('base64'));
 const els={'pay-send':{setAttribute(){}},'pay-receive':{setAttribute(){}},'pay-swap':{setAttribute(){}}},ctx=vm.createContext({document:{getElementById:id=>els[id]??={innerHTML:''},querySelectorAll:()=>[]},setInterval(){},URL,Blob,atob});
 function run(code){return vm.runInContext(code,ctx)}
 run(html.split('<script>')[1].split('</script>')[0]);

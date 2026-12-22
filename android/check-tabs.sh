@@ -31,7 +31,7 @@ adb shell cmd overlay list | grep navbar || true
 adb shell input keyevent 82
 adb shell wm dismiss-keyguard
 adb install TRIDENT-demo.apk
-adb shell am start -W -n org.lionsshare.trident.demo4/.Voyage
+adb shell am start -W -n org.lionsshare.trident.demo5/.Voyage
 sleep 8
 python3 -m pip install --quiet Pillow
 python3 - <<'PY'
@@ -60,4 +60,28 @@ for i,name in [(1,'Pay'),(2,'Mine'),(3,'Profile'),(0,'Home')]:
     subprocess.run(['adb','shell','input','tap',str(90+180*i),str(top+104)],check=True)
     time.sleep(1)
     check(i,name)
+
+def tap(x,y):
+    subprocess.run(['adb','shell','input','tap',str(x),str(y)],check=True)
+    time.sleep(1.6)
+def locate(name):
+    img=Image.open(io.BytesIO(subprocess.check_output(['adb','exec-out','screencap','-p']))).convert('RGB')
+    img.save('tabs-'+name+'.png')
+    def highlighted(x,y):
+        r,g,b=img.getpixel((x,y))
+        return r>=238 and 160<g<245 and b<190
+    ys=[y for y in range(440,top) if sum(highlighted(x,y) for x in range(80,640,10))>=28]
+    assert ys,name
+    return (min(ys)+max(ys))//2
+tap(450,top+104)
+tap(210,locate('rent'))
+tap(310,locate('running'))
+claim=locate('ready')
+tap(350,claim+112)
+tap(350,locate('share'))
+activity=subprocess.check_output(['adb','shell','dumpsys','activity','activities']).decode()
+assert 'ChooserActivity' in activity,'Expected Android share sheet'
+print('Android share sheet opened without posting')
+subprocess.run(['adb','shell','input','keyevent','4'],check=True)
+time.sleep(1)
 PY
