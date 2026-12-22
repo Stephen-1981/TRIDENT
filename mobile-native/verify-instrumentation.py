@@ -3,11 +3,16 @@ import re
 import sys
 from pathlib import Path
 
-def verify(log):
+def verify(log, phase=None):
     lines = log.splitlines()
     codes = [line for line in lines if line.startswith("INSTRUMENTATION_CODE:")]
     results = [line for line in lines if line.startswith("INSTRUMENTATION_RESULT: trident_result=")]
     statuses = [line for line in lines if line.startswith("INSTRUMENTATION_RESULT: trident_status=")]
+    expected = {"create": "PASS · protected test wallet created", "reopen": "PASS · protected test wallet reopened", "tamper":"FAIL · protected storage did not pass", "missing_key":"FAIL · protected storage did not pass"}
+    if phase is not None:
+        if phase not in expected: return False
+        if [l for l in lines if l.startswith("INSTRUMENTATION_RESULT: storage_phase=")] != ["INSTRUMENTATION_RESULT: storage_phase="+phase]: return False
+        if [l for l in lines if l.startswith("INSTRUMENTATION_RESULT: storage_status=")] != ["INSTRUMENTATION_RESULT: storage_status="+expected[phase]]: return False
     return (
         codes == ["INSTRUMENTATION_CODE: -1"]
         and results == ["INSTRUMENTATION_RESULT: trident_result=TRIDENT_ANDROID_JNI_UI_PASS"]
@@ -18,6 +23,6 @@ def verify(log):
 
 if __name__ == "__main__":
     log = Path(sys.argv[1]).read_text()
-    if not verify(log):
+    if not verify(log, sys.argv[2] if len(sys.argv)>2 else None):
         sys.exit("Wallet Lab invocation lacked a complete successful raw result")
     print("TRIDENT_ANDROID_JNI_UI_RAW_RESULT_VERIFIED")

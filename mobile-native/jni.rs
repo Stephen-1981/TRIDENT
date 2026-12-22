@@ -42,3 +42,43 @@ pub extern "system" fn Java_org_lionshare_trident_walletlab_WalletLab_nativeSelf
         _ => 0,
     }
 }
+
+// Lab-only: the caller supplies freshly generated disposable regtest entropy.
+// No mainnet address, spending capability, or seed phrase is exposed. This
+// primitive-only bridge is NOT the production secret-handling boundary.
+#[no_mangle]
+pub extern "system" fn Java_org_lionshare_trident_walletlab_WalletLab_nativeFingerprint(
+    _env: *mut c_void, _class: *mut c_void,
+    a: i64, b: i64, c: i64, part: i32,
+) -> i64 {
+    use sha3::{Digest, Sha3_256};
+    use tasm_lib::triton_vm::prelude::{BFieldElement, XFieldElement};
+    if !cfg!(target_os = "android") || !(0..=1).contains(&part) { return 0; }
+    let mut coefficients = [a as u64, b as u64, c as u64];
+    const MODULUS: u64 = 0xffff_ffff_0000_0001;
+    if coefficients.iter().any(|&x| x >= MODULUS) || coefficients == [0; 3] {
+        coefficients.zeroize();
+        return 0;
+    }
+    let mut material = SecretKeyMaterial(XFieldElement::new(coefficients.map(BFieldElement::new)));
+    coefficients.zeroize();
+    let entropy = WalletEntropy::new(material);
+    material.zeroize();
+    let first = entropy.nth_receiving_address(0, KeyType::Generation);
+    let later = entropy.nth_receiving_address(7, KeyType::Generation);
+    if first == later { return 0; }
+    let Ok(first) = first.to_display_bech32m(Network::RegTest) else { return 0 };
+    let Ok(later) = later.to_display_bech32m(Network::RegTest) else { return 0 };
+    if ReceivingAddress::from_bech32m(&first, Network::RegTest).is_err()
+        || ReceivingAddress::from_bech32m(&later, Network::RegTest).is_err()
+        || ReceivingAddress::from_bech32m(&first, Network::Main).is_ok()
+        || ReceivingAddress::from_bech32m(&later, Network::Main).is_ok() { return 0; }
+    let mut hasher = Sha3_256::new();
+    hasher.update(b"TRIDENT-LAB-REGTEST-IDENTITY-v1\0");
+    hasher.update(first.as_bytes());
+    hasher.update(b"\0");
+    hasher.update(later.as_bytes());
+    let digest = hasher.finalize();
+    let offset = part as usize * 8;
+    i64::from_le_bytes(digest[offset..offset+8].try_into().unwrap())
+}

@@ -63,14 +63,14 @@ adb shell am start -W --user "$user" -n "$resolved"
 adb install --user "$user" mobile-native/out/TRIDENT-Wallet-Lab-Test.apk
 runner="$package.test/$package.WalletLabInstrumentation"
 adb shell pm list instrumentation | grep -F "$runner"
-for pass in 1 2; do
+for pass in create reopen tamper missing_key; do
   adb shell am force-stop --user "$user" "$package"
   adb logcat -c
-  if ! timeout 90 adb shell am instrument --user "$user" -w -r "$runner" | tr -d '\r' | tee "/tmp/trident-instrument-$pass.log"; then
+  if ! timeout 90 adb shell am instrument --user "$user" -w -r -e storage_phase "$pass" "$runner" | tr -d '\r' | tee "/tmp/trident-instrument-$pass.log"; then
     adb logcat -d -s AndroidRuntime:E TRIDENTWalletLab:E
     exit 1
   fi
-  if ! python3 mobile-native/verify-instrumentation.py "/tmp/trident-instrument-$pass.log"; then
+  if ! python3 mobile-native/verify-instrumentation.py "/tmp/trident-instrument-$pass.log" "$pass"; then
     adb logcat -d -s AndroidRuntime:E TRIDENTWalletLab:E
     adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity|walletlab' || true
     exit 1
@@ -78,3 +78,4 @@ for pass in 1 2; do
 done
 adb uninstall "$package.test"
 echo TRIDENT_ANDROID_JNI_UI_RESTART_OK
+echo TRIDENT_ANDROID_PROTECTED_VAULT_CREATE_REOPEN_TAMPER_MISSING_KEY_OK

@@ -27,6 +27,7 @@ for target in x86_64-linux-android aarch64-linux-android; do
     "$toolchain/llvm-readelf" -h "$native"
     "$toolchain/llvm-nm" -D "$native" > "$dir/symbols-$abi.txt"
     grep -F 'Java_org_lionshare_trident_walletlab_WalletLab_nativeSelfTest' "$dir/symbols-$abi.txt"
+    grep -F 'Java_org_lionshare_trident_walletlab_WalletLab_nativeFingerprint' "$dir/symbols-$abi.txt"
     cp "$native" "$dir/lib/$abi/"
 done
 test -z "$(git -C upstream diff --name-only -- Cargo.lock)"
@@ -34,7 +35,7 @@ echo 'Assemble disposable Wallet Lab with pinned Android Gradle Plugin'
 project="$dir/gradle-wallet-lab"
 mkdir -p "$project/src/main/java/org/lionshare/trident/walletlab" "$project/src/main/res/drawable-nodpi" "$project/src/main/jniLibs"
 cp mobile-native/settings.gradle mobile-native/build.gradle "$project/"
-cp mobile-native/WalletLab.java "$project/src/main/java/org/lionshare/trident/walletlab/"
+cp mobile-native/WalletLab.java mobile-native/LabVault.java "$project/src/main/java/org/lionshare/trident/walletlab/"
 mkdir -p "$project/src/androidTest/java/org/lionshare/trident/walletlab"
 cp mobile-native/WalletLabInstrumentation.java "$project/src/androidTest/java/org/lionshare/trident/walletlab/"
 cp mobile-native/AndroidManifest.xml "$project/src/main/"

@@ -11,10 +11,17 @@ import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.TextView;
 import java.util.concurrent.atomic.AtomicReference;
+import java.io.File;
+import java.io.RandomAccessFile;
+import java.nio.file.Files;
+import java.security.KeyStore;
+import java.util.Arrays;
 
 /** Separate test APK only. Drives the real Activity without altering its secure window. */
 public final class WalletLabInstrumentation extends Instrumentation {
+    private String phaseName;
     @Override public void onCreate(Bundle arguments) {
+        phaseName=arguments.getString("storage_phase","create");
         super.onCreate(arguments);
         start();
     }
@@ -41,6 +48,23 @@ public final class WalletLabInstrumentation extends Instrumentation {
     @Override public void onStart() {
         Bundle result = new Bundle();
         try {
+            File record=new File(getTargetContext().getNoBackupFilesDir(),LabVault.FILE);
+            require(Arrays.asList("create","reopen","tamper","missing_key").contains(phaseName),"unknown storage phase");
+            if("create".equals(phaseName)) require(!record.exists(),"vault unexpectedly exists");
+            else require(record.isFile() && record.length()==72,"vault missing or wrong length");
+            byte[] authentic = "tamper".equals(phaseName) ? Files.readAllBytes(record.toPath()) : null;
+            if("tamper".equals(phaseName)) {
+                try(RandomAccessFile out=new RandomAccessFile(record,"rw")){
+                    long end=out.length()-1;out.seek(end);int b=out.readUnsignedByte();out.seek(end);
+                    out.writeByte(b^1);
+                }
+            }
+            if("missing_key".equals(phaseName)){
+                KeyStore keystore=KeyStore.getInstance("AndroidKeyStore");keystore.load(null);
+                require(keystore.containsAlias(LabVault.ALIAS),"expected encryption key missing");
+                keystore.deleteEntry(LabVault.ALIAS);
+            }
+            byte[] before=record.exists()?Files.readAllBytes(record.toPath()):null;
             Intent intent = new Intent(Intent.ACTION_MAIN)
                 .addCategory(Intent.CATEGORY_LAUNCHER)
                 .setClassName(getTargetContext().getPackageName(),
@@ -67,18 +91,38 @@ public final class WalletLabInstrumentation extends Instrumentation {
             });
             require("clicked".equals(phase.get()), phase.get());
             AtomicReference<String> status = new AtomicReference<>("waiting for result");
+            AtomicReference<String> storage = new AtomicReference<>("waiting for storage");
             for (int i=0; i<120; i++) {
                 runOnMainSync(() -> {
                     View root = lab.getWindow().getDecorView();
                     View pass = findText(root,"PASS · native address and recovery checks",true);
-                    View fail = findText(root,"FAIL",true);
+                    View fail = findText(root,"FAIL · native check",true);
                     if (pass instanceof TextView) status.set(((TextView)pass).getText().toString());
                     else if (fail instanceof TextView) status.set(((TextView)fail).getText().toString());
+                    View st=findText(root,"PASS · protected test wallet",true);
+                    if(st==null)st=findText(root,"FAIL · protected storage",true);
+                    if(st instanceof TextView)storage.set(((TextView)st).getText().toString());
                 });
-                if (status.get().startsWith("PASS") || status.get().startsWith("FAIL")) break;
+                if (status.get().startsWith("FAIL") || (status.get().startsWith("PASS") && (storage.get().startsWith("PASS") || storage.get().startsWith("FAIL")))) break;
                 SystemClock.sleep(250);
             }
             require(status.get().startsWith("PASS · native address and recovery checks ("),status.get());
+            String expected="create".equals(phaseName)?"PASS · protected test wallet created":
+                    "reopen".equals(phaseName)?"PASS · protected test wallet reopened":
+                    "FAIL · protected storage did not pass";
+            require(storage.get().equals(expected),"storage outcome: "+storage.get());
+            require(record.length()==72,"vault record length changed");
+            if(before!=null)require(Arrays.equals(before,Files.readAllBytes(record.toPath())),
+                "existing vault was unexpectedly overwritten");
+            if("missing_key".equals(phaseName)){
+                KeyStore keystore=KeyStore.getInstance("AndroidKeyStore");keystore.load(null);
+                require(!keystore.containsAlias(LabVault.ALIAS),"missing key unexpectedly regenerated");
+            }
+            // Test harness only: restore original encrypted record so the next
+            // missing-key test isolates key loss rather than corrupted bytes.
+            if(authentic!=null)Files.write(record.toPath(),authentic);
+            result.putString("storage_phase",phaseName);
+            result.putString("storage_status",storage.get());
             result.putString("trident_result", "TRIDENT_ANDROID_JNI_UI_PASS");
             result.putString("trident_status", status.get());
             result.putString("stream", "\n"+status.get()+"\nTRIDENT_ANDROID_JNI_UI_PASS\n");
