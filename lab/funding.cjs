@@ -9,7 +9,10 @@ function classify(error){
  if(error?.code==='ETIMEDOUT'||error?.signal==='SIGTERM')return 'cli-timeout';
  // Only known categories leave the lab. Never print the CLI's stdout/stderr.
  const raw=String(error?.stderr??'');
- if(/deadline exceeded|deadline has elapsed|deadline elapsed|request deadline|timed out/i.test(raw))return 'rpc-deadline';
+ if(/deadline|timed out|timeout/i.test(raw))return 'rpc-deadline';
+ if(/connection refused|os error 111/i.test(raw))return 'connection-refused';
+ if(/connection (?:reset|closed)|broken pipe|transport.*closed/i.test(raw))return 'connection-closed';
+ if(/could not read|failed to read.*cookie|no such file|not found/i.test(raw))return 'rpc-unavailable';
  if(/wrong network|not supported on (?:this )?network/i.test(raw))return 'wrong-network';
  if(/not in blockchain|block not added|failed to mine/i.test(raw))return 'block-not-accepted';
  if(/panicked at/i.test(raw))return 'native-panic';
@@ -54,4 +57,4 @@ async function fundDisposableRegtest(call,{wait=ms=>new Promise(resolve=>setTime
  }
  fail(commandStatus+'-'+last);
 }
-module.exports={fundDisposableRegtest,FundingError};
+module.exports={fundDisposableRegtest,FundingError,classify};

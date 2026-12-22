@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const {fundDisposableRegtest}=require('./funding.cjs');
+const {fundDisposableRegtest,classify}=require('./funding.cjs');
 const options={wait:async()=>{},attempts:2};
 function fixture({network='regtest',initial='0.00000000',height='0',after='1.00000000',afterHeight='1',result='Command completed successfully',error=null}={}){
  let calls=[],mined=false;
@@ -40,4 +40,11 @@ test('failed command with no funding reports only a category, never raw data',as
  await assert.rejects(fundDisposableRegtest(f.call,{...options,report:s=>report.push(s)}),{message:'rpc-deadline-post-height-zero'});
  assert.ok(!report.join(' ').includes('PRIVATE'));
  assert.equal(f.calls.filter(c=>c[0]==='mine-blocks-to-wallet').length,1)
+});
+
+test('CLI failure categories classify deadline and closed/refused connections without raw errors',()=>{
+ assert.equal(classify({stderr:'Error: the request exceeded its deadline PRIVATE'}),'rpc-deadline');
+ assert.equal(classify({stderr:'Connection refused (os error 111) PRIVATE'}),'connection-refused');
+ assert.equal(classify({stderr:'Transport closed PRIVATE'}),'connection-closed');
+ assert.equal(classify({stderr:'PRIVATE'}),'cli-command-failed');
 });

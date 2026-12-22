@@ -4,7 +4,7 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {execFileSync,spawn}=require('node:child_process');
 const {address}=require('../work/core.js');
 const {probe}=require('../work/probe.cjs');
-const {fundDisposableRegtest,FundingError}=require('./funding.cjs');
+const {fundDisposableRegtest,FundingError,classify}=require('./funding.cjs');
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const bin=path.resolve('tools-bin');
 async function main(){
@@ -13,7 +13,11 @@ async function main(){
       .map(line=>line.split(':')[0].trim()).join(',')!=='lo')throw Error('isolation');
  process.umask(0o077);
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'trident-regtest-'));
- const env={HOME:dir,PATH:bin+':/usr/bin:/bin',RUST_LOG:'error'};
+ const env={HOME:dir,PATH:bin+':/usr/bin:/bin',RUST_LOG:'info'};
+ const logPath=path.join(dir,'node.log');
+ const logFd=fs.openSync(logPath,'w',0o600);
+ const seen=new Set();
+ const reportOnce=(key)=>{if(!seen.has(key)){seen.add(key);console.log(key)}};
  let node,stage='initialise';
  const cli=(name,...args)=>execFileSync(path.join(bin,'neptune-cli'),['--data-dir',path.join(dir,name),...args],{
    cwd:dir,env,stdio:['ignore','pipe','pipe'],encoding:'utf8',timeout:30000,maxBuffer:65536
@@ -53,7 +57,7 @@ async function main(){
   address(a);address(b);
   console.log('Both native addresses passed TRIDENT validation');
   stage='startup';
-  node=spawn(path.join(bin,'neptune-core'),['--network','regtest','--data-dir',path.join(dir,'a')],{env,cwd:dir,stdio:'ignore'});
+  node=spawn(path.join(bin,'neptune-core'),['--network','regtest','--peer-listen-addr','127.0.0.1','--data-dir',path.join(dir,'a')],{env,cwd:dir,stdio:['ignore',logFd,logFd]});
   for(let i=0;i<120;i++){
    await sleep(1000);
    if(node.exitCode!==null)throw Error();
@@ -67,18 +71,48 @@ async function main(){
    address(cli('a','next-receiving-address'));
    console.log('Node-backed receive address accepted');
    stage='mock regtest funding';
-   const funding=await fundDisposableRegtest((...args)=>cli('a',...args),{report:message=>console.log('Funding:',message)});
+   const funding=await fundDisposableRegtest((...args)=>{
+    try{return cli('a',...args)}catch(error){
+     if(['network','block-height','confirmed-available-balance','mine-blocks-to-wallet'].includes(args[0]))
+      reportOnce('Funding CLI '+args[0]+' '+classify(error));
+     throw error
+    }
+   },{report:message=>console.log('Funding:',message)});
    console.log('Disposable regtest funding verified:',funding);
    return
   }
   throw Error();
- }catch(error){throw Error(stage+(error instanceof FundingError?' ['+error.code+']':''))}
+ }catch(error){
+  if(stage==='mock regtest funding'&&node){
+   console.log('Native process state:', node.exitCode===null&&node.signalCode===null?'running':'stopped',
+    Number.isInteger(node.exitCode)?node.exitCode:'none',
+    ['SIGTERM','SIGKILL','SIGABRT','SIGSEGV'].includes(node.signalCode)?node.signalCode:'none');
+   // File is private, bounded-read, and removed with disposable wallets. Only
+   // source locations and fixed diagnostic categories can reach public logs.
+   const fd=fs.openSync(logPath,'r');
+   try{
+    const size=fs.fstatSync(fd).size,buf=Buffer.alloc(Math.min(size,262144));
+    fs.readSync(fd,buf,0,buf.length,Math.max(0,size-buf.length));
+    const raw=buf.toString('utf8');
+    for(const [label,pattern] of [
+     ['mock block constructed',/Mined RegTest block of height 1(?:\D|$)/i],
+     ['panic',/panicked at/i],['out of memory',/out of memory|memory allocation.*failed/i],
+     ['block rejected',/block.*(?:invalid|reject)|invalid.*block/i],['rpc deadline',/deadline|timed out/i],
+     ['shutdown',/shutting down|shutdown requested/i]])if(pattern.test(raw))console.log('Native log category:',label);
+    const loc=raw.match(/panicked at ((?:neptune-[a-z0-9-]+\/src\/|src\/)[a-zA-Z0-9_\/-]+\.rs:\d+:\d+)/);
+    if(loc)console.log('Native panic source:',loc[1]);
+    buf.fill(0);
+   }finally{fs.closeSync(fd)}
+  }
+  throw Error(stage+(error instanceof FundingError?' ['+error.code+']':''))
+ }
  finally{
   if(node&&node.exitCode===null){
    node.kill('SIGTERM');
    for(let i=0;i<50&&node.exitCode===null&&node.signalCode===null;i++)await sleep(100);
    if(node.exitCode===null&&node.signalCode===null)node.kill('SIGKILL')
   }
+  fs.closeSync(logFd);
   fs.rmSync(dir,{recursive:true,force:true})
  }
 }
