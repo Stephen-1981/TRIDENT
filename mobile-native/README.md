@@ -10,7 +10,9 @@ At Core revision `ebfeacf388ebaae1b48bf5e71dc26595e70de749`, the [Apache-2.0 nep
 
 Run the example in the pinned upstream workspace using its Cargo.lock and Android NDK 27.2.12479018. Use the fixed public upstream test entropy only; derive and restore two generation addresses; encode and decode a regtest address and verify mainnet decoding is rejected. Run the native executable on an offline x86_64 Android 15 emulator. Log only the single success marker, no address or seed. No binary is uploaded or included in an APK. This is a native API compatibility check, not payment, sync, key protection, ARM64 performance, or handset readiness.
 
-The ARM64 compile and real-device running test are separate gates. No production wallet is supplied.
+[CI 50989154131](https://github.com/Stephen-1981/TRIDENT/actions/runs/50989154131) passed the pinned x86_64 Android build and offline emulator shell execution: `TRIDENT_ANDROID_NATIVE_REGTEST_ADDRESS_RECOVERY_OK`. This verifies native derivation and phrase round-trip from public test entropy on Android, not mobile funds or key security.
+
+The next developer-only checkpoint builds a separate, no-permission, no-WebView Wallet Lab APK containing both x86_64 and ARM64 native libraries. A single JNI method with no user arguments returns only a pass/fail integer; it generates two disposable random test entropies, derives distinct receiving addresses, reconstructs two indices from each in-memory phrase, verifies the regtest address codec and rejects mainnet decoding. No address/seed is displayed, exported or persisted. Android UI invokes the native check off its main thread. The emulator must pass on launch and after a force-stop/relaunch before the disposable APK is made available. ARM64 hardware execution, permanent key storage and actual network functions remain separate gates. Do not deposit funds or use a real seed in this lab.
 
 ## Architecture roadmap
 

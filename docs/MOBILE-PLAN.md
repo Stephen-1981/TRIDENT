@@ -88,7 +88,7 @@ Use one primary action per screen. Design at 360 × 800 first, then check 320, 3
 >
 > **Start your voyage** · Restore wallet · Try the demo
 
-The isolated Linux regtest lab has now verified two-wallet payment and funded seed-only recovery. See [native evidence](REGTEST.md) and the new [Android native compatibility gate](../mobile-native/README.md) before selecting a wallet stack. The existing APK tests interface behaviour only; the separate Android probe must prove it can actually execute the pinned official crate before any live wallet integration.
+The isolated Linux regtest lab has now verified two-wallet payment and funded seed-only recovery. See [native evidence](REGTEST.md) and the new [Android native compatibility gate](../mobile-native/README.md) before selecting a wallet stack. The existing APK tests interface behaviour only. The separate x86_64 Android probe has now executed the pinned official wallet crate offline in the emulator. The next separate Wallet Lab APK tests native JNI compatibility without real accounts, funds or networking; ARM64 build and physical phone execution are different milestones.
 
 ## Payout acceptance checks
 

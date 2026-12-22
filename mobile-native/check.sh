@@ -30,3 +30,37 @@ result="$(adb shell /data/local/tmp/trident_android_probe | tr -d '\r')"
 adb shell rm /data/local/tmp/trident_android_probe
 test "$result" = TRIDENT_ANDROID_NATIVE_REGTEST_ADDRESS_RECOVERY_OK
 printf '%s\n' "$result"
+
+# Exercise the separate test-only APK and JNI from the actual Android UI.
+adb shell input keyevent 82
+adb shell wm dismiss-keyguard
+adb install mobile-native/out/TRIDENT-Wallet-Lab.apk
+adb shell am start -W -n org.lionsshare.trident.walletlab/.WalletLab
+python3 - <<'PY'
+import re, subprocess, time, xml.etree.ElementTree as ET
+def adb(*parts):
+    return subprocess.check_output(["adb",*parts], text=True)
+def tree():
+    adb("shell","uiautomator","dump","/sdcard/trident-lab.xml")
+    return ET.fromstring(adb("shell","cat","/sdcard/trident-lab.xml"))
+def find(text):
+    for _ in range(12):
+        for n in tree().iter("node"):
+            if n.get("text","").startswith(text):
+                return n
+        time.sleep(2)
+    raise SystemExit("Missing expected wallet lab control or status: "+text)
+def run():
+    find("Ready for offline test")
+    button=find("Run native check")
+    x1,y1,x2,y2=map(int,re.findall(r"\d+",button.get("bounds")))
+    adb("shell","input","tap",str((x1+x2)//2),str((y1+y2)//2))
+    result=find("PASS · native address and recovery checks")
+    print(result.get("text"),flush=True)
+run()
+adb("shell","am","force-stop","org.lionsshare.trident.walletlab")
+adb("shell","am","start","-W","-n","org.lionsshare.trident.walletlab/.WalletLab")
+run()
+adb("shell","rm","/sdcard/trident-lab.xml")
+print("TRIDENT_ANDROID_JNI_UI_RESTART_OK")
+PY

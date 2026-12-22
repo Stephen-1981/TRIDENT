@@ -28,9 +28,20 @@ jobs:
           persist-credentials: false
       - name: Install pinned Android NDK
         run: |
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.2.12479018"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.2.12479018" "platforms;android-35" "build-tools;35.0.0"
           rustc --version
       - name: Compile native wallet compatibility probe
         run: bash mobile-native/build.sh
+      - name: Build separate Android wallet lab APK (x86_64 and ARM64)
+        run: bash mobile-native/build-apk.sh
       - name: Execute on offline Android 15 emulator
         run: bash mobile-native/check.sh
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: TRIDENT-Wallet-Lab
+          path: |
+            mobile-native/out/TRIDENT-Wallet-Lab.apk
+            mobile-native/out/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
