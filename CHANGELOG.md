@@ -6,7 +6,8 @@
 
 - Fixed the WebView layout that allowed Android system controls to cover the tab labels. A native frame now sizes the page within the available screen area.
 - Install **TRIDENT Test 2** alongside demo 1. The two apps have independent progress. The browser demo is unchanged.
-- Added an Android 15 emulator test that taps all four labels with three-button navigation enabled. Physical confirmation is pending.
+- [Download Test 2](https://github.com/Stephen-1981/TRIDENT/actions/runs/50959693798/artifacts/17505986184) · [Screenshots](https://github.com/Stephen-1981/TRIDENT/actions/runs/50959693798/artifacts/17506316668) · [Verified build](https://github.com/Stephen-1981/TRIDENT/actions/runs/50959693798). All four label taps passed on Android 15 at 720 × 1536 with three-button navigation enabled. The 136 px tab row ended above the 96 px system bar. All 17 Node tests passed. Physical confirmation is pending.
+- APK SHA-256 `22bcdcd1556c1a70fc7ee1c721e42a28b782a5afb284c2a99c5067bb9361a97c`.
 
 ## Android 0.3.3-demo.1 · 22 December 2026
 
