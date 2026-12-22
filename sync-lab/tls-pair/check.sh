@@ -41,8 +41,22 @@ adb install --user "$user" mobile-native/out/TRIDENT-Wallet-Lab.apk
 adb install --user "$user" mobile-native/out/TRIDENT-Wallet-Lab-Test.apk
 installed="$(adb shell pm path --user "$user" "$package" | tr -d '\r')"
 [[ "$installed" == package:* && "$installed" != *$'\n'* ]]
-adb pull "${installed#package:}" "$fixture/installed.apk"
-cmp mobile-native/out/TRIDENT-Wallet-Lab.apk "$fixture/installed.apk"
+# A transient emulator/adbd transfer interruption must not skip exact-byte verification.
+verified=false
+for attempt in 1 2 3; do
+    rm -f "$fixture/installed.apk"
+    if timeout 60 adb pull "${installed#package:}" "$fixture/installed.apk" &&
+       cmp -s mobile-native/out/TRIDENT-Wallet-Lab.apk "$fixture/installed.apk"; then
+        verified=true
+        break
+    fi
+    echo "TRIDENT_SYNC_APK_PULL_RETRY_$attempt"
+    sleep 2
+done
+if [[ "$verified" != true ]]; then
+    echo TRIDENT_SYNC_INSTALLED_APK_BYTES_NOT_VERIFIED
+    exit 1
+fi
 rm "$fixture/installed.apk"
 echo TRIDENT_SYNC_INSTALLED_APK_BYTES_MATCH
 runner="$package.test/org.lionshare.trident.walletlab.WalletLabInstrumentation"
