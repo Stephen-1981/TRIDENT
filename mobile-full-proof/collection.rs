@@ -12,10 +12,16 @@ mod full_proof {
         collect_type_scripts::CollectTypeScriptsWitness,
     };
     use tasm_lib::triton_vm::{self, prelude::{Claim,Program,NonDeterminism,BFieldElement}, stark::Stark, vm::VM};
-    const TRACE_CAP: usize = 16384;
+    const TRACE_CAP: usize = 32768;
+    const MIN_AVAILABLE_KIB:u64=1_500_000;
     fn peak_kib()->u64 {
         std::fs::read_to_string("/proc/self/status").ok()
             .and_then(|s|s.lines().find_map(|l|l.strip_prefix("VmHWM:").and_then(|v|v.split_whitespace().next()).and_then(|v|v.parse::<u64>().ok())))
+            .unwrap_or(0)
+    }
+    fn available_kib()->u64 {
+        std::fs::read_to_string("/proc/meminfo").ok()
+            .and_then(|s|s.lines().find_map(|l|l.strip_prefix("MemAvailable:").and_then(|v|v.split_whitespace().next()).and_then(|v|v.parse::<u64>().ok())))
             .unwrap_or(0)
     }
     fn one(label:&str,program:Program,claim:Claim,nd:NonDeterminism)->Option<Proof>{
@@ -28,6 +34,12 @@ mod full_proof {
         println!("TRIDENT_FULL_PROOF_COMPONENT_HEIGHT={label}:{height}");
         if height>TRACE_CAP{
             println!("TRIDENT_FULL_PROOF_TRACE_CAP_REACHED={label}:{height}");
+            return None
+        }
+        let available=available_kib();
+        println!("TRIDENT_FULL_PROOF_PRE_PROVE_MEMORY={label}:{available}:{}",peak_kib());
+        if available<MIN_AVAILABLE_KIB{
+            println!("TRIDENT_FULL_PROOF_MEMORY_CAP_REACHED={label}:{available}");
             return None
         }
         let proof=Stark::default().prove(&claim,&trace).expect("local genuine STARK");

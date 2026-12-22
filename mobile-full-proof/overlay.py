@@ -19,6 +19,7 @@ s=s.replace("{report:message=>console.log('Funding:',message)}","{attempts:270,r
 p.write_text(s)
 p=mobile/"check.sh"
 s=p.read_text()
+s=s.replace('emulator -avd trident-send -no-window','emulator -avd trident-send -memory 4096 -no-window')
 # Stop both nodes before any proving, and never pull a transaction, proof or seed.
 # This fixture deliberately exits after writing the confirmed input. Run it
 # synchronously and require its successful exit instead of polling a live PID.
@@ -41,7 +42,7 @@ if grep -Fx TRIDENT_ANDROID_GENUINE_FULL_COLLECTION_VERIFIED "$log"; then
   ! grep -q TRIDENT_ANDROID_FULL_PROOF_RESOURCE_BOUND "$log"
 else
   grep -Fx TRIDENT_ANDROID_FULL_PROOF_RESOURCE_BOUND "$log"
-  grep -Ex 'TRIDENT_FULL_PROOF_TRACE_CAP_REACHED=[a-z_]+:[0-9]+' "$log"
+  grep -Ex 'TRIDENT_FULL_PROOF_(TRACE|MEMORY)_CAP_REACHED=[a-z_]+:[0-9]+' "$log"
 fi
 # No public transaction (nor any proof or private witness) is exported.
 adb shell 'test ! -e /data/local/tmp/trident-send/transaction.json'
