@@ -63,7 +63,7 @@ for i,name in [(1,'Pay'),(2,'Mine'),(3,'Profile'),(0,'Home')]:
 
 def tap(x,y):
     subprocess.run(['adb','shell','input','tap',str(x),str(y)],check=True)
-    time.sleep(1.6)
+    time.sleep(2.5)
 def locate(name):
     img=Image.open(io.BytesIO(subprocess.check_output(['adb','exec-out','screencap','-p']))).convert('RGB')
     img.save('tabs-'+name+'.png')
@@ -77,9 +77,20 @@ tap(450,top+104)
 tap(210,locate('rent'))
 tap(310,locate('running'))
 claim=locate('ready')
-tap(350,claim+112)
-tap(350,locate('share'))
-activity=subprocess.check_output(['adb','shell','dumpsys','activity','activities']).decode()
+print('Payout control at',claim)
+for attempt in range(3):
+    tap(342,claim+110)
+    y=locate('share')
+    print('Share button at',y)
+    if abs(y-claim)>35: break
+assert abs(y-claim)>35,'Missing share preview'
+tap(340,y)
+for i in range(10):
+    activity=subprocess.check_output(['adb','shell','dumpsys','activity','activities']).decode()
+    if 'ChooserActivity' in activity: break
+    time.sleep(1)
+open('tabs-system.png','wb').write(subprocess.check_output(['adb','exec-out','screencap','-p']))
+print([line for line in activity.splitlines() if 'mResumedActivity' in line or 'topResumedActivity' in line][:3])
 assert 'ChooserActivity' in activity,'Expected Android share sheet'
 print('Android share sheet opened without posting')
 subprocess.run(['adb','shell','input','keyevent','4'],check=True)
