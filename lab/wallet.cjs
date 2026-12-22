@@ -8,7 +8,8 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const bin=path.resolve('tools-bin');
 async function main(){
  if(process.platform!=='linux'||Object.keys(os.networkInterfaces()).some(k=>k!=='lo')||
-    fs.readdirSync('/sys/class/net').some(k=>k!=='lo'))throw Error('isolation');
+    fs.readFileSync('/proc/self/net/dev','utf8').trim().split('\n').slice(2)
+      .map(line=>line.split(':')[0].trim()).join(',')!=='lo')throw Error('isolation');
  process.umask(0o077);
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'trident-regtest-'));
  const env={HOME:dir,PATH:bin+':/usr/bin:/bin',RUST_LOG:'error'};
