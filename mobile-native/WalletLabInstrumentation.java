@@ -79,6 +79,8 @@ public final class WalletLabInstrumentation extends Instrumentation {
                 SystemClock.sleep(250);
             }
             require(status.get().startsWith("PASS · native address and recovery checks ("),status.get());
+            result.putString("trident_result", "TRIDENT_ANDROID_JNI_UI_PASS");
+            result.putString("trident_status", status.get());
             result.putString("stream", "\n"+status.get()+"\nTRIDENT_ANDROID_JNI_UI_PASS\n");
             runOnMainSync(lab::finish);
             finish(Activity.RESULT_OK,result);

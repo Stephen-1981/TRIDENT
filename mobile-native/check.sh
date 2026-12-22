@@ -66,11 +66,11 @@ adb shell pm list instrumentation | grep -F "$runner"
 for pass in 1 2; do
   adb shell am force-stop --user "$user" "$package"
   adb logcat -c
-  if ! timeout 90 adb shell am instrument --user "$user" -w "$runner" | tr -d '\r' | tee "/tmp/trident-instrument-$pass.log"; then
+  if ! timeout 90 adb shell am instrument --user "$user" -w -r "$runner" | tr -d '\r' | tee "/tmp/trident-instrument-$pass.log"; then
     adb logcat -d -s AndroidRuntime:E TRIDENTWalletLab:E
     exit 1
   fi
-  if ! grep -Fx TRIDENT_ANDROID_JNI_UI_PASS "/tmp/trident-instrument-$pass.log" || ! grep -F 'INSTRUMENTATION_CODE: -1' "/tmp/trident-instrument-$pass.log"; then
+  if ! python3 mobile-native/verify-instrumentation.py "/tmp/trident-instrument-$pass.log"; then
     adb logcat -d -s AndroidRuntime:E TRIDENTWalletLab:E
     adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity|walletlab' || true
     exit 1
