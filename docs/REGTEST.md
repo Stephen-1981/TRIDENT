@@ -1,12 +1,18 @@
 # TRIDENT · Regtest feasibility and receipt matching
 
-**v0.3.1 · 21 December 2026 · Preparatory work for v0.4**
+**22 December 2026 · v0.4 wallet feasibility lab**
 
-The receipt matcher now runs in the developer tests, outside the wallet UI. The CLI probe is a separate Node.js program. The public website cannot reach a wallet through it. There is no production wallet, signing, live event feed or tested wallet recovery in this release.
+The public demo remains v0.3.7. The separate developer receipt matcher and CLI probe cannot be reached by the website. No production wallet, live event feed or signing is enabled.
+
+## Verified native lab checkpoint
+
+[CI run 50970316871](https://github.com/Stephen-1981/TRIDENT/actions/runs/50970316871) verified two fresh isolated regtest wallets, distinct generation addresses, copied-wallet restoration, and seed import reproducing two distinct address indices. Both native addresses passed the TRIDENT format check; a real Core process at height zero also returned a readable balance and a node-backed receive address. These are Linux lab results, not Android wallet integration, proof of payment, or funded-wallet recovery.
+
+The next lab adds a bounded funding check. Only a fresh empty regtest wallet at genesis is eligible. The official mock-block command must advance the height to one and produce a positive confirmed available test balance. The guard tests use fixtures; the native result must come from the isolated CI run, not the fixture assertions. No balance, address, seed or wallet file is logged. Regtest blocks use mock proofs and have no monetary value. This is preparation for a two-wallet payment test, not proof of mining performance or a settled transfer.
 
 ## What was checked
 
-Reviewed Neptune Core [CLI command handling](https://github.com/Neptune-Crypto/neptune-core/blob/ebfeacf388ebaae1b48bf5e71dc26595e70de749/neptune-core-cli/src/main.rs), [wallet command definitions](https://github.com/Neptune-Crypto/neptune-core/blob/ebfeacf388ebaae1b48bf5e71dc26595e70de749/neptune-core-cli/src/command/wallet.rs), [amount formatting](https://github.com/Neptune-Crypto/neptune-core/blob/ebfeacf388ebaae1b48bf5e71dc26595e70de749/neptune-consensus/src/type_scripts/native_currency_amount.rs) and [wallet status fields](https://github.com/Neptune-Crypto/neptune-core/blob/ebfeacf388ebaae1b48bf5e71dc26595e70de749/neptune-core/src/state/wallet/wallet_status.rs) at revision `ebfeacf388ebaae1b48bf5e71dc26595e70de749`. This is a source review. The development environment has no installed Neptune node or CLI. The missing-CLI path was exercised locally. The successful CLI responses in the tests are fixtures.
+Reviewed Neptune Core [CLI command handling](https://github.com/Neptune-Crypto/neptune-core/blob/ebfeacf388ebaae1b48bf5e71dc26595e70de749/neptune-core-cli/src/main.rs), [wallet command definitions](https://github.com/Neptune-Crypto/neptune-core/blob/ebfeacf388ebaae1b48bf5e71dc26595e70de749/neptune-core-cli/src/command/wallet.rs), [amount formatting](https://github.com/Neptune-Crypto/neptune-core/blob/ebfeacf388ebaae1b48bf5e71dc26595e70de749/neptune-consensus/src/type_scripts/native_currency_amount.rs) and [wallet status fields](https://github.com/Neptune-Crypto/neptune-core/blob/ebfeacf388ebaae1b48bf5e71dc26595e70de749/neptune-core/src/state/wallet/wallet_status.rs) at revision `ebfeacf388ebaae1b48bf5e71dc26595e70de749`. This is a source review. The original CLI fixture tests and missing-CLI path were exercised locally. The native CI lab separately builds the pinned Core and CLI (or uses its matching cached binaries) and runs on an isolated loopback network.
 
 ## Local read-only check
 
@@ -37,7 +43,7 @@ The [test fixture](../work/receipts.test.cjs) is independent of the wallet. Its 
 
 ```sh
 node build.cjs
-node --test work/test.cjs work/receipts.test.cjs tests/offline.test.cjs
+node --test work/test.cjs work/receipts.test.cjs tests/offline.test.cjs tests/mining.test.cjs lab/funding.test.cjs
 ```
 
 The build also checks the Pay screen, expired timers, receipt replay, saved progress and reset behaviour. Follow with a manual check at 320 and 360 px and verify Send, Receive and Swap are reachable above the bottom navigation.

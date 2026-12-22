@@ -4,6 +4,7 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {execFileSync,spawn}=require('node:child_process');
 const {address}=require('../work/core.js');
 const {probe}=require('../work/probe.cjs');
+const {fundDisposableRegtest}=require('./funding.cjs');
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const bin=path.resolve('tools-bin');
 async function main(){
@@ -65,6 +66,9 @@ async function main(){
    stage='receive';
    address(cli('a','next-receiving-address'));
    console.log('Node-backed receive address accepted');
+   stage='mock regtest funding';
+   const funding=fundDisposableRegtest((...args)=>cli('a',...args));
+   console.log('Disposable regtest funding verified:',funding);
    return
   }
   throw Error();
