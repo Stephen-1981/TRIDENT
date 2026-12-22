@@ -1,0 +1,57 @@
+'use strict';
+// Private CI relay. Only serves raw blocks already compared across isolated nodes.
+// No RPC mutations, no wallet keys, no external bind.
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),crypto=require('node:crypto');
+const {makePair,signer,MAX_BYTES}=require('../protocol.cjs');
+const root=path.resolve(process.argv[2]||'');
+const requireOk=v=>{if(!v)throw Error('sync relay gate')};
+const read=name=>fs.readFileSync(path.join(root,name));
+const cp=height=>JSON.parse(read('checkpoint-'+height+'.json'));
+const pair=makePair(),wrong=makePair(),sign=signer(pair.privateKey),wrongSign=signer(wrong.privateKey);
+const first=cp(2).first;
+requireOk(path.basename(root).startsWith('trident-device-receipt-')&&/^[0-9a-f]{80}$/.test(first));
+const paired={network:'regtest',key:pair.publicKey.export({type:'spki',format:'der'}).toString('base64'),first};
+function snapshot(height){
+ const checkpoint=cp(height),bytes=read('blocks-'+height+'.json');
+ requireOk(checkpoint.network==='regtest'&&checkpoint.height===height&&checkpoint.first===first&&/^[0-9a-f]{80}$/.test(checkpoint.tip)&&bytes.length>0&&bytes.length<=MAX_BYTES);
+ return {network:'regtest',height,tip:checkpoint.tip,bytes,tipAt:h=>h===1?first:cp(h).tip};
+}
+const server=http.createServer({requestTimeout:8000,headersTimeout:5000},async(req,res)=>{
+ try{
+  requireOk(req.socket.remoteAddress==='127.0.0.1'&&req.method==='POST'&&req.url==='/v1/checkpoint'&&req.headers['content-type']==='application/json');
+  let size=0,chunks=[];for await(const b of req){size+=b.length;requireOk(size<=512);chunks.push(b);}
+  const request=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  requireOk(Object.keys(request).sort().join(',')==='afterHeight,afterTip,nonce'&&typeof request.nonce==='string'&&/^[0-9a-f]{64}$/.test(request.nonce));
+  const stage=read('relay-stage').toString('utf8').trim();
+  const prior=stage==='first'?0:stage==='repeat'||stage==='second'||stage==='native-forged'?2:3;
+  const expected=prior===0?'':cp(prior).tip;
+  requireOk(request.afterHeight===prior&&request.afterTip===expected);
+  let envelope;
+  if(stage==='rollback'||stage==='native-forged'){
+   // Construct even correctly signed invalid metadata; the device must reject.
+   const height=stage==='rollback'?2:3,s=snapshot(height);
+   envelope=sign({nonce:request.nonce,afterHeight:0,afterTip:''},s);
+   envelope.meta.afterHeight=prior;envelope.meta.afterTip=expected;
+   if(stage==='native-forged')envelope.meta.tip='0'.repeat(80);
+   const keys=['version','network','nonce','height','tip','afterHeight','afterTip','issuedMs','expiresMs','payloadSha256'];
+   const transcript=Buffer.from(['TRIDENT-REGTEST-SYNC-V1',...keys.map(k=>String(envelope.meta[k]))].join('\n')+'\n','ascii');
+   envelope.signature=crypto.sign('sha256',transcript,pair.privateKey).toString('base64');
+  }else{
+   requireOk(['first','repeat','second','wrong-key','restore'].includes(stage));
+   const height=stage==='first'||stage==='repeat'?2:3;
+   envelope=(stage==='wrong-key'?wrongSign:sign)(request,snapshot(height));
+  }
+  res.writeHead(200,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify(envelope));
+  console.log('TRIDENT_SYNC_RELAY_STAGE_'+stage+'_PRIOR_'+prior);
+ }catch{
+  if(!res.destroyed){res.writeHead(400,{'content-type':'application/json'});res.end('{"error":"test checkpoint unavailable"}')}
+  console.log('TRIDENT_SYNC_RELAY_REJECTED');
+ }
+});
+server.once('error',()=>{console.error('Regtest relay bind failed');process.exitCode=1});
+server.listen(19473,'127.0.0.1',()=>{
+ fs.writeFileSync(path.join(root,'pair.tmp'),JSON.stringify(paired),{mode:0o600,flag:'wx'});
+ fs.renameSync(path.join(root,'pair.tmp'),path.join(root,'pair.json'));
+ console.log('TRIDENT_SYNC_RELAY_READY');
+});
+process.on('SIGTERM',()=>server.close(()=>process.exit(0)));
