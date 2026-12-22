@@ -1,7 +1,10 @@
-package org.lionsshare.trident.demo;
+package org.lionsshare.trident.demo2;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.os.Build;
+import android.view.WindowInsets;
+import android.widget.FrameLayout;
 import android.webkit.*;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -14,12 +17,24 @@ public final class Voyage extends Activity {
         super.onCreate(state);
         page = new WebView(this);
         page.setBackgroundColor(0xff030f1b);
-        page.setOnApplyWindowInsetsListener((v, i) -> {
-            v.setPadding(i.getSystemWindowInsetLeft(), i.getSystemWindowInsetTop(),
-                         i.getSystemWindowInsetRight(), i.getSystemWindowInsetBottom());
-            return i.consumeSystemWindowInsets();
-        });
-        setContentView(page);
+        // A fixed HTML footer uses the WebView bounds, ignoring WebView padding.
+        // Constrain the entire child inside a native frame instead.
+        FrameLayout frame = new FrameLayout(this);
+        frame.setBackgroundColor(0xff030f1b);
+        frame.addView(page, new FrameLayout.LayoutParams(-1, -1));
+        if (Build.VERSION.SDK_INT >= 30) {
+            getWindow().setDecorFitsSystemWindows(false);
+            frame.setOnApplyWindowInsetsListener((v, i) -> {
+                android.graphics.Insets safe = i.getInsets(WindowInsets.Type.systemBars()
+                        | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                v.setPadding(safe.left, safe.top, safe.right, safe.bottom);
+                return WindowInsets.CONSUMED;
+            });
+        } else {
+            frame.setFitsSystemWindows(true);
+        }
+        setContentView(frame);
+        frame.requestApplyInsets();
         WebSettings s = page.getSettings();
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);

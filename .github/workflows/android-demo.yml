@@ -29,3 +29,12 @@ jobs:
             android/out/SHA256SUMS
           if-no-files-found: error
           retention-days: 14
+      - name: Check all tabs on Android 15 with three-button navigation
+        run: bash android/check-tabs.sh
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: Android-tab-screenshots
+          path: android/out/tabs-*.png
+          if-no-files-found: warn
+          retention-days: 14

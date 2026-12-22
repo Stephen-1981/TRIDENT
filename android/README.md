@@ -2,6 +2,12 @@
 
 This is an offline WebView test shell for the same simulation as [the browser demo](https://stephen-1981.github.io/TRIDENT/). It has no permissions, native wallet, JavaScript bridge or external navigation. Card previews stay inside the app. Save progress explicitly before rotating or closing the app. This installation uses its own storage.
 
+## Android navigation regression
+
+Demo 1 applied padding inside the WebView. On a reported 720-class phone the three-button bar intercepted the lower tab targets. Demo 2 uses a parent frame and handles system bars, cutouts and keyboard insets together on API 30 and later. Older devices use system window fitting. The separate package ID preserves demo 1 and its progress.
+
+The GitHub runner launches a disposable Android 15 emulator at 720 × 1536, selects three-button navigation, taps each label and checks the active highlight against the system bar. Review the screenshot archive alongside manual testing in gesture mode and landscape.
+
 ## Build
 
 On Linux with JDK 17, Node 24, zip, Android platform 35 and build tools 35.0.0 installed, set ANDROID_HOME and run `bash android/build.sh` from the root. The script rebuilds Voyage, tests it, prepares a local HTML page, packages the launcher and verifies its signature and permission list. Check the digest with `cd android/out && sha256sum -c SHA256SUMS`.

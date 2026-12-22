@@ -2,6 +2,12 @@
 
 [Try the demo](https://stephen-1981.github.io/TRIDENT/) · [Mobile roadmap](docs/MOBILE-PLAN.md) · [How to contribute](CONTRIBUTING.md)
 
+## Android 0.3.3-demo.2 · 22 December 2026
+
+- Fixed the WebView layout that allowed Android system controls to cover the tab labels. A native frame now sizes the page within the available screen area.
+- Install **TRIDENT Test 2** alongside demo 1. The two apps have independent progress. The browser demo is unchanged.
+- Added an Android 15 emulator test that taps all four labels with three-button navigation enabled. Physical confirmation is pending.
+
 ## Android 0.3.3-demo.1 · 22 December 2026
 
 - Added the [offline Android demo build](android/README.md) for device testing. It packages the 0.3.3 simulation, disables network access and previews cards locally. No wallet or signing keys are included.

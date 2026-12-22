@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Runs on a disposable GitHub-hosted Linux runner only.
+set -euo pipefail
+cd android/out
+export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+image="system-images;android-35;google_apis;x86_64"
+sdkmanager "emulator" "$image" > sdk.log
+echo no | avdmanager create avd -n tabs -k "$image" -d pixel_5
+sudo chown "$(whoami)" /dev/kvm
+emulator -avd tabs -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
+pid=$!
+trap 'kill "$pid" || true' EXIT
+for i in {1..100}; do
+  if ! kill -0 "$pid"; then tail -30 emulator.log; exit 1; fi
+  if [[ $(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r') == 1 ]]; then break; fi
+  sleep 2
+done
+adb shell input keyevent 82
+adb shell wm size 720x1536
+adb shell wm density 320
+adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton
+sleep 3
+adb shell settings get secure navigation_mode | grep '^0'
+adb install TRIDENT-demo.apk
+adb shell am start -W -n org.lionsshare.trident.demo2/.Voyage
+sleep 5
+python3 -m pip install --quiet Pillow
+python3 - <<'PY'
+import io, subprocess, time
+from PIL import Image
+def check(index, name):
+    image = Image.open(io.BytesIO(subprocess.check_output(['adb','exec-out','screencap','-p']))).convert('RGB')
+    image.save('tabs-'+name+'.png')
+    w,h=image.size
+    assert (w,h)==(720,1536),image.size
+    # Active tab has a gold horizontal line across its upper edge.
+    x=90+180*index
+    def gold(rgb):
+        r,g,b=rgb
+        return r>230 and 190<g<240 and b<180
+    rows=[y for y in range(h-350,h) if all(gold(image.getpixel((x+dx,y))) for dx in range(-60,61,10))]
+    assert rows and h-300 <= min(rows) <= h-96-136, (name,rows)
+    print(name, 'active at row',min(rows),'above 96px system controls')
+    return min(rows)
+top=check(0,'launch')
+for i,name in [(1,'Pay'),(2,'Mine'),(3,'Profile'),(0,'Home')]:
+    subprocess.run(['adb','shell','input','tap',str(90+180*i),str(top+104)],check=True)
+    time.sleep(1)
+    check(i,name)
+PY

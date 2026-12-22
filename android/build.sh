@@ -15,14 +15,14 @@ cp ../../outputs/trident-192.png "$dir/res/drawable-nodpi/trident.png"
 "$tools/aapt2" compile --dir "$dir/res" -o "$dir/res.zip"
 "$tools/aapt2" link -I "$platform" --manifest ../AndroidManifest.xml -A assets -o "$dir/app.apk" "$dir/res.zip"
 javac --release 8 -classpath "$platform" -d "$dir/classes" ../Voyage.java
-"$tools/d8" --min-api 26 --lib "$platform" --output "$dir" "$dir"/classes/org/lionsshare/trident/demo/*.class
+"$tools/d8" --min-api 26 --lib "$platform" --output "$dir" "$dir"/classes/org/lionsshare/trident/demo2/*.class
 (cd "$dir" && zip -q app.apk classes.dex)
 "$tools/zipalign" -f 4 "$dir/app.apk" "$dir/aligned.apk"
 keytool -genkeypair -keystore "$dir/demo.p12" -storepass android -keypass android -alias demo -keyalg RSA -keysize 2048 -validity 90 -dname "CN=TRIDENT disposable demo"
 "$tools/apksigner" sign --ks "$dir/demo.p12" --ks-pass pass:android --out TRIDENT-demo.apk "$dir/aligned.apk"
 "$tools/apksigner" verify --verbose TRIDENT-demo.apk
 "$tools/aapt2" dump badging TRIDENT-demo.apk > "$dir/manifest.txt"
-grep -F "package: name='org.lionsshare.trident.demo'" "$dir/manifest.txt"
+grep -F "package: name='org.lionsshare.trident.demo2'" "$dir/manifest.txt"
 if grep '^uses-permission' "$dir/manifest.txt"; then exit 1; fi
 sha256sum TRIDENT-demo.apk > SHA256SUMS
 cat SHA256SUMS
