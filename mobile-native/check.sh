@@ -109,9 +109,9 @@ instrument_send(){
 instrument_send create
 adb exec-out run-as "$package" cat no_backup/ci-public-address.txt > "$send_fixture/public-address.txt"
 test -s "$send_fixture/public-address.txt"
-timeout 780 sudo unshare --net bash -c 'ip link set lo up && exec runuser -u "$1" -- "$2" mobile-native/device-send.cjs "$3"' lab "$(id -un)" "$(command -v node)" "$send_fixture" &
+timeout 1200 sudo unshare --net bash -c 'ip link set lo up && exec runuser -u "$1" -- "$2" mobile-native/device-send.cjs "$3"' lab "$(id -un)" "$(command -v node)" "$send_fixture" &
 nodepid=$!
-for i in {1..240}; do
+for i in {1..420}; do
   kill -0 "$nodepid"
   if [[ -f "$send_fixture/ready" ]]; then break; fi
   sleep 1

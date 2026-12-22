@@ -35,7 +35,7 @@ async function main(){
    if(n==='')continue;check(n==='regtest');ready=true;break}
   check(ready);
   stage='fund sender';
-  await fundDisposableRegtest((...args)=>cli('a',...args),{report:message=>console.log('Funding:',message)});
+  await fundDisposableRegtest((...args)=>cli('a',...args),{attempts:270,report:message=>console.log('Funding:',message)});
   const first=cli('a','tip-digest');check(digest.test(first)&&cli('a','block-height')==='Block height: 1');
   stage='start recipient';
   b=spawn(path.join(bin,'neptune-core'),['--network','regtest','--peer-listen-addr','127.0.0.1',
@@ -151,7 +151,21 @@ async function main(){
     confirmedTip=tip;return true});
   await exportCheckpoint(confirmedTip,3);
   console.log('TRIDENT_ANDROID_ORIGINATED_REGTEST_SEND_CONFIRMED_0_09000000');
- }catch(e){throw Error(stage+((typeof e?.code==='string'&&/^[a-z-]{1,64}$/.test(e.code))?' ['+e.code+']':''))}
+ }catch(e){
+  // Mock PoW can take a variable amount of time. One mining command only;
+  // read fixed diagnostic categories, never log wallet or raw node messages.
+  if(stage==='fund sender'&&a){
+    console.log('Funding node state:',a.exitCode===null&&a.signalCode===null?'running':'stopped');
+    const fd=fs.openSync(path.join(dir,'a.log'),'r');
+    try{
+      const size=fs.fstatSync(fd).size,buf=Buffer.alloc(Math.min(size,256*1024));
+      fs.readSync(fd,buf,0,buf.length,Math.max(0,size-buf.length));
+      const raw=buf.toString('utf8');
+      for(const [label,pattern] of [['mock block constructed',/Mined RegTest block of height 1(?:\D|$)/i],['stack overflow',/stack overflow|overflowed its stack/i],['panic',/panicked at/i],['out of memory',/out of memory|memory allocation.*failed/i],['block rejected',/block.*(?:invalid|reject)|invalid.*block/i],['rpc deadline',/deadline|timed out/i],['shutdown',/shutting down|shutdown requested/i]])if(pattern.test(raw))console.log('Funding log category:',label);
+      buf.fill(0)
+    }finally{fs.closeSync(fd)}
+  }
+  throw Error(stage+((typeof e?.code==='string'&&/^[a-z-]{1,64}$/.test(e.code))?' ['+e.code+']':''))}
  finally{
   for(const child of [b,a])if(child&&child.exitCode===null){
     child.kill('SIGTERM');
