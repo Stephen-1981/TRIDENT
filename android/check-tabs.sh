@@ -52,7 +52,7 @@ def check(index, name):
         return r>230 and 190<g<240 and b<180
     rows=[y for y in range(h-350,h) if all(gold(image.getpixel((x+dx,y))) for dx in range(-60,61,10))]
     print('Highlight rows',rows[:8],flush=True)
-    assert rows and h-300 <= min(rows) <= h-96-136, (name,rows)
+    assert rows and h-300 <= min(rows) <= h-96-136+2, (name,rows)  # 1 dp raster rounding at 2x
     print(name, 'active at row',min(rows),'above 96px system controls')
     return min(rows)
 top=check(0,'launch')
