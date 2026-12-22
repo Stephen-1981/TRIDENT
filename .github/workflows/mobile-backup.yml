@@ -1,0 +1,56 @@
+name: TRIDENT private offline wallet backup preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['mobile-backup/**', '.github/workflows/mobile-backup.yml']
+permissions:
+  contents: read
+jobs:
+  offline-preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      CORE: ebfeacf388ebaae1b48bf5e71dc26595e70de749
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_PROFILE_DEV_INCREMENTAL: 'false'
+      CARGO_PROFILE_DEV_BUILD_OVERRIDE_OPT_LEVEL: '0'
+      CARGO_BUILD_JOBS: '3'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Install native prerequisites
+        run: sudo apt-get update -qq && sudo apt-get install -y libleveldb-dev libsnappy-dev cmake clang libstdc++-14-dev protobuf-compiler
+      - uses: actions/checkout@v5
+        with:
+          repository: Neptune-Crypto/neptune-core
+          ref: ${{ env.CORE }}
+          path: upstream
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+          cache-disabled: true
+      - name: Install pinned Android NDK
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.2.12479018" "platforms;android-35" "build-tools;35.0.0"
+      - name: Generate offline backup rehearsal preview
+        run: python3 mobile-backup/overlay.py
+      - name: Build both Android ABIs
+        run: bash mobile-native/build-apk.sh
+      - name: Verify actual UI and recovery privacy
+        run: bash mobile-backup/check.sh
+      # Only the offline test app and checksum, no test APK, words or records.
+      - uses: actions/upload-artifact@v6
+        with:
+          name: TRIDENT-Private-Offline-Test-Wallet
+          path: |
+            mobile-backup/out/TRIDENT-Test-Wallet.apk
+            mobile-backup/out/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 2
