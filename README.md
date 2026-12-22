@@ -6,6 +6,8 @@ TRIDENT is an independent Lion’s Share Group project to bring **private paymen
 
 **Where we need help now** · Android developers for the mobile shell, Rust and Neptune contributors for wallet feasibility, and QA engineers for payment matching and recovery. Contributors can start with the browser build using only Node.js.
 
+[Build the Android offline demo](android/README.md) · [Wallet integration checks](docs/REGTEST.md)
+
 ## Run it locally
 
 ```sh

@@ -1,0 +1,19 @@
+# TRIDENT Android demo
+
+This is an offline WebView test shell for the same simulation as [the browser demo](https://stephen-1981.github.io/TRIDENT/). It has no permissions, native wallet, JavaScript bridge or external navigation. Card previews stay inside the app. Save progress explicitly before rotating or closing the app. This installation uses its own storage.
+
+## Build
+
+On Linux with JDK 17, Node 24, zip, Android platform 35 and build tools 35.0.0 installed, set ANDROID_HOME and run `bash android/build.sh` from the root. The script rebuilds Voyage, tests it, prepares a local HTML page, packages the launcher and verifies its signature and permission list. Check the digest with `cd android/out && sha256sum -c SHA256SUMS`.
+
+Each build creates a disposable signing key. Android requires removing a previous build signed by a different key before installation. Removing the app erases its saved demo progress. Never use this process to distribute a production wallet.
+
+## Device checks still open
+
+Use two phones including a lower-spec model. Record Android and WebView versions, build digest and observed outcomes without personal data.
+
+1. Launch in airplane mode. Check for the Demo label and unobstructed navigation above the system bar.
+2. Open Pay, then help. Back should dismiss help first and then return to Home.
+3. Confirm a simulated receipt and save progress. Relaunch and check the balance and rank once. Resume twice and check for duplicate receipts.
+4. Complete the three checks and preview a rank card. Back should close the preview first. Verify hidden amounts remain hidden.
+5. Reset and restart. Expect a fresh Pollywog session. Test large text, rotation and keyboard access.

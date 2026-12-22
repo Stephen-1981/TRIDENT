@@ -2,6 +2,11 @@
 
 [Try the demo](https://stephen-1981.github.io/TRIDENT/) · [Mobile roadmap](docs/MOBILE-PLAN.md) · [How to contribute](CONTRIBUTING.md)
 
+## Unreleased
+
+- Added the [offline Android demo build](android/README.md) for device testing. It packages the 0.3.3 simulation, disables network access and previews cards locally. No wallet or signing keys are included.
+- Voyage assertions and 17 Node tests passed locally. Android compilation and physical phone checks are tracked separately.
+
 ## 0.3.3 · 21 December 2026
 
 [Implementation on GitHub](https://github.com/Stephen-1981/TRIDENT/commit/697ee627dfe19b094a35e66e50e0824f1ba3dbd2)

@@ -1,0 +1,31 @@
+name: Android offline demo
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['android/**', 'work/**', 'build.cjs', '.github/workflows/android-demo.yml']
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build and verify disposable test package
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          bash android/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TRIDENT-Android-demo
+          path: |
+            android/out/TRIDENT-demo.apk
+            android/out/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
