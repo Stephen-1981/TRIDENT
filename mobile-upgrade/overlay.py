@@ -37,34 +37,46 @@ change("  stage='submit Android regtest mock-proof transaction';","  stage='subm
 start=s.index("  stage='verify exact device send recipient mempool';")
 end=s.index("  await sleep(5000);net();",start)
 s=s[:start]+'''  stage='observe foreign proof collection and upgraded single proof';
+  const reported=new Set();
+  function once(key,detail){if(!reported.has(key)){reported.add(key);console.log('Upgrade diagnostic: '+key+' '+detail)}}
   async function rpc(port,method,params=[]){
     const response=await fetch('http://127.0.0.1:'+port+'/',{method:'POST',headers:{'content-type':'application/json'},body:exactJson({jsonrpc:'2.0',id:85,method,params}),redirect:'error',signal:AbortSignal.timeout(5000)});
-    check(response.ok);const body=parseExact(await response.text());
-    check(body.jsonrpc==='2.0'&&body.id===85&&!body.error&&body.result);return body.result;
+    const body=parseExact(await response.text());
+    if(!response.ok||body.jsonrpc!=='2.0'||body.id!==85||body.error||!body.result){
+      once(port+' '+method+' rejected','HTTP '+response.status+' RPC code '+(Number.isInteger(body.error?.code)?body.error.code:'none'));
+      throw Error('read-only mempool RPC rejected');
+    }
+    return body.result;
   }
   async function current(port){
     const ids=(await rpc(port,'mempool_transactions')).transactions;
-    if(!Array.isArray(ids)||ids.length!==1)return null;
+    if(!Array.isArray(ids)||ids.length!==1){once(port+' ids','count '+(Array.isArray(ids)?ids.length:'invalid-shape'));return null;}
     const id=ids[0],proof=(await rpc(port,'mempool_getTransactionProof',[id])).proof;
     const kernel=(await rpc(port,'mempool_getTransactionKernel',[id])).kernel;
+    once(port+' proof '+(typeof proof),'kernel '+(kernel?'present':'missing'));
     return {id,proof,kernel};
   }
   let sawCollection=false,expectedOutputs,upgradedFeePercent=null;
   for(let i=0;i<150;i++){
     net();check(cli('a','tip-digest')===tip2&&cli('b','tip-digest')===tip2);
     let left,right;
-    try{left=await current(9797);right=await current(9897)}catch{await sleep(1000);continue}
+    try{left=await current(9797)}catch(e){once('A read exception',e.name);}
+    try{right=await current(9897)}catch(e){once('B read exception',e.name);}
     for(const item of [left,right]){
       if(item?.proof&&typeof item.proof==='object'&&item.kernel&&exactJson(item.kernel.outputs)===exactJson(parsed.kernel.outputs)&&
-         exactJson(item.kernel.inputs[0]?.absoluteIndices)===exactJson(parsed.kernel.inputs[0].absoluteIndices)){
+         item.kernel.inputs[0]?.absoluteIndices!==undefined&&parsed.kernel.inputs[0].absoluteIndices!==undefined&&
+         exactJson(item.kernel.inputs[0].absoluteIndices)===exactJson(parsed.kernel.inputs[0].absoluteIndices)){
         if(!sawCollection)console.log('TRIDENT_REGTEST_FOREIGN_COLLECTION_SEEN');
         sawCollection=true;
+      }else if(item?.proof&&typeof item.proof==='object'&&item.kernel){
+        once('collection match','outputs '+(exactJson(item.kernel.outputs)===exactJson(parsed.kernel.outputs))+' input '+(exactJson(item.kernel.inputs?.[0]?.absoluteIndices)===exactJson(parsed.kernel.inputs[0].absoluteIndices)));
       }
     }
     if(left&&right&&typeof left.proof==='string'&&typeof right.proof==='string'&&left.proof===right.proof&&exactJson(left.id)===exactJson(right.id)&&
       left.kernel&&right.kernel&&exactJson(left.kernel)===exactJson(right.kernel)){
       const k=left.kernel,originalFee=BigInt(parsed.kernel.fee),remainingFee=BigInt(k.fee);
       const fraction=(originalFee-remainingFee)*1000n/originalFee;
+      once('single proof matching','inputs '+k.inputs?.length+' outputs '+k.outputs?.length+' merge '+k.mergeBit+' original output '+k.outputs?.some(o=>exactJson(o)===exactJson(parsed.kernel.outputs[0]))+' fee share '+Number(fraction)/10+' recipient exact '+(cli('b','unconfirmed-available-balance')==='0.09000000'));
       if(k.inputs?.length===1&&k.outputs?.length===2&&k.coinbase===null&&k.mergeBit===true&&
         exactJson(k.inputs[0].absoluteIndices)===exactJson(parsed.kernel.inputs[0].absoluteIndices)&&
         k.outputs.some(o=>exactJson(o)===exactJson(parsed.kernel.outputs[0]))&&
@@ -79,6 +91,17 @@ s=s[:start]+'''  stage='observe foreign proof collection and upgraded single pro
       }
     }
     await sleep(1000);
+  }
+  if(!sawCollection||!expectedOutputs||upgradedFeePercent===null){
+    for(const node of ['a','b']){
+      let summary='unavailable';try{summary='mempool '+cli(node,'mempool-tx-count')+' recipient-exact '+(cli('b','unconfirmed-available-balance')==='0.09000000')}catch{}
+      console.log('Upgrade diagnostic node '+node+': '+summary);
+      const file=path.join(dir,node+'.log'),fd=fs.openSync(file,'r');
+      try{const size=fs.fstatSync(fd).size,buf=Buffer.alloc(Math.min(size,256*1024));fs.readSync(fd,buf,0,buf.length,Math.max(0,size-buf.length));const logs=buf.toString('utf8');
+        for(const [label,pattern] of [['upgrade start',/Proof-upgrader.*(?:start|job)/i],['gobble merge done',/Proof-upgrader merging with gobbler: Done/i],['gobbler produced',/Done producing gobbler-transaction/i],['upgrade error',/proof.upgrad[^\\n]*(?:error|failed)/i],['mempool rejected',/mempool[^\\n]*(?:rejected|invalid)/i]])if(pattern.test(logs))console.log('Upgrade diagnostic node '+node+' log category '+label);
+        buf.fill(0)
+      }finally{fs.closeSync(fd)}
+    }
   }
   check(sawCollection&&expectedOutputs&&upgradedFeePercent!==null);
   console.log('TRIDENT_REGTEST_FOREIGN_COLLECTION_RAISED_TO_SINGLE_PROOF_ON_TWO_NODES');
