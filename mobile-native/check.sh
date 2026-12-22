@@ -52,32 +52,23 @@ if [[ "$resolved" != "$package/.WalletLab" && "$resolved" != "$package/$package.
   exit 1
 fi
 adb shell am start -W --user "$user" -n "$resolved"
-export TRIDENT_LAB_USER="$user" TRIDENT_LAB_LAUNCHER="$resolved"
-python3 - <<'PY'
-import os, re, subprocess, time, xml.etree.ElementTree as ET
-def adb(*parts):
-    return subprocess.check_output(["adb",*parts], text=True)
-def tree():
-    adb("shell","uiautomator","dump","/sdcard/trident-lab.xml")
-    return ET.fromstring(adb("shell","cat","/sdcard/trident-lab.xml"))
-def find(text):
-    for _ in range(12):
-        for n in tree().iter("node"):
-            if n.get("text","").startswith(text):
-                return n
-        time.sleep(2)
-    raise SystemExit("Missing expected wallet lab control or status: "+text)
-def run():
-    find("Ready for offline test")
-    button=find("Run native check")
-    x1,y1,x2,y2=map(int,re.findall(r"\d+",button.get("bounds")))
-    adb("shell","input","tap",str((x1+x2)//2),str((y1+y2)//2))
-    result=find("PASS · native address and recovery checks")
-    print(result.get("text"),flush=True)
-run()
-adb("shell","am","force-stop","--user",os.environ["TRIDENT_LAB_USER"],"org.lionshare.trident.walletlab")
-adb("shell","am","start","-W","--user",os.environ["TRIDENT_LAB_USER"],"-n",os.environ["TRIDENT_LAB_LAUNCHER"])
-run()
-adb("shell","rm","/sdcard/trident-lab.xml")
-print("TRIDENT_ANDROID_JNI_UI_RESTART_OK")
-PY
+# Use a separate Android instrumentation APK to examine actual secure Activity
+# controls. The production-shaped Lab APK grants no extra permissions.
+adb install --user "$user" mobile-native/out/TRIDENT-Wallet-Lab-Test.apk
+runner="$package.test/$package.WalletLabInstrumentation"
+adb shell pm list instrumentation | grep -F "$runner"
+for pass in 1 2; do
+  adb shell am force-stop --user "$user" "$package"
+  adb logcat -c
+  if ! timeout 90 adb shell am instrument --user "$user" -w "$runner" | tr -d '\r' | tee "/tmp/trident-instrument-$pass.log"; then
+    adb logcat -d -s AndroidRuntime:E TRIDENTWalletLab:E
+    exit 1
+  fi
+  if ! grep -Fx TRIDENT_ANDROID_JNI_UI_PASS "/tmp/trident-instrument-$pass.log" || ! grep -F 'INSTRUMENTATION_CODE: -1' "/tmp/trident-instrument-$pass.log"; then
+    adb logcat -d -s AndroidRuntime:E TRIDENTWalletLab:E
+    adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity|walletlab' || true
+    exit 1
+  fi
+done
+adb uninstall "$package.test"
+echo TRIDENT_ANDROID_JNI_UI_RESTART_OK

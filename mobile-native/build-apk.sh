@@ -32,10 +32,12 @@ project="$dir/gradle-wallet-lab"
 mkdir -p "$project/src/main/java/org/lionshare/trident/walletlab" "$project/src/main/res/drawable-nodpi" "$project/src/main/jniLibs"
 cp mobile-native/settings.gradle mobile-native/build.gradle "$project/"
 cp mobile-native/WalletLab.java "$project/src/main/java/org/lionshare/trident/walletlab/"
+mkdir -p "$project/src/androidTest/java/org/lionshare/trident/walletlab"
+cp mobile-native/WalletLabInstrumentation.java "$project/src/androidTest/java/org/lionshare/trident/walletlab/"
 cp mobile-native/AndroidManifest.xml "$project/src/main/"
 cp outputs/trident-192.png "$project/src/main/res/drawable-nodpi/trident.png"
 cp -R "$dir/lib/." "$project/src/main/jniLibs/"
-gradle --no-daemon --stacktrace --console=plain -p "$project" assembleDebug
+gradle --no-daemon --stacktrace --console=plain -p "$project" assembleDebug assembleDebugAndroidTest
 apk="$project/build/outputs/apk/debug/gradle-wallet-lab-debug.apk"
 if [[ ! -s "$apk" ]]; then
   echo 'Checking actual Gradle output location:'
@@ -57,3 +59,9 @@ grep -Fx classes.dex "$dir/apk-entries.txt"
 grep -Fx lib/x86_64/libtrident_android_jni.so "$dir/apk-entries.txt"
 grep -Fx lib/arm64-v8a/libtrident_android_jni.so "$dir/apk-entries.txt"
 (cd mobile-native/out && sha256sum TRIDENT-Wallet-Lab.apk > SHA256SUMS && cat SHA256SUMS)
+# Instrumentation is built separately, never shipped in the lab artifact.
+mapfile -t test_apks < <(find "$project/build/outputs/apk/androidTest/debug" -maxdepth 1 -type f -name '*.apk')
+test "${#test_apks[@]}" -eq 1
+test -s "${test_apks[0]}"
+cp "${test_apks[0]}" mobile-native/out/TRIDENT-Wallet-Lab-Test.apk
+"$tools/apksigner" verify mobile-native/out/TRIDENT-Wallet-Lab-Test.apk

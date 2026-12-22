@@ -33,7 +33,7 @@ public final class WalletLab extends Activity {
         column.addView(label("Tests two disposable wallet derivations, recovery and network validation using Neptune’s native code. No seed is displayed or saved. No real funds, payment or connection.",16,PALE));
         status=label("Ready for offline test",18,PALE);status.setAccessibilityLiveRegion(TextView.ACCESSIBILITY_LIVE_REGION_POLITE);column.addView(status);
         run=new Button(this);run.setText("Run native check");run.setAllCaps(false);run.setTextColor(NAVY);run.setBackgroundTintList(ColorStateList.valueOf(GOLD));run.setMinHeight(dp(56));column.addView(run);
-        try{System.loadLibrary("trident_android_jni");loaded=true;}catch(LinkageError e){status.setText("FAIL · native library unavailable");run.setEnabled(false);}
+        try{System.loadLibrary("trident_android_jni");loaded=true;}catch(LinkageError e){android.util.Log.e("TRIDENTWalletLab","Native library could not load",e);status.setText("FAIL · native library unavailable");run.setEnabled(false);}
         run.setOnClickListener(v->startCheck());
     }
     private void startCheck(){
