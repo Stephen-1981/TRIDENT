@@ -2,6 +2,12 @@
 
 [Try the demo](https://stephen-1981.github.io/TRIDENT/) · [Mobile roadmap](docs/MOBILE-PLAN.md) · [How to contribute](CONTRIBUTING.md)
 
+## 0.3.5 · 22 December 2026
+
+- Mine shows a rolling estimate, work speed, guesses, remaining time and cumulative payout totals. A simulated payout stays separate until **Collect to my wallet**.
+- Added state checks for duplicate taps, restoring a saved uncollected payout, first-receipt locks, repeat sessions and zero outcomes. Voyage checks and the 17 Node tests passed. The mobile browser layout was inspected at 360 px.
+- Android Test 4 installs separately. It does not import earlier test wallets.
+
 ## 0.3.4 · 22 December 2026
 
 - Pay → Swap now lets you review and confirm simulated conversions. ETH uses a separate practice balance of wrapped NPT.

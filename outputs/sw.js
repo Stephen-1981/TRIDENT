@@ -1,5 +1,5 @@
 // Cache only this demo. Never store a user-generated request batch.
-const cacheName='trident-voyage-v034-1';
+const cacheName='trident-voyage-v035-1';
 const files=['Trident-Voyage.html','manifest.webmanifest','trident-192.png','trident-512.png'].map(name=>new URL(name,self.registration.scope).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(cacheName);

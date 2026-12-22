@@ -31,7 +31,7 @@ Open `outputs/Trident-Voyage.html` in your browser. No package install, node syn
 
 **Receive** a simulated 2 NPT payment. Confirm it, then **Send** a portion to a demo recipient. Review the amount and remaining balance before confirming. **Swap** adjusts demo balances for NPT ↔ USDT or a separate wNPT → ETH exercise. All rates are fictional. No live provider is connected.
 
-**Mine** runs again after the crossing. Use **Sell NPT directly** to negotiate a two-minute simulated offer with Triton. **Profile → Compass NFTs** lets you inspect, send, sell and buy back earned items. Apply an unused credit and compare the next rental quote. See [settlement and utility](WHITEPAPER.md#direct-offers-and-settlement).
+**Mine** separates estimated work, confirmed payouts and lifetime collections. Mining runs again after the crossing. Use **Sell NPT directly** to negotiate a two-minute simulated offer with Triton. **Profile → Compass NFTs** lets you inspect, send, sell and buy back earned items. Apply an unused credit and compare the next rental quote. See [settlement and utility](WHITEPAPER.md#direct-offers-and-settlement).
 
 The [receipt matcher](work/receipts.js) remains a developer test tool. The wallet UI contains no bill splitting or reconciliation workflow. See [regtest feasibility](docs/REGTEST.md).
 
@@ -41,7 +41,7 @@ Open [TRIDENT](https://stephen-1981.github.io/TRIDENT/) in your phone browser. O
 
 **Offline use.** Open the app online once and let the offline cache finish. Launch the installed shortcut or bookmark the [app page](https://stephen-1981.github.io/TRIDENT/outputs/Trident-Voyage.html) for offline access. The repository root redirect, external documentation and private regtest batches are outside the cache. Use **Save my progress** to remember a pending transfer, active mining timer or earned rank on this device. **Profile → Reset demo** clears the local journey. A mining timer continues to age while the app is closed and expires without inventing a reward.
 
-**Current boundary** · v0.3.4 is an installable web prototype. The [offline Android package](https://github.com/Stephen-1981/TRIDENT/actions/runs/50959693798) passed build checks and all four tab taps on an Android 15 emulator. Physical device testing remains open. The separate local connector can request regtest addresses. Live payment detection, signing, production recovery, exchange execution, paid rentals and NFT issuance remain unverified or unbuilt. Never enter a seed phrase or send money to the demo.
+**Current boundary** · v0.3.5 is an installable web prototype. The [offline Android package](https://github.com/Stephen-1981/TRIDENT/actions/runs/50959693798) passed build checks and all four tab taps on an Android 15 emulator. Physical device testing remains open. The separate local connector can request regtest addresses. Live payment detection, signing, production recovery, exchange execution, paid rentals and NFT issuance remain unverified or unbuilt. Never enter a seed phrase or send money to the demo.
 
 ## Architecture at a glance
 
@@ -69,7 +69,7 @@ Imagine opening one app on your phone, creating a wallet and choosing how to rec
 
 TRIDENT is Lion’s Share Group’s independent proposal for a flagship consumer app on Neptune Cash. Our aim is to make private, post-quantum digital cash approachable for people who have never run a node, operated a miner or held their own keys.
 
-> **Public prototype v0.3.4** · Try the journey without an account, installation or deposit. The browser demo simulates the wallet, mining and collectible ownership. Never enter a seed phrase or send funds to it. The native app and production services are proposed work.
+> **Public prototype v0.3.5** · Try the journey without an account, installation or deposit. The browser demo simulates the wallet, mining and collectible ownership. Never enter a seed phrase or send funds to it. The native app and production services are proposed work.
 
 ## Why build this for Neptune?
 
@@ -96,7 +96,7 @@ The mobile bottom bar now opens **Home, Pay, Mine and Profile**. Pay shows Send,
 ### Try the two journeys
 
 1. **Receive from a friend.** [Start your voyage](https://stephen-1981.github.io/TRIDENT/), choose a wallet transfer and confirm the simulated receipt. Complete three Court checks to reveal the Golden Shellback compass. Share the rank card or keep it private.
-2. **Explore mining.** Start a fresh, unsaved session and choose mining. Compare the six-hour example cost with the result. Try ending with zero rewards. Then simulate a payout and compare the available amount with the locked portion.
+2. **Explore mining.** Start a fresh, unsaved session and choose mining. Compare the six-hour example cost with the result. Try ending with zero rewards. Then simulate a payout, tap **Collect to my wallet** and compare the available amount with the locked portion.
 
 ## The Kingdom of Neptune
 
@@ -145,7 +145,7 @@ The Golden Shellback card contains the artwork, demo rank and a common project l
 | Version | Deliverable | Test that matters |
 |---|---|---|
 | **0.2.8** | Browser experience and compass ceremony | Can a first-time visitor explain their balance and share safely? |
-| **0.3.4 · Live web demo** | Contextual help, three-action wallet, optional resume and offline caching. Android demo packaged, phone testing pending | Can it resume on two physical phones without duplicate activity? |
+| **0.3.5 · Live web demo** | Contextual help, three-action wallet, optional resume and offline caching. Android demo packaged, phone testing pending | Can it resume on two physical phones without duplicate activity? |
 | **0.4–0.5** | Wallet feasibility and two-device test payments | Can a restored wallet identify one payment out of two equal requests? |
 | **0.6–0.7** | Funding safeguards and remote rental trials | Can it block a wrong network, stale quote or duplicate booking? |
 | **0.8** | Closed beta and independent review | Can volunteer pairs repeat a payment without help? |

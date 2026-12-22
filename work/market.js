@@ -118,26 +118,58 @@ function marketRows(){
  return (market.usdt?row('USDT · Demo',fmtUnits(market.usdt)):'')+(market.eth?row('ETH · Base demo',ethText(market.eth))+row('wNPT · Base demo',fmtUnits(market.wrapped)):'')
 }
 function again(){
- if(step<3||market.run)return;
+ if(step<3||market.run||mining.ready)return;
  market.gpu=$('rig').value==='35'?35:20;
- market.run=Date.now();market.credit=0;saveDemo();render()
+ market.run=Date.now();mining.applied=market.credit;market.credit=0;saveDemo();render()
 }
 function endRun(paid){
  if(!market.run)return;
  const elapsedMs=Date.now()-market.run;
  const ok=paid===true&&elapsedMs>=0&&elapsedMs<21600000&&adjustment<=999994000000;
  market.run=0;
- if(ok)adjustment+=1000000;
+ if(ok)mining.ready=1;
  lastPayment=ok?'Mining payout · 1 NPT':'Session ended · No reward';
  saveDemo();render();
- if(view===4)$('resultMine').textContent=lastPayment
+ if(view===4&&!ok&&$('resultMine'))$('resultMine').textContent=lastPayment
 }
 function repeatMine(){
- if(market.run)return '<small>Mining · Demo</small><h1>Mining in progress</h1><div class=hero id=work>0</div><p>Example guesses attempted</p>'+row('Remaining','<span id=seconds>06:00:00</span>')+row('Actual charge','$0.00')+btn('Confirm 1 NPT demo payout','endRun(true)','gold wide')+btn('End with zero rewards','endRun(false)','wide');
- return '<small>Mining · Simulation</small><h1>Rent a miner</h1><div id=resultMine role=status></div><label>Six-hour session<select id=rig onchange="market.gpu=Number(this.value);quoteDemo()"><option value=20>Single GPU · $0.20 / hour</option><option value=35 '+(market.gpu===35?'selected':'')+'>Faster GPU · $0.35 / hour</option></select></label><div id=estimate></div>'+btn('Start mining demo','again()','gold wide')+row('Available',hiddenBalance?'••••':fmtUnits(availableUnits())+' NPT')+btn('Sell NPT directly','directSale()','wide')+btn('Review wallet','tab(1)','plain')
+ if(market.run||mining.ready)return miningDash();
+ return mineTotals()+'<small>Mining · Simulation</small><h1>Rent a miner</h1><div id=resultMine role=status></div><label>Six-hour session<select id=rig onchange="market.gpu=Number(this.value);quoteDemo()"><option value=20>Single GPU · $0.20 / hour</option><option value=35 '+(market.gpu===35?'selected':'')+'>Faster GPU · $0.35 / hour</option></select></label><div id=estimate></div>'+btn('Start mining demo','again()','gold wide')+row('Available',hiddenBalance?'••••':fmtUnits(availableUnits())+' NPT')+btn('Sell NPT directly','directSale()','wide')+btn('Review wallet','tab(1)','plain')
 }
 function quoteDemo(){
  if(!$('rig')||!$('estimate'))return;
  const total=Number($('rig').value)*6;
  $('estimate').innerHTML='<small>Compare rental costs</small>'+row('Maximum cost',dollars(total))+(market.credit?row('Compass credit','−'+dollars(market.credit)):'')+row('If no reward','−'+dollars(total-market.credit))+row('Actual charge','$0.00')
+}
+
+let mining={ready:0,collected:0,applied:0};
+function restoreMining(data){
+ const m=data.mining;
+ const collected=step>=3&&Number.isSafeInteger(m?.collected)&&m.collected>=(won?2:0)&&m.collected<1e9?m.collected:won?2:0;
+ const ready=step===2&&m?.ready===2?2:step>=3&&!market.run&&m?.ready===1?1:0;
+ mining={ready,collected,applied:credits.includes(m?.applied)?m.applied:0}
+}
+const mineAmount=n=>hiddenBalance?'••••':n.toFixed(2)+' NPT';
+function mineTotals(){
+ return '<div class=mineMeter><small>Mining payouts · Demo</small><strong>'+mineAmount(mining.collected+mining.ready)+'</strong>'+row('Collected to wallet',mineAmount(mining.collected))+row('Ready to collect',mineAmount(mining.ready))+'</div>'
+}
+function collect(){
+ const n=mining.ready;
+ if(!n||n===2&&step!==2||n===1&&(step<3||market.run))return;
+ if(n===1&&adjustment>999997000000)return;
+ mining.ready=0;mining.collected+=n;
+ if(n===2){won=true;step=3}else adjustment+=1000000;
+ lastPayment='Collected mining payout · '+n+' NPT';
+ saveDemo();tab(n===2?0:4);
+ if(n===1&&$('resultMine'))$('resultMine').textContent='Payout collected to your wallet.'
+}
+function miningDash(){
+ const first=step===2,gpu=first?rate:market.gpu;
+ if(mining.ready)return '<small>Mining · Demo</small><h1>Payout ready</h1>'+mineTotals()+
+ row('Destination','My TRIDENT wallet')+row('Network','Native NPT · Demo')+
+ (first?'<p class=caption>Half becomes available now. Half stays locked in this example.</p>':'<p class=caption>The full service payout becomes available.</p>')+
+ btn('Collect to my wallet','collect()','gold wide')+'<p class=caption>No address needed · No fee · Simulation only</p>';
+ return '<small>Mining in progress · Demo</small><div class=mineMeter><small>Estimated NPT · Live simulation</small><strong id=rolling>0.000000</strong><progress id=mineProgress max=21600 value=0 aria-label="Session progress"></progress>'+row('Time left','<span id=seconds>06:00:00</span>')+row('Guesses','<span id=work>0</span>')+row('Speed',(gpu===20?'1,200':'1,900')+' guesses/s')+row('Collected to wallet',mineAmount(mining.collected))+'</div>'+
+ '<p class=caption>Work estimate only. A session can still pay zero.</p>'+row('Example cap',dollars(gpu*6-(first?0:mining.applied)))+
+ btn('Simulate confirmed payout',first?'finish(true)':'endRun(true)','gold wide')+btn('End with zero rewards',first?'finish(false)':'endRun(false)','wide')
 }

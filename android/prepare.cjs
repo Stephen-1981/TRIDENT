@@ -9,7 +9,7 @@ function change(pattern, replacement) {
   html = updated;
 }
 change(/<link rel=manifest.*?<title>/, '<title>');
-change(/<a [^>]*>TRIDENT whitepaper<\/a>/, 'Android demo 3');
+change(/<a [^>]*>TRIDENT whitepaper<\/a>/, 'Android demo 4');
 change(/function installHelp\(\)\{[\s\S]*?async function installApp/, `function installHelp(){
   return '<p class=muted>Android demo · Works offline. Save progress before leaving. No real funds.</p>'
 }
