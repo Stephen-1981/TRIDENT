@@ -1,0 +1,61 @@
+name: TRIDENT regtest foreign proof upgrade
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['mobile-upgrade/**', '.github/workflows/mobile-upgrade.yml']
+permissions:
+  contents: read
+jobs:
+  foreign-upgrade:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CORE: ebfeacf388ebaae1b48bf5e71dc26595e70de749
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_PROFILE_DEV_INCREMENTAL: 'false'
+      CARGO_PROFILE_DEV_BUILD_OVERRIDE_OPT_LEVEL: '0'
+      CARGO_BUILD_JOBS: '3'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Install native prerequisites
+        run: sudo apt-get update -qq && sudo apt-get install -y libleveldb-dev libsnappy-dev cmake clang libstdc++-14-dev protobuf-compiler
+      - uses: actions/cache/restore@v4
+        id: binaries
+        with:
+          path: tools-bin
+          key: lab-linux-x64-v1-${{ env.CORE }}
+      - uses: actions/checkout@v5
+        with:
+          repository: Neptune-Crypto/neptune-core
+          ref: ${{ env.CORE }}
+          path: upstream
+          persist-credentials: false
+      - name: Compile pinned Core and CLI if not cached
+        if: steps.binaries.outputs.cache-hit != 'true'
+        run: |
+          test "$(git -C upstream rev-parse HEAD)" = "$CORE"
+          cd upstream
+          cargo build --locked -j 3 --bin neptune-core --bin neptune-cli --bin neptune-prover
+          mkdir ../tools-bin
+          cp target/debug/{neptune-cli,neptune-core,neptune-prover} ../tools-bin/
+      - uses: actions/cache/save@v4
+        if: steps.binaries.outputs.cache-hit != 'true'
+        with:
+          path: tools-bin
+          key: lab-linux-x64-v1-${{ env.CORE }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Generate separate mock foreign upgrade experiment
+        run: python3 mobile-upgrade/overlay.py
+      - name: Compile Android native transaction gate
+        run: bash mobile-send/build.sh
+      - name: Verify node upgrades public proof collection and confirms exact recipient
+        run: bash mobile-send/check.sh

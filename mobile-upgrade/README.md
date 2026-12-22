@@ -1,0 +1,7 @@
+# Actual isolated foreign proof upgrade behavior
+
+Use the existing confirmed, disposable input and native-validated wallet witness. Android generates an official **regtest mock ProofCollection** and exports only the public RPC transaction, never its primitive witness. A second isolated node runs the upstream foreign proof-upgrading option with a test-only minimum gobbling fee and 60% of the existing transaction fee as the configured reward. Its public reward address belongs to the first isolated wallet, not the payment recipient.
+
+Observe the public collection via mempool RPC, then require two independent nodes to show matching upgraded SingleProof and kernel, original payment output and input absolute indices unchanged, an extra fee reward output, percentage charged solely within the reviewed fee, and the exact recipient 0.09 test NPT. Confirm the actual block with both nodes and original recipient output. Transaction ID alone is not a reliable confirmation identifier after a fee-funded upgrade.
+
+Pinned upstream defaults in this source version are a 60% gobbling fraction, minimum 0.01 NPT reward, and 0.0005 NPT minimum relayed PC fee per input. These are configurable defaults, not a quote or guarantee of any live node policy. The test deliberately configures a lower minimum because the disposable transaction's 0.01 total fee would not meet default reward threshold. No live network, real money, paid service, genuine recursive proof, or public release.
