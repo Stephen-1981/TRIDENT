@@ -1,0 +1,36 @@
+name: Neptune Android native compatibility
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['mobile-native/**', '.github/workflows/mobile-native.yml']
+permissions:
+  contents: read
+jobs:
+  native-address:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      CORE: ebfeacf388ebaae1b48bf5e71dc26595e70de749
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_PROFILE_DEV_INCREMENTAL: 'false'
+      CARGO_PROFILE_DEV_BUILD_OVERRIDE_OPT_LEVEL: '0'
+      CARGO_BUILD_JOBS: '3'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: Neptune-Crypto/neptune-core
+          ref: ebfeacf388ebaae1b48bf5e71dc26595e70de749
+          path: upstream
+          persist-credentials: false
+      - name: Install pinned Android NDK
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.2.12479018"
+          rustc --version
+      - name: Compile native wallet compatibility probe
+        run: bash mobile-native/build.sh
+      - name: Execute on offline Android 15 emulator
+        run: bash mobile-native/check.sh

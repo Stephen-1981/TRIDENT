@@ -88,7 +88,7 @@ Use one primary action per screen. Design at 360 × 800 first, then check 320, 3
 >
 > **Start your voyage** · Restore wallet · Try the demo
 
-See the [wallet compatibility review](REGTEST.md#android-wallet-compatibility) before selecting a wallet stack. The APK tests interface behaviour only.
+The isolated Linux regtest lab has now verified two-wallet payment and funded seed-only recovery. See [native evidence](REGTEST.md) and the new [Android native compatibility gate](../mobile-native/README.md) before selecting a wallet stack. The existing APK tests interface behaviour only; the separate Android probe must prove it can actually execute the pinned official crate before any live wallet integration.
 
 ## Payout acceptance checks
 
