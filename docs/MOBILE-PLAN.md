@@ -4,7 +4,7 @@
 
 **Cross the Line.** Give someone new to Neptune Cash a way to receive private digital cash, see what they can spend and make their first payment from a phone. Let them explore mining without committing money.
 
-**Starting position.** [v0.3.6](../CHANGELOG.md) is an installable mobile web prototype. Pay has three actions, Send, Receive and Swap. Transfers, repeat mining runs, swaps and two-wallet offers are simulations. The [offline Android demo](https://github.com/Stephen-1981/TRIDENT/actions/runs/50963541901) compiled and passed package verification. It requires physical phone testing. No production signing, exchange access, paid compute or app store build.
+**Starting position.** [v0.3.7](../CHANGELOG.md) is an installable mobile web prototype. Pay has three actions, Send, Receive and Swap. Transfers, repeat mining runs, swaps and two-wallet offers are simulations. The [offline Android demo](https://github.com/Stephen-1981/TRIDENT/actions/runs/50963541901) compiled and passed package verification. It requires physical phone testing. No production signing, exchange access, paid compute or app store build.
 
 **Proposed first audience.** Existing NPT community members willing to test with a second person, including someone who has never used Neptune. The first useful action should work without an exchange account, a GPU or knowledge of naval tradition.
 
@@ -60,7 +60,7 @@ Collect in any order after Gold. No fees, time limit, public ledger, real transa
 | Variable reward | Help follows the current task, selected miner and wallet state. Badge requirements stay predictable. | Vary advice by relevant wallet state, never randomise monetary rewards. |
 | Investment | Save progress on this device and resume. | Let users choose a favourite shortcut and privacy settings. Keep the data local. |
 
-**Growth experiment.** Offer the rank-only share card after completion. No automatic posting, referral payout or forced contact access. Test whether a recipient understands how to try the demo using a generic project link to the [public demo](https://stephen-1981.github.io/TRIDENT/). Never embed wallet identifiers. No external tracking added.
+**Growth experiment.** Offer the milestone card after completion. No automatic posting, referral payout or forced contact access. Test whether a recipient understands how to try the demo using a generic project link to the [public demo](https://stephen-1981.github.io/TRIDENT/). Never embed wallet identifiers. No external tracking added.
 
 **Pilot measures.** Of testers who reach Shellback, record how many complete the checks within 30 days, how many return for a useful task on days 7 and 30, and where people stop. Use voluntary feedback. Proposed target is at least 8 of 10 completing without assistance. A one-session completion is valid. Track repeat use separately.
 
@@ -77,7 +77,7 @@ Use one primary action per screen. Design at 360 × 800 first, then check 320, 3
 | Activity | Check receipt | Show the origin of the status and distinguish waiting, detected, confirmed, locked, failed and reversed. Never show success from a timer. |
 | Pay | Review payment | Scan or paste. Show amount, destination, fee, total and remaining spendable balance. Keep Send, Receive and Swap as the only Pay actions. Provide a review step before authorisation. |
 | Mine | Try a free simulation | Show work rate, runtime and cost separately from earned NPT. Explain that a run can cost money and earn zero. Keep real rentals disabled until tested. |
-| Profile | View rank | Optional Court guidance, wallet security, recovery and a preview of the share card. Rank only by default. No address, balances, identifying metadata or automatic posting. |
+| Profile | View rank | Optional Court guidance, wallet security, recovery and a preview of the share card. Show the rank and earned progress by default. No address, balances, identifying metadata or automatic posting. |
 
 **Navigation.** Home, Pay, Mine, Profile on the bottom bar. Keep Receive visible on Home. Use a 44 px help button for the current task. Keep the directory in Profile and collapse checks and badges until requested. Royal Bears explain first steps, Royal Doctor handles wallet safety, Davy Jones explains rental costs, Amphitrite explains locked rewards, Triton helps with requests and Proteus previews sharing. Neptune appears at the crossing. Let people skip the story entirely.
 
@@ -92,7 +92,7 @@ See the [wallet compatibility review](REGTEST.md#android-wallet-compatibility) b
 
 ## Payout acceptance checks
 
-Check the running meter and one-tap wallet transfer at 360 px. Preview a public card before and after crossing. The only variable public detail is the milestone. Cancel sharing without losing progress. Test the Android share sheet and browser download fallback.
+Check the running meter and one-tap wallet transfer at 360 px. Preview a public card before and after crossing. Verify the live guess snapshot, payout milestone, Shellback and Golden Shellback designs. Decode the QR on an exported or forwarded card. A new visitor should reach the simulator in one tap while a saved session should resume unchanged. Cancel sharing without losing progress. Test the Android share sheet and browser download fallback.
 
 Mine → Start mining demo → Simulate confirmed payout → Collect to my wallet. Verify the estimate never changes available funds. Restart with a saved uncollected payout. Collect twice and check a single receipt. Repeat after crossing and verify no repeated ceremony. A zero-result run leaves collected totals unchanged. Compare [production requirements](../WHITEPAPER.md#one-tap-to-collect).
 

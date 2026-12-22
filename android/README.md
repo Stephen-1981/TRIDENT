@@ -2,6 +2,10 @@
 
 This is an offline WebView test shell for the same simulation as [the browser demo](https://stephen-1981.github.io/TRIDENT/). It has no permissions, native wallet, JavaScript bridge or external navigation. Mining cards may leave the app via an explicit Android share action. Only the two public PNGs can be shared with temporary read access. Save progress explicitly before rotating or closing the app. This installation uses its own storage.
 
+## Test 6 invitations
+
+Share my voyage offers a public progress image and invitation. Only the start, ready, crossed and gold actions are handled by the native share sheet. The emulator test uses a QR reader against the rendered preview, then opens and dismisses the chooser without posting.
+
 ## Android navigation regression
 
 Demo 1 applied padding inside the WebView. On a reported 720-class phone the three-button bar intercepted the lower tab targets. Demo 2 uses a parent frame and handles system bars, cutouts and keyboard insets together on API 30 and later. Older devices use system window fitting. The separate package ID preserves demo 1 and its progress.

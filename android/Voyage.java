@@ -1,4 +1,4 @@
-package org.lionsshare.trident.demo5;
+package org.lionsshare.trident.demo6;
 
 import android.app.Activity;
 import android.content.Intent;
@@ -45,10 +45,14 @@ public final class Voyage extends Activity {
         page.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest r) {
                 String url = r.getUrl().toString();
-                boolean crossed = url.equals(ORIGIN + "share/crossed");
-                if (r.isForMainFrame() && r.hasGesture() && (crossed || url.equals(ORIGIN + "share/start"))) {
-                    String message = (crossed ? "I crossed the Line." : "My first voyage.")
-                        + " Try the TRIDENT mining demo for Neptune Cash. https://stephen-1981.github.io/TRIDENT/";
+                String intro = null;
+                if (url.equals(ORIGIN + "share/gold")) intro = "I earned Golden Shellback.";
+                if (url.equals(ORIGIN + "share/crossed")) intro = "I crossed the Line and became a Shellback.";
+                if (url.equals(ORIGIN + "share/ready")) intro = "My first demo payout is ready.";
+                if (url.equals(ORIGIN + "share/start")) intro = "I started mining in the TRIDENT demo.";
+                if (r.isForMainFrame() && r.hasGesture() && intro != null) {
+                    boolean crossed = url.endsWith("/crossed") || url.endsWith("/gold");
+                    String message = intro + " Can you earn your first compass? Try the free Neptune Cash demo. https://stephen-1981.github.io/TRIDENT/join/";
                     // Only the fixed public artwork, never a screenshot of the wallet.
                     w.evaluateJavascript("document.getElementById('mineCard')?.toDataURL('image/png')",
                         data -> shareCard(message, crossed, data));

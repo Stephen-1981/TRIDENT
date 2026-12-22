@@ -1,5 +1,11 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
-const html=fs.readFileSync('work/voyage.html','utf8').replace('TOKENIMAGE',fs.readFileSync('work/npt.webp').toString('base64')).replace('/*MARKET*/',()=>fs.readFileSync('work/market.js','utf8')).replace('/*COMPASS*/',()=>fs.readFileSync('work/compass.js','utf8')).replace('HEROPIC',fs.readFileSync('work/hero.jpg').toString('base64')).replace('COURTPIC',fs.readFileSync('work/court.jpg').toString('base64'));
+const marketSource=fs.readFileSync('work/market.js','utf8');
+const invite=marketSource.match(/const shareSite='([^']+)'/)[1];
+const qr=require('./qr.js')(0,'M');qr.addData(invite);qr.make();
+const size=qr.getModuleCount();
+assert.equal(size,33,'Review card margins if the invitation URL changes');
+const matrix=Array.from({length:size},(_,y)=>Array.from({length:size},(_,x)=>Number(qr.isDark(y,x))).join(''));
+const html=fs.readFileSync('work/voyage.html','utf8').replace('TOKENIMAGE',fs.readFileSync('work/npt.webp').toString('base64')).replace('/*MARKET*/',()=>marketSource.replace('/*INVITE_MATRIX*/[]',JSON.stringify(matrix))).replace('/*COMPASS*/',()=>fs.readFileSync('work/compass.js','utf8')).replace('HEROPIC',fs.readFileSync('work/hero.jpg').toString('base64')).replace('COURTPIC',fs.readFileSync('work/court.jpg').toString('base64'));
 const els={'pay-send':{setAttribute(){}},'pay-receive':{setAttribute(){}},'pay-swap':{setAttribute(){}}},ctx=vm.createContext({document:{getElementById:id=>els[id]??={innerHTML:''},querySelectorAll:()=>[]},setInterval(){},URL,Blob,atob});
 function run(code){return vm.runInContext(code,ctx)}
 run(html.split('<script>')[1].split('</script>')[0]);
@@ -172,4 +178,17 @@ assert.equal(run('availableUnits()'),2000000);
 run("tab(4);again();endRun(false);collect()");
 assert.equal(run('mining.collected'),3);
 run('resetDemo()');assert.equal(run('mining.collected'),0);
+ctx.location={hash:'#join'};
+test('tab(0)','Try mining NPT');
+run('start()');assert.equal(run('voyageMilestone()[0]'),'start');
+run('finish(true)');assert.equal(run('voyageMilestone()[0]'),'ready');
+run('collect()');assert.equal(run('voyageMilestone()[0]'),'crossed');
+test('tab(0)','Share my voyage');
+assert.ok(!els.panel.innerHTML.includes('Try mining NPT'));
+run('passed=1');assert.equal(run('voyageMilestone()[2]'),'1 of 7 compasses earned');
+run("step=4;passed=3;extras.add(4);updatePass(6,'A','transfer')");
+assert.equal(run('voyageMilestone()[2]'),'5 of 7 compasses earned');
+assert.equal(run('voyageMilestone()[0]'),'gold');
+assert.equal(run('shareSite'),'https://stephen-1981.github.io/TRIDENT/join/');
+assert.doesNotMatch(run('JSON.stringify(voyageMilestone())'),/wallet|address|balance|NPT|USDT/i);
 console.log('Voyage, mobile, wallet and Court checks passed');fs.writeFileSync('outputs/Trident-Voyage.html',html)

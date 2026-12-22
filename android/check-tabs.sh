@@ -31,9 +31,9 @@ adb shell cmd overlay list | grep navbar || true
 adb shell input keyevent 82
 adb shell wm dismiss-keyguard
 adb install TRIDENT-demo.apk
-adb shell am start -W -n org.lionsshare.trident.demo5/.Voyage
+adb shell am start -W -n org.lionsshare.trident.demo6/.Voyage
 sleep 8
-python3 -m pip install --quiet Pillow
+python3 -m pip install --quiet Pillow zxing-cpp==2.3.0
 python3 - <<'PY'
 import io, subprocess, time
 from PIL import Image
@@ -72,6 +72,7 @@ def locate(name):
         return r>=238 and 160<g<245 and b<190
     ys=[y for y in range(440,top) if sum(highlighted(x,y) for x in range(80,640,10))>=28]
     assert ys,name
+    if name=='share': ys=[y for y in ys if y>=max(ys)-92]
     return (min(ys)+max(ys))//2
 tap(450,top+104)
 tap(210,locate('rent'))
@@ -84,6 +85,10 @@ for attempt in range(3):
     print('Share button at',y)
     if abs(y-claim)>35: break
 assert abs(y-claim)>35,'Missing share preview'
+import zxingcpp
+invites=zxingcpp.read_barcodes(Image.open('tabs-share.png').convert('RGB'))
+assert any(code.text=='https://stephen-1981.github.io/TRIDENT/join/' for code in invites),'QR invitation not readable'
+print('Scanned the public invitation directly from the card preview')
 tap(340,y)
 for i in range(10):
     activity=subprocess.check_output(['adb','shell','dumpsys','activity','activities']).decode()

@@ -1,4 +1,4 @@
-package org.lionsshare.trident.demo5;
+package org.lionsshare.trident.demo6;
 
 import android.content.*;
 import android.database.*;

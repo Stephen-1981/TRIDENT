@@ -163,7 +163,58 @@ function collect(){
  saveDemo();tab(n===2?0:4);
  if(n===1&&$('resultMine'))$('resultMine').textContent='Payout collected to your wallet.'
 }
-const shareSite='https://stephen-1981.github.io/TRIDENT/';
+const shareSite='https://stephen-1981.github.io/TRIDENT/join/';
+const inviteCode=/*INVITE_MATRIX*/[];
+function inviteQR(x,left,top,scale){
+ const side=(inviteCode.length+8)*scale;
+ x.save();x.shadowBlur=0;x.fillStyle='#fff';x.fillRect(left,top,side,side);
+ x.fillStyle='#021628';
+ inviteCode.forEach((row,y)=>{for(let i=0;i<row.length;i++)if(row[i]==='1')x.fillRect(left+(4+i)*scale,top+(4+y)*scale,scale,scale)});
+ x.restore()
+}
+function voyageMilestone(){
+ const earned=titles.filter((_,i)=>unlocked(i)).length;
+ const progress=earned+' of 7 compasses earned';
+ if(step===4)return ['gold','Golden Shellback',progress,earned];
+ if(step===3)return ['crossed','Shellback',earned?progress:'First demo NPT received',earned];
+ if(mining.ready)return ['ready','First payout ready','Next stop  •  Shellback',0];
+ const guesses=step===2?Math.floor(Math.max(0,Date.now()-t0)*(rate===20?1.2:1.9)):0;
+ return ['start','Pollywog',guesses?guesses.toLocaleString('en-GB')+' simulated guesses':'My first mining run',0]
+}
+function inviteCaption(key){
+ return ({gold:'I earned Golden Shellback.',crossed:'I crossed the Line and became a Shellback.',ready:'My first demo payout is ready.',start:'I started mining in the TRIDENT demo.'})[key]+' Can you earn your first compass? Try the free Neptune Cash demo.'
+}
+function voyageArt(c,milestone){
+ const [key,title,detail,earned]=milestone;
+ const x=c.getContext('2d');
+ x.fillStyle='#031523';x.fillRect(0,0,1000,1160);
+ if($('scene').naturalWidth)x.drawImage($('scene'),-298,-18,1460,836);
+ const g=x.createLinearGradient(0,0,0,705);
+ g.addColorStop(0,'#021424bc');g.addColorStop(.35,'#03152305');g.addColorStop(.68,'#03152398');g.addColorStop(1,'#031523');
+ x.fillStyle=g;x.fillRect(0,0,1000,836);
+ x.strokeStyle='#d8ac68';x.lineWidth=2;x.strokeRect(22,22,956,1116);
+ x.textAlign='center';x.shadowBlur=10;x.shadowColor='#031523';
+ function line(s,y,size,color='#fff',family='Georgia',left=500,width=880){x.fillStyle=color;x.font='bold '+size+'px '+family;x.fillText(s,left,y,width)}
+ line('T R I D E N T    /    N E P T U N E   C A S H',88,30,'#ffe3a8');
+ if(earned){
+  const coin=document.createElement('canvas');coin.width=coin.height=900;
+  compass(coin,key==='gold'?6:passed-1,true);
+  x.save();x.beginPath();x.arc(500,402,157,0,Math.PI*2);x.clip();x.drawImage(coin,330,232,340,340);x.restore()
+ }else{
+  x.save();x.beginPath();x.arc(500,430,95,0,Math.PI*2);x.clip();x.drawImage($('nptToken'),404,334,192,192);x.restore()
+ }
+ line('M Y   V O Y A G E    /    D E M O',592,27,'#8debe7','Arial');
+ line(title,690,87,'#fff1cf');line(detail,754,42,'#fff','Arial');
+ if(earned){
+  for(let i=0;i<7;i++){x.fillStyle=i<earned?'#ffd078':'#285164';x.fillRect(155+i*100,792,88,10)}
+ }else line(key==='crossed'?'✦   EQUATOR CROSSED   ✦':'✦   VOYAGE  01   ✦',813,26,'#ffcf82','Arial');
+ x.shadowBlur=0;x.fillStyle='#ffcf80';x.fillRect(65,873,574,98);
+ line('Try mining NPT  →',938,49,'#071c2b','Arial',352,540);
+ line('Free demo  ·  No sign-up',1026,33,'#99eee1','Arial',352,575);
+ line('stephen-1981.github.io/TRIDENT/join/',1087,29,'#fff','Arial',352,584);
+ inviteQR(x,682,858,6)
+}
+
 function shareMineButton(){
  return btn('Share my voyage  ↗','miningPreview()','plain launchShare')
 }
@@ -188,23 +239,14 @@ function miningDash(){
  '<div class=mineTools>'+btn('End at zero',first?'finish(false)':'endRun(false)','plain')+shareMineButton()+'</div>'
 }
 function miningPreview(){
- const headline=step>=3?'I crossed the Line.':'My first voyage.';
- const caption=headline+' Try the TRIDENT mining demo for Neptune Cash.';
- desk('Share my voyage','<canvas id=mineCard width=1000 height=1080></canvas><p class=caption>Demo only · No amounts, addresses or activity history.</p><div id=shareMineAction></div>'+btn('Cancel','cancelOffer()','plain'));
- const c=$('mineCard'),x=c.getContext('2d');
- x.fillStyle='#031523';x.fillRect(0,0,1000,1080);
- if($('scene').naturalWidth)x.drawImage($('scene'),-286,0,1410,810);
- const g=x.createLinearGradient(0,0,0,840);g.addColorStop(0,'#00132942');g.addColorStop(.34,'#03152310');g.addColorStop(.84,'#031523ff');x.fillStyle=g;x.fillRect(0,0,1000,850);
- x.strokeStyle='#d8ac68';x.lineWidth=2;x.strokeRect(26,26,948,1028);
- x.textAlign='center';x.shadowBlur=10;x.shadowColor='#031523';
- function line(text,y,size,color='#fff',family='Georgia'){x.fillStyle=color;x.font='bold '+size+'px '+family;x.fillText(text,500,y,894)}
- line('T R I D E N T',114,54,'#ffdc9e');
- x.save();x.beginPath();x.arc(500,520,85,0,Math.PI*2);x.clip();x.drawImage($('nptToken'),414,434,172,172);x.restore();
- line(headline,720,77);line('NEPTUNE CASH   /   MINING DEMO',803,36,'#ffda91','Arial');
- line('Start your voyage',906,46,'#88f7ed');line('stephen-1981.github.io/TRIDENT/',976,32,'white','Arial');
+ const milestone=voyageMilestone(),caption=inviteCaption(milestone[0]);
+ desk('Share my voyage','<canvas id=mineCard width=1000 height=1160></canvas><p class=caption>Shares your demo milestone. No amounts or addresses.</p><div id=shareMineAction></div>'+btn('Cancel','cancelOffer()','plain'));
+ const c=$('mineCard');
+ c.setAttribute('aria-label',milestone[1]+'. '+milestone[2]+'. Try mining NPT in the free demo.');
+ voyageArt(c,milestone);
  const controls=$('shareMineAction'),nativeUrl='https://trident.invalid/share/';
  if(window.androidDemo){
-  controls.innerHTML='<p>'+caption+'</p><a class="gold wide nativeShare" href="'+nativeUrl+(step>=3?'crossed':'start')+'">Share card &amp; link</a>';
+  controls.innerHTML='<p>'+caption+'</p><a class="gold wide nativeShare" href="'+nativeUrl+milestone[0]+'">Share card &amp; link</a>';
   return
  }
  controls.innerHTML=btn('Share card & link','shareMiningCard()','gold wide')+'<a id=downloadMine class=plain download="TRIDENT-voyage.png">Save image</a>';
@@ -218,5 +260,5 @@ function miningPreview(){
    await navigator.share(data)
   }catch(e){if(e.name!=='AbortError')controls.querySelector('button').textContent='Share unavailable · Save below'}
  };
- if(!navigator.share)controls.querySelector('button').textContent='Copy message & link'
+ if(!navigator.share)controls.querySelector('button').textContent='Copy invitation & link'
 }

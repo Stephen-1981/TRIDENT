@@ -2,7 +2,7 @@
 ## A mobile home for Neptune Cash
 
 **Product and engineering whitepaper · Edition 1.2 · 21 December 2026**  
-Lion’s Share Group · Independent project · [Public prototype v0.3.6](CHANGELOG.md)
+Lion’s Share Group · Independent project · [Public prototype v0.3.7](CHANGELOG.md)
 
 [Try the demo](https://stephen-1981.github.io/TRIDENT/) · [Build and tests](README.md#development) · [Mobile specification](docs/MOBILE-PLAN.md) · [Integration checks](docs/ASSET-ROUTES.md)
 
@@ -133,7 +133,9 @@ The three optional challenges follow Gold in any order. The metals and stones de
 
 A session begins with a visible cost limit and end time. The dashboard gives a reason to check back by showing the session clock, guess rate, live estimate and confirmed collections. Its aqua arc compares the selected GPU speed with the faster example. The thin progress bar measures elapsed time. Financial outcomes come from the payout state alone.
 
-The voluntary habit loop starts when a payout is ready. A single tap collects it. The user sees what became available, can keep local progress and can mark the milestone with a branded social card. There is no reward for posting. A fresh visitor following the plain demo URL can try the same journey without exposing a referral identifier. The card changes at the first crossing. No balance, asset ID, address, profit or hardware identifier enters the public artwork. Measure comprehension, successful collection and voluntary return in consented pilots. No tracking is embedded in the card.
+The voluntary habit loop starts when a payout is ready. A single tap collects it. The user sees what became available, can keep local progress and can mark the milestone with a branded social card. There is no reward for posting. The invitation asks “Can you earn your first compass?” A running session shows a snapshot of simulated work. A payout can be celebrated before collection. After crossing, the card shows the rank, the earned compass design and progress towards seven achievements. These are historical accomplishments. Selling a compass does not change what a user earned.
+
+A QR code and [plain invitation link](https://stephen-1981.github.io/TRIDENT/join/) both lead to **Try mining NPT**. The visitor can start a free simulation in one tap, collect the example payout and pass a Court check to earn the first compass. Existing saved sessions retain their progress. No balance, asset ID, address, profit or hardware identifier enters the public artwork. Measure comprehension, successful collection and voluntary return in consented pilots. No tracking is embedded in the card.
 
 ### One tap to collect
 
@@ -185,7 +187,7 @@ The partnership proposal is a limited trial with approved hosts, a published fee
 
 A miner with an available payout can choose **Sell NPT directly**, enter an amount and a total USDT price, and send a time-limited offer to one buyer. A compass holder can offer a particular collectible for native NPT. Keep Pay focused on Send, Receive and Swap. Offer creation belongs beside the asset being sold.
 
-The 0.3.6 simulator plays both wallets on one device. A two-minute offer reserves nothing. Acceptance rechecks ownership, available funds, benefit status and expiry. A decline, cancellation or expired quote moves nothing. A local update cannot prove settlement across two independent wallets. Neither party deposits funds with TRIDENT.
+The 0.3.7 simulator plays both wallets on one device. A two-minute offer reserves nothing. Acceptance rechecks ownership, available funds, benefit status and expiry. A decline, cancellation or expired quote moves nothing. A local update cannot prove settlement across two independent wallets. Neither party deposits funds with TRIDENT.
 
 | Proposed route | Proof required before release |
 |---|---|
@@ -233,7 +235,7 @@ A single green profit number would conceal the shortfall. The proposed portfolio
 
 The default card answers one question, “What did I achieve?” It may use a public artwork design, rank and generic demo link. A future performance card would let a user explicitly choose a period and percentage, then separately opt into currency amounts. A preview must show the exact exported pixels. Explain that even a percentage can disclose information in a small community. Never add the receiving address, QR, customer invoice, transaction reference, unique NFT identifier, contact list or location. Keep the financial toggle off for a new export.
 
-A possible public caption is “I crossed the Line with TRIDENT. Try the Neptune Cash demo.” The user decides whether to share. A forwarded card is neither evidence of funds nor proof of current NFT ownership. An opt-in merchant receipt has a different audience and must use a separate export path.
+An example invitation is “I earned Golden Shellback. Can you earn your first compass?” The user decides whether to share. A forwarded card is neither evidence of funds nor proof of current NFT ownership. An opt-in merchant receipt has a different audience and must use a separate export path.
 
 ## 6. How we will build it
 
@@ -339,7 +341,7 @@ Versions express sequence. Dates depend on evidence. Payments can advance while 
 
 | Stage | Deliverable | Exit test |
 |---|---|---|
-| **0.3.6 · Public prototype** | Browser voyage, simulator, Send, Receive, simulated swaps and private offers, Court, compass gallery, replayable induction and rank card | Run automated checks, inspect narrow layouts and collect voluntary feedback |
+| **0.3.7 · Public prototype** | Browser voyage, simulator, Send, Receive, simulated swaps and private offers, Court, compass gallery, replayable induction and rank card | Run automated checks, inspect narrow layouts and collect voluntary feedback |
 | **0.3 · Android demo** | [Offline demo APK](https://github.com/Stephen-1981/TRIDENT/actions/runs/50963541901) built from the web simulation. Wallet integration remains separate | Test two physical phones including one lower-spec model. Resume without duplicated activity |
 | **0.4 · Wallet feasibility** | Check [version compatibility](docs/REGTEST.md#android-wallet-compatibility), then compare embedded and external signing on an isolated local test network | Demonstrate create, restore and sync. Publish resource measurements and the trust model |
 | **0.5 · Payments** | Two independent wallets, requests, QR fallback and payment reconciliation | Correctly settle equal payments to separate addresses. Pass lock, replay, offline, reversal and recovery scenarios |

@@ -2,6 +2,12 @@
 
 [Try the demo](https://stephen-1981.github.io/TRIDENT/) · [Mobile roadmap](docs/MOBILE-PLAN.md) · [How to contribute](CONTRIBUTING.md)
 
+## 0.3.7 · 22 December 2026
+
+- Share my voyage now celebrates the current demo milestone and shows compass progress after earning a badge. The ceremony uses the same share preview.
+- The QR and invitation link lead to a one-tap demo start. The generic URL has no account or referral identifier. An existing saved session takes priority.
+- Local build assertions cover milestone selection, achievements after transfer and new versus returning visitors. All 17 Node tests passed.
+
 ## 0.3.6 · 22 December 2026
 
 [Android Test 5 archive](https://github.com/Stephen-1981/TRIDENT/actions/runs/50963541901/artifacts/17506474465) · [Build](https://github.com/Stephen-1981/TRIDENT/actions/runs/50963541901) · [Emulator screenshots](https://github.com/Stephen-1981/TRIDENT/actions/runs/50963541901/artifacts/17507184352)
