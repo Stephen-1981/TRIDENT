@@ -50,6 +50,7 @@ cp "$apk" mobile-native/out/TRIDENT-Wallet-Lab.apk
 "$tools/apksigner" verify --verbose mobile-native/out/TRIDENT-Wallet-Lab.apk
 "$tools/aapt2" dump badging mobile-native/out/TRIDENT-Wallet-Lab.apk > "$dir/manifest.txt"
 grep -F "package: name='org.lionshare.trident.walletlab'" "$dir/manifest.txt"
+grep -F "launchable-activity: name='org.lionshare.trident.walletlab.WalletLab'" "$dir/manifest.txt"
 if grep '^uses-permission' "$dir/manifest.txt"; then exit 1; fi
 unzip -Z1 mobile-native/out/TRIDENT-Wallet-Lab.apk > "$dir/apk-entries.txt"
 grep -Fx classes.dex "$dir/apk-entries.txt"

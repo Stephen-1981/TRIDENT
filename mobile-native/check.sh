@@ -34,10 +34,27 @@ printf '%s\n' "$result"
 # Exercise the separate test-only APK and JNI from the actual Android UI.
 adb shell input keyevent 82
 adb shell wm dismiss-keyguard
-adb install mobile-native/out/TRIDENT-Wallet-Lab.apk
-adb shell am start -W -n org.lionsshare.trident.walletlab/.WalletLab
+package=org.lionshare.trident.walletlab
+user="$(adb shell am get-current-user | tr -d '\r')"
+[[ "$user" =~ ^[0-9]+$ ]]
+adb install --user "$user" mobile-native/out/TRIDENT-Wallet-Lab.apk
+# Confirm the installed package and exact exported launcher for the active user.
+resolved=""
+for i in {1..15}; do
+  resolved="$(adb shell cmd package resolve-activity --brief --user "$user" -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$package" | tr -d '\r' | tail -n 1)"
+  if [[ "$resolved" == "$package/.WalletLab" || "$resolved" == "$package/$package.WalletLab" ]]; then break; fi
+  sleep 2
+done
+printf 'Launcher resolved for user %s: %s\n' "$user" "$resolved"
+adb shell pm path --user "$user" "$package"
+if [[ "$resolved" != "$package/.WalletLab" && "$resolved" != "$package/$package.WalletLab" ]]; then
+  adb shell dumpsys package "$package"
+  exit 1
+fi
+adb shell am start -W --user "$user" -n "$resolved"
+export TRIDENT_LAB_USER="$user" TRIDENT_LAB_LAUNCHER="$resolved"
 python3 - <<'PY'
-import re, subprocess, time, xml.etree.ElementTree as ET
+import os, re, subprocess, time, xml.etree.ElementTree as ET
 def adb(*parts):
     return subprocess.check_output(["adb",*parts], text=True)
 def tree():
@@ -58,8 +75,8 @@ def run():
     result=find("PASS · native address and recovery checks")
     print(result.get("text"),flush=True)
 run()
-adb("shell","am","force-stop","org.lionsshare.trident.walletlab")
-adb("shell","am","start","-W","-n","org.lionsshare.trident.walletlab/.WalletLab")
+adb("shell","am","force-stop","--user",os.environ["TRIDENT_LAB_USER"],"org.lionshare.trident.walletlab")
+adb("shell","am","start","-W","--user",os.environ["TRIDENT_LAB_USER"],"-n",os.environ["TRIDENT_LAB_LAUNCHER"])
 run()
 adb("shell","rm","/sdcard/trident-lab.xml")
 print("TRIDENT_ANDROID_JNI_UI_RESTART_OK")
