@@ -53,7 +53,7 @@ jobs:
           path: tools-bin
           key: lab-linux-x64-v1-${{ env.CORE }}
       - name: Funding guard tests
-        run: node --test lab/funding.test.cjs
+        run: node --test lab/funding.test.cjs lab/payment.test.cjs
       - name: Two disposable wallets on loopback
         run: |
           sudo unshare --net bash -c 'ip link set lo up && exec runuser -u "$1" -- "$2" lab/wallet.cjs' lab "$(id -un)" "$(command -v node)"

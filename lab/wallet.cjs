@@ -5,6 +5,7 @@ const {execFileSync,spawn}=require('node:child_process');
 const {address}=require('../work/core.js');
 const {probe}=require('../work/probe.cjs');
 const {fundDisposableRegtest,FundingError,classify}=require('./funding.cjs');
+const {twoWalletPayment,PaymentError}=require('./payment.cjs');
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const bin=path.resolve('tools-bin');
 async function main(){
@@ -16,10 +17,11 @@ async function main(){
  const env={HOME:dir,PATH:bin+':/usr/bin:/bin',RUST_LOG:'info',RUST_MIN_STACK:'33554432'};
  const logPath=path.join(dir,'node.log');
  const logFd=fs.openSync(logPath,'w',0o600);
+ const peerFd=fs.openSync(path.join(dir,'peer.log'),'w',0o600);
  const seen=new Set();
  const reportOnce=(key)=>{if(!seen.has(key)){seen.add(key);console.log(key)}};
- let node,stage='initialise';
- const cli=(name,...args)=>execFileSync(path.join(bin,'neptune-cli'),['--data-dir',path.join(dir,name),...args],{
+ let node,peer,stage='initialise';
+ const cli=(name,...args)=>execFileSync(path.join(bin,'neptune-cli'),['--port',name==='b'?'9899':'9799','--data-dir',path.join(dir,name),...args],{
    cwd:dir,env,stdio:['ignore','pipe','pipe'],encoding:'utf8',timeout:30000,maxBuffer:65536
  }).trim();
  const nth=(name,index='0')=>cli(name,'nth-receiving-address',index,'generation','--network','regtest');
@@ -57,7 +59,7 @@ async function main(){
   address(a);address(b);
   console.log('Both native addresses passed TRIDENT validation');
   stage='startup';
-  node=spawn(path.join(bin,'neptune-core'),['--network','regtest','--peer-listen-addr','127.0.0.1','--data-dir',path.join(dir,'a')],{env,cwd:dir,stdio:['ignore',logFd,logFd]});
+  node=spawn(path.join(bin,'neptune-core'),['--network','regtest','--peer-listen-addr','127.0.0.1','--tx-proving-capability','singleproof','--data-dir',path.join(dir,'a')],{env,cwd:dir,stdio:['ignore',logFd,logFd]});
   for(let i=0;i<120;i++){
    await sleep(1000);
    if(node.exitCode!==null)throw Error();
@@ -79,10 +81,21 @@ async function main(){
     }
    },{report:message=>console.log('Funding:',message)});
    console.log('Disposable regtest funding verified:',funding);
+   stage='two wallet payment';
+   peer=spawn(path.join(bin,'neptune-core'),['--network','regtest','--peer-listen-addr','127.0.0.1',
+    '--rpc-port','9899','--peer-port','9898','--quic-port','9900','--tcp-port','9901',
+    '--peer','/ip4/127.0.0.1/udp/9800/quic-v1','--tx-proving-capability','proofcollection',
+    '--data-dir',path.join(dir,'b')],{env,cwd:dir,stdio:['ignore',peerFd,peerFd]});
+   const payment=await twoWalletPayment((...args)=>cli('a',...args),(...args)=>cli('b',...args),
+    {report:message=>console.log('Payment:',message)});
+   console.log('Disposable two-wallet payment verified:',payment);
    return
   }
   throw Error();
  }catch(error){
+  if(stage==='two wallet payment')for(const [name,child] of [['sender',node],['recipient',peer]])if(child)
+   console.log('Payment node',name,child.exitCode===null&&child.signalCode===null?'running':'stopped',Number.isInteger(child.exitCode)?child.exitCode:'none',
+    ['SIGTERM','SIGKILL','SIGABRT','SIGSEGV'].includes(child.signalCode)?child.signalCode:'none');
   if(stage==='mock regtest funding'&&node){
    console.log('Native process state:', node.exitCode===null&&node.signalCode===null?'running':'stopped',
     Number.isInteger(node.exitCode)?node.exitCode:'none',
@@ -104,15 +117,15 @@ async function main(){
     buf.fill(0);
    }finally{fs.closeSync(fd)}
   }
-  throw Error(stage+(error instanceof FundingError?' ['+error.code+']':''))
+  throw Error(stage+(error instanceof FundingError||error instanceof PaymentError?' ['+error.code+']':''))
  }
  finally{
-  if(node&&node.exitCode===null){
-   node.kill('SIGTERM');
-   for(let i=0;i<50&&node.exitCode===null&&node.signalCode===null;i++)await sleep(100);
-   if(node.exitCode===null&&node.signalCode===null)node.kill('SIGKILL')
+  for(const child of [peer,node])if(child&&child.exitCode===null){
+   child.kill('SIGTERM');
+   for(let i=0;i<50&&child.exitCode===null&&child.signalCode===null;i++)await sleep(100);
+   if(child.exitCode===null&&child.signalCode===null)child.kill('SIGKILL')
   }
-  fs.closeSync(logFd);
+  fs.closeSync(peerFd);fs.closeSync(logFd);
   fs.rmSync(dir,{recursive:true,force:true})
  }
 }
