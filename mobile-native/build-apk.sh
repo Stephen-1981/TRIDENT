@@ -11,8 +11,10 @@ trap 'rm -rf "$dir"' EXIT
 python3 mobile-native/verify-package.py
 mkdir -p "$dir/lib/x86_64" "$dir/lib/arm64-v8a"
 cp mobile-native/jni.rs upstream/neptune-wallet/examples/trident_android_jni.rs
-# Test-only example declaration; no dependency, lockfile or library modifications.
+# Test-only example declaration and a direct dependency already pinned in the upstream lock.
 printf '\n[[example]]\nname = "trident_android_jni"\ncrate-type = ["cdylib"]\n' >> upstream/neptune-wallet/Cargo.toml
+python3 mobile-native/prepare-jni.py
+cp upstream/Cargo.lock "$dir/expected-lab-lock"
 for target in x86_64-linux-android aarch64-linux-android; do
     rustup target add "$target"
     if [[ "$target" = x86_64-linux-android ]]; then abi=x86_64; else abi=arm64-v8a; fi
@@ -28,9 +30,11 @@ for target in x86_64-linux-android aarch64-linux-android; do
     "$toolchain/llvm-nm" -D "$native" > "$dir/symbols-$abi.txt"
     grep -F 'Java_org_lionshare_trident_walletlab_WalletLab_nativeSelfTest' "$dir/symbols-$abi.txt"
     grep -F 'Java_org_lionshare_trident_walletlab_WalletLab_nativeFingerprint' "$dir/symbols-$abi.txt"
+    grep -F 'Java_org_lionshare_trident_walletlab_WalletLab_nativeReceiveAddress' "$dir/symbols-$abi.txt"
     cp "$native" "$dir/lib/$abi/"
 done
-test -z "$(git -C upstream diff --name-only -- Cargo.lock)"
+cmp upstream/Cargo.lock "$dir/expected-lab-lock"
+echo TRIDENT_JNI_LOCK_NO_TRANSITIVE_CHANGES
 echo 'Assemble disposable Wallet Lab with pinned Android Gradle Plugin'
 project="$dir/gradle-wallet-lab"
 mkdir -p "$project/src/main/java/org/lionshare/trident/walletlab" "$project/src/main/res/drawable-nodpi" "$project/src/main/jniLibs"

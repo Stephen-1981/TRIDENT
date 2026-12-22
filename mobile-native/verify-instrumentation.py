@@ -11,6 +11,8 @@ def verify(log, phase=None):
     expected = {"create": "PASS · protected test wallet created", "reopen": "PASS · protected test wallet reopened", "tamper":"FAIL · protected storage did not pass", "missing_key":"FAIL · protected storage did not pass"}
     if phase is not None:
         if phase not in expected: return False
+        receive = "visible" if phase in ("create", "reopen") else "locked"
+        if [l for l in lines if l.startswith("INSTRUMENTATION_RESULT: receive_state=")] != ["INSTRUMENTATION_RESULT: receive_state="+receive]: return False
         if [l for l in lines if l.startswith("INSTRUMENTATION_RESULT: storage_phase=")] != ["INSTRUMENTATION_RESULT: storage_phase="+phase]: return False
         if [l for l in lines if l.startswith("INSTRUMENTATION_RESULT: storage_status=")] != ["INSTRUMENTATION_RESULT: storage_status="+expected[phase]]: return False
     return (

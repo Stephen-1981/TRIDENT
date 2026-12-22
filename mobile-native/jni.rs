@@ -82,3 +82,48 @@ pub extern "system" fn Java_org_lionshare_trident_walletlab_WalletLab_nativeFing
     let offset = part as usize * 8;
     i64::from_le_bytes(digest[offset..offset+8].try_into().unwrap())
 }
+
+// Typed JNI byte-array boundary for a public regtest receiving address only.
+// The Java caller wipes its disposable entropy copy after this returns.
+#[no_mangle]
+pub extern "system" fn Java_org_lionshare_trident_walletlab_WalletLab_nativeReceiveAddress<'local>(
+    mut unowned: jni::EnvUnowned<'local>,
+    _class: jni::objects::JClass<'local>,
+    input: jni::objects::JByteArray<'local>,
+) -> jni::objects::JString<'local> {
+    use jni::objects::JString;
+    use tasm_lib::triton_vm::prelude::{BFieldElement, XFieldElement};
+    use zeroize::Zeroizing;
+    unowned.with_env(|env| -> jni::errors::Result<_> {
+        if !cfg!(target_os = "android") || input.len(env)? != 24 {
+            return JString::from_str(env, "");
+        }
+        let mut data = Zeroizing::new([0i8; 24]);
+        input.get_region(env, 0, &mut data[..])?;
+        let mut coefficients = Zeroizing::new([0u64; 3]);
+        for (index, word) in coefficients.iter_mut().enumerate() {
+            let mut bytes = Zeroizing::new([0u8; 8]);
+            for (i, b) in bytes.iter_mut().enumerate() {
+                *b = data[index * 8 + i] as u8;
+            }
+            *word = u64::from_le_bytes(*bytes);
+        }
+        const MODULUS: u64 = 0xffff_ffff_0000_0001;
+        if coefficients.iter().any(|&x| x >= MODULUS) || *coefficients == [0; 3] {
+            return JString::from_str(env, "");
+        }
+        let mut material = SecretKeyMaterial(XFieldElement::new((*coefficients).map(BFieldElement::new)));
+        let entropy = WalletEntropy::new(material);
+        material.zeroize();
+        let receive = entropy.nth_receiving_address(0, KeyType::Generation);
+        let Ok(encoded) = receive.to_display_bech32m(Network::RegTest) else {
+            return JString::from_str(env, "");
+        };
+        if !encoded.starts_with("nolgar1")
+            || ReceivingAddress::from_bech32m(&encoded, Network::RegTest).ok().as_ref() != Some(&receive)
+            || ReceivingAddress::from_bech32m(&encoded, Network::Main).is_ok() {
+            return JString::from_str(env, "");
+        }
+        JString::from_str(env, encoded)
+    }).resolve::<jni::errors::ThrowRuntimeExAndDefault>()
+}

@@ -84,7 +84,7 @@ final class LabVault {
         return ByteBuffer.allocate(RECORD).put(AAD).put(nonce).put(encrypted).array();
     }
 
-    private static void validate(SecretKey key, byte[] record) throws Exception {
+    private static String validate(SecretKey key, byte[] record) throws Exception {
         require(record.length==RECORD &&
             Arrays.equals(AAD,Arrays.copyOfRange(record,0,AAD.length)));
         Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");
@@ -98,11 +98,21 @@ final class LabVault {
             long first=raw.getLong(24), second=raw.getLong(32);
             derive(raw);
             require(first == raw.getLong(24) && second == raw.getLong(32));
+            byte[] seed=Arrays.copyOf(plain,24);
+            try {
+                String address=WalletLab.nativeReceiveAddress(seed);
+                require(address!=null && address.startsWith("nolgar1") && address.length()>16);
+                return address;
+            } finally { Arrays.fill(seed,(byte)0); }
         } finally { Arrays.fill(plain,(byte)0); }
     }
 
-    /** Returns created vs reopened; no identity, secret, key bytes or details. */
-    static synchronized boolean check(Context context) throws Exception {
+    /** Only a public regtest address crosses into the native Activity UI. */
+    static final class Opened {
+        final boolean created; final String address;
+        Opened(boolean created,String address){this.created=created;this.address=address;}
+    }
+    static synchronized Opened check(Context context) throws Exception {
         File base=new File(context.getNoBackupFilesDir(),FILE);
         AtomicFile file=new AtomicFile(base);
         KeyStore ks=KeyStore.getInstance("AndroidKeyStore");ks.load(null);
@@ -112,8 +122,7 @@ final class LabVault {
         require(hasFile==hasKey);
         if (hasFile) {
             require(base.length() <= RECORD);
-            validate(lookup(ks),file.readFully());
-            return false;
+            return new Opened(false,validate(lookup(ks),file.readFully()));
         }
         require(!new File(base.getPath()+".new").exists());
         SecretKey key=createKey();
@@ -125,7 +134,6 @@ final class LabVault {
         try { stream.write(record);file.finishWrite(stream); }
         catch (Exception error) { file.failWrite(stream);throw error; }
         // Read and decrypt the real committed record before reporting success.
-        validate(lookup(ks),file.readFully());
-        return true;
+        return new Opened(true,validate(lookup(ks),file.readFully()));
     }
 }

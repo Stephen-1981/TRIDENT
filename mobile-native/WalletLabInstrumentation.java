@@ -16,6 +16,8 @@ import java.io.RandomAccessFile;
 import java.nio.file.Files;
 import java.security.KeyStore;
 import java.util.Arrays;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 
 /** Separate test APK only. Drives the real Activity without altering its secure window. */
 public final class WalletLabInstrumentation extends Instrumentation {
@@ -83,7 +85,7 @@ public final class WalletLabInstrumentation extends Instrumentation {
                     phase.set(((TextView)fail).getText().toString()); return;
                 }
                 View ready = findText(root,"Ready for offline test",false);
-                View control = findText(root,"Run native check",false);
+                View control = findText(root,"Open test wallet",false);
                 if (ready==null || !(control instanceof Button) || !control.isEnabled() || !control.isShown()) {
                     phase.set("visible enabled test controls missing"); return;
                 }
@@ -121,6 +123,32 @@ public final class WalletLabInstrumentation extends Instrumentation {
             // Test harness only: restore original encrypted record so the next
             // missing-key test isolates key loss rather than corrupted bytes.
             if(authentic!=null)Files.write(record.toPath(),authentic);
+            String expectedAddressState=("create".equals(phaseName)||"reopen".equals(phaseName))?"visible":"locked";
+            AtomicReference<String> actualAddress=new AtomicReference<>("");
+            AtomicReference<String> visibility=new AtomicReference<>("missing");
+            runOnMainSync(()->{
+                View root=lab.getWindow().getDecorView();
+                View addr=root.findViewWithTag("regtest-receive-address");
+                if(addr instanceof TextView){
+                    actualAddress.set(((TextView)addr).getText().toString());
+                    visibility.set(addr.getVisibility()==View.VISIBLE?"visible":"locked");
+                }
+                require(findText(root,"Unavailable · no node connected",false)!=null,"offline balance label missing");
+                require(findText(root,"REGTEST ONLY · never send mainnet NPT here",false)!=null,"regtest warning missing");
+            });
+            require(visibility.get().equals(expectedAddressState),"receive view state mismatch");
+            File proof=new File(getTargetContext().getNoBackupFilesDir(),"ci-receive-address.sha256");
+            if(expectedAddressState.equals("visible")){
+                require(actualAddress.get().startsWith("nolgar1") && actualAddress.get().length()>16,"invalid regtest display");
+                byte[] digest=MessageDigest.getInstance("SHA-256").digest(actualAddress.get().getBytes(StandardCharsets.UTF_8));
+                if("create".equals(phaseName)) {
+                    require(!proof.exists(),"unexpected CI digest state");
+                    Files.write(proof.toPath(),digest);
+                    require("".equals(WalletLab.nativeReceiveAddress(new byte[24])),"zero entropy accepted");
+                    require("".equals(WalletLab.nativeReceiveAddress(new byte[23])),"invalid entropy length accepted");
+                } else require(Arrays.equals(digest,Files.readAllBytes(proof.toPath())),"receive address changed across restart");
+            }else require(actualAddress.get().isEmpty(),"locked view retained address");
+            result.putString("receive_state",expectedAddressState);
             result.putString("storage_phase",phaseName);
             result.putString("storage_status",storage.get());
             result.putString("trident_result", "TRIDENT_ANDROID_JNI_UI_PASS");
