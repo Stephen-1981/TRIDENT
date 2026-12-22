@@ -64,7 +64,7 @@ fn scan() {
     let confirmed: TransactionKernel=two.kernel.body.transaction_kernel.clone().into();
     assert!(owned(&first,&key).is_empty());
     let received=owned(&confirmed,&key);
-    let expected: NativeCurrencyAmount=fixture.amount.parse().expect("expected amount");
+    let expected: NativeCurrencyAmount=NativeCurrencyAmount::coins_from_str(&fixture.amount).expect("expected amount");
     assert!(received.len()==1&&received.values().next().is_some_and(|a|*a==expected));
     println!("TRIDENT_ANDROID_REGTEST_OUTPUT_EXACT_0_10000000_NPT");
     // Negative: wrong wallet, removed commitment, replayed announcement, and
