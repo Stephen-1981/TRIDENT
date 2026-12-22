@@ -103,9 +103,8 @@ async function main(){
   check(fs.statSync(file).isFile()&&fs.statSync(file).size<=16*1024*1024);
   const raw=fs.readFileSync(file,'utf8'),parsed=JSON.parse(raw);
   check(Object.keys(parsed).sort().join(',')==='kernel,proof'&&parsed.kernel?.inputs?.length===1&&
-    parsed.kernel?.outputs?.length===1&&parsed.kernel.coinbase===null&&parsed.proof&&
-    typeof parsed.proof==='object'&&!Array.isArray(parsed.proof)&&
-    Object.hasOwn(parsed.proof,'removalRecordsIntegrity')&&Object.hasOwn(parsed.proof,'lockScriptsHalt'));
+    parsed.kernel?.outputs?.length===1&&parsed.kernel.coinbase===null&&typeof parsed.proof==='string'&&
+    /^0x[0-9a-f]{16,64}$/i.test(parsed.proof));
   net();check(cli('a','tip-digest')===tip2&&cli('b','tip-digest')===tip2&&
     cli('a','mempool-tx-count')==='0'&&cli('b','mempool-tx-count')==='0');
   // Exactly one submission of the public RPC transaction. Preserve raw u64s.

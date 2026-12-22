@@ -24,6 +24,7 @@ use neptune_consensus::transaction::Transaction;
 use neptune_consensus::transaction::announcement::Announcement;
 use neptune_consensus::transaction::transparent_input::TransparentInput;
 use neptune_consensus::transaction::validity::proof_collection::ProofCollection;
+use neptune_consensus::transaction::validity::neptune_proof::Proof;
 use neptune_consensus::transaction::transaction_proof::TransactionProof;
 use neptune_consensus::consensus_rule_set::ConsensusRuleSet;
 use neptune_primitives::timestamp::Timestamp;
@@ -166,15 +167,22 @@ async fn prepare(base:&Path){
     // Regtest consensus uses mock proofs. We do NOT claim a genuine STARK or
     // allow witness export, mainnet or a user-funded transaction.
     let proof=TransactionProof::ProofCollection(ProofCollection::produce_mock(&witness,true));
-    let tx=Transaction{kernel:witness.kernel.clone(),proof};
+    let collection_tx=Transaction{kernel:witness.kernel.clone(),proof};
+    assert!(collection_tx.is_valid(Network::RegTest,ConsensusRuleSet::infer_from(Network::RegTest,kernel.header.height)).await);
+    // Upstream mock-block composition accepts only SingleProof transactions.
+    // A proof collection can enter mempool but is not directly mineable.
+    // Use upstream's regtest-only mock single proof for the already VM-validated
+    // kernel, exactly as the pinned Core's mock transaction builder does.
+    assert!(Network::RegTest.use_mock_proof()&&!Network::Main.use_mock_proof());
+    let tx=Transaction{kernel:witness.kernel.clone(),proof:TransactionProof::SingleProof(Proof::valid_mock())};
     assert!(tx.is_valid(Network::RegTest,ConsensusRuleSet::infer_from(Network::RegTest,kernel.header.height)).await);
     let expected_kernel=tx.kernel.clone();
     let exported=RpcTransaction::try_from(tx).expect("public regtest transaction only");
     let bytes=serde_json::to_vec(&exported).expect("serialize public transaction");
-    // Ensure exact RPC wire round trip, including proof collection and large integers.
+    // Ensure exact RPC wire round trip, including single proof and large integers.
     let decoded:RpcTransaction=serde_json::from_slice(&bytes).expect("public transaction RPC decode");
     let decoded:Transaction=decoded.into();
-    assert!(decoded.kernel==expected_kernel&&decoded.is_valid(Network::RegTest,ConsensusRuleSet::infer_from(Network::RegTest,kernel.header.height)).await);
+    assert!(decoded.proof.is_single_proof()&&decoded.kernel==expected_kernel&&decoded.is_valid(Network::RegTest,ConsensusRuleSet::infer_from(Network::RegTest,kernel.header.height)).await);
     write_new(&base.join("transaction.json"),&bytes);
     println!("TRIDENT_ANDROID_PUBLIC_REGTEST_MOCK_PROOF_TX_EXPORTED");
 }
