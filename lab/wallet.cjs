@@ -13,7 +13,7 @@ async function main(){
       .map(line=>line.split(':')[0].trim()).join(',')!=='lo')throw Error('isolation');
  process.umask(0o077);
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'trident-regtest-'));
- const env={HOME:dir,PATH:bin+':/usr/bin:/bin',RUST_LOG:'info'};
+ const env={HOME:dir,PATH:bin+':/usr/bin:/bin',RUST_LOG:'info',RUST_MIN_STACK:'33554432'};
  const logPath=path.join(dir,'node.log');
  const logFd=fs.openSync(logPath,'w',0o600);
  const seen=new Set();
@@ -96,7 +96,7 @@ async function main(){
     const raw=buf.toString('utf8');
     for(const [label,pattern] of [
      ['mock block constructed',/Mined RegTest block of height 1(?:\D|$)/i],
-     ['panic',/panicked at/i],['out of memory',/out of memory|memory allocation.*failed/i],
+     ['stack overflow',/stack overflow|overflowed its stack/i],['panic',/panicked at/i],['out of memory',/out of memory|memory allocation.*failed/i],
      ['block rejected',/block.*(?:invalid|reject)|invalid.*block/i],['rpc deadline',/deadline|timed out/i],
      ['shutdown',/shutting down|shutdown requested/i]])if(pattern.test(raw))console.log('Native log category:',label);
     const loc=raw.match(/panicked at ((?:neptune-[a-z0-9-]+\/src\/|src\/)[a-zA-Z0-9_\/-]+\.rs:\d+:\d+)/);
