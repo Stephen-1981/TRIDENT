@@ -94,7 +94,8 @@ body:has(dialog[open]){overflow:hidden}
 #rankChecks{scroll-margin-top:18px}.profileLink:after{content:'›';color:#edd098;font:24px Georgia}
 @media(max-width:405px){.headEnd{gap:6px}.tag{letter-spacing:.5px;font-size:9px;padding:4px 6px}.brand{gap:5px;letter-spacing:2px}.brand svg{width:27px}}
 @media(max-width:350px){.tag:before{display:none}.brand small{letter-spacing:1.4px}.brand{font-size:15px}.askList button{gap:8px}.askList .face{width:37px}#helpTitle{font-size:24px}#helpBody{padding:24px 13px 12px}}
-</style>
+.vault{display:flex;width:100%;align-items:center;gap:12px;text-align:left;padding:14px;background:linear-gradient(105deg,#18384a,#091c31);border:1px solid #977843;border-radius:14px;color:#ffdb97;margin:16px 0;font:19px Georgia}.vault span:nth-child(2){flex:1}.vault em{display:block;font:13px system-ui;color:#d7e6ef;margin-top:5px}.vault .coin{color:#ffe1a0;display:grid;place-items:center}#deal{padding:24px 16px 16px;max-height:88dvh;overflow:auto}#deal h2{font:26px Georgia}#deal p{padding:0;font-size:14px}#deal label,#holder label{display:block;text-align:left;color:#c9ddec;margin:12px 0}#deal input{display:block;width:100%;padding:12px;background:#071827;color:white;border:1px solid #476782;border-radius:9px;font-size:17px}#deal .gold,#holder .gold{margin-bottom:6px}#tradeError,#swapError,#resultMine{color:#ffdc98}#swapError{font-size:14px}.perk{background:#102c3d;padding:12px 8px;border-radius:12px;font-size:13px;color:#cadfe8}.perk h3{margin:6px 0;color:#ffe1a0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pair button{padding:12px 4px}#treasure #dial{width:min(52vw,27dvh,220px);height:auto}#treasure{max-height:92dvh;overflow:auto}#treasure .muted{margin:6px 0;font-size:12px}#holder .caption{padding:0}#deal .row,#holder .row{overflow-wrap:anywhere}
+#holder button.gold,#terms button.gold{color:#091623;background:linear-gradient(120deg,#ffe7a7,#f3b958);border-color:#ffda8e}#terms .plain{color:#ffdb97}.vault b{font-size:17px}#payForm .caption{font-size:13px}#payForm input{margin-bottom:4px}#routeInfo .row{padding:6px 0}#routeInfo .gold{margin-top:8px}#holder{padding-bottom:16px}#payments{padding-bottom:100px}</style>
 <header><div class=brand><svg viewBox="0 0 40 50" aria-hidden=true><path fill="#f7d28d" d="M20 0l7 14-5-3v17c8-1 11-5 11-13l-5 3 6-13 6 14-4-3q0 13-14 16v4h4v3h-4v7l-2 4-2-4v-7h-4v-3h4v-4Q4 29 4 16l-4 3L6 5l6 13-5-3c0 8 3 12 11 13V11l-5 3z"/></svg><div>TRIDENT<small>Neptune Cash</small></div></div>
 <nav aria-label="App"><button onclick="tab(0)"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11L12 3L21 11V21H15V14H9V21H3Z"/></svg>Home</button><button onclick="tab(2)"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8H20M15 3L20 8L15 13M21 16H4M9 11L4 16L9 21"/></svg>Pay</button><button onclick="tab(4)"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19L15 7M8 4Q18 3 21 15L15 9Z"/></svg>Mine</button><button onclick="tab(3)"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 7A4 4 0 1 1 8 7A4 4 0 1 1 16 7ZM4 21C4 12 20 12 20 21Z"/></svg>Profile</button></nav><div class=headEnd><span class=tag>Demo mode</span><button aria-label="Help from Neptune’s Court" title="Help" class=ask onclick="contextGuide()">?</button></div></header>
 <main><section id=deck><img id=scene alt="A sailor faces Neptune at the equator"><article id=panel></article></section>
@@ -115,7 +116,8 @@ body:has(dialog[open]){overflow:hidden}
 <button class=wide onclick="leaveCourt(true)">Inspect the compass</button>
 <button class=plain onclick="leaveCourt(false)">Return to voyage</button>
 <div class=fine id=shareResult role=status></div></dialog>
-<footer>v0.3.3 · <a style="color:#ffda95" href="https://github.com/Stephen-1981/TRIDENT/blob/main/WHITEPAPER.md" target="_blank" rel="noopener noreferrer">TRIDENT whitepaper</a> · Lion’s Share Group · Independent Neptune Cash prototype · All mining and payments are simulated. Progress stays in this session unless you save it.</footer></main>
+<footer>v0.3.4 · <a style="color:#ffda95" href="https://github.com/Stephen-1981/TRIDENT/blob/main/WHITEPAPER.md" target="_blank" rel="noopener noreferrer">TRIDENT whitepaper</a> · Lion’s Share Group · Independent Neptune Cash prototype · All mining and payments are simulated. Progress stays in this session unless you save it.</footer></main>
+<dialog id=deal aria-label="Trade review" oncancel="offer=null"><div id=terms></div></dialog>
 <dialog id=treasure aria-labelledby=titleNFT>
 <button class=close aria-label="Close gallery" onclick="$('treasure').close()">×</button>
 <small id=numberNFT></small><h2 id=titleNFT></h2>
@@ -177,8 +179,8 @@ function guide(i){
   more=btn('Decline and report it','safetyReply(true)','wide')+btn('Send it in a private chat','safetyReply(false)','wide')+'<p id=safetyReply role=status></p>'
  }
  if(i===2){
-  const hourly=view===4&&step>=3&&$('rig')?.value==='35'?35:view===4&&step>=3?20:rate;
-  const total=(6*hourly/100).toFixed(2);
+  const hourly=step>=3?market.gpu:rate;
+  const total=((6*hourly-market.credit)/100).toFixed(2);
   title='What if I earn nothing?';
   body='At the selected example rate, a full six-hour run with no payout would cost $'+total+'. The demo charges nothing.';
   more='<div class=helpData>'+row('Per hour','$'+(hourly/100).toFixed(2))+row('Six-hour cost','$'+total)+row('Actual charge','$0.00')+'</div><p>The rolling counter measures work. Only a wallet receipt confirms a payout.</p>';
@@ -197,7 +199,7 @@ function guide(i){
   if(mode==='swap'){
    const eth=$('payAsset')?.value==='ETH';
    title=eth?'Can I use native NPT for ETH?':'Where would the USDT trade happen?';
-   body=eth?'This route starts with wrapped NPT on Base and needs gas on Base. It cannot use your native balance. There is no wrapping service in this demo.':'The proposed NPT/USDT market is on SafeTrade. It would require a native deposit and a separate withdrawal. No live exchange is connected.';
+   body=eth?'This route starts with wrapped NPT on Base and needs gas on Base. It cannot use your native balance. There is no wrapping service in this demo.':'Demo swaps use a fictional rate. A live exchange would require separate deposits and withdrawals. Direct offers simulate both wallets.';
   }else if(mode==='send'){
    title='Before you send';
    body='Check the recipient, network, amount and fee. Only native NPT belongs here. A Base address cannot receive this payment. Closing help keeps your draft.';
@@ -532,7 +534,7 @@ function gallery(i=6){
  $('metal').textContent=regalia[i].slice(0,3).join('  ·  ');
  const modal=$('treasure');
  if(!modal.open)modal.showModal();
- $('titleNFT').textContent=titles[i];$('numberNFT').textContent='TRIDENT   /   SERIES 01   •   0'+(i+1)+' OF 07';
+ $('titleNFT').textContent=titles[i];$('numberNFT').textContent='COMPASS NFT   /   SERIES 01   •   0'+(i+1)+' OF 07';
  $('dial').setAttribute('aria-label',titles[i]+', '+$('metal').textContent+'. Drag to turn the compass. Equator, latitude zero degrees, longitude 180 degrees.');
  if(spin)spin.play(false);
  spin=compass($('dial'),i);
@@ -540,13 +542,150 @@ function gallery(i=6){
  $('dial').onstate(spin.running());
  drawPass();modal.scrollTop=0;
 }
+// Isolated examples. All amounts are integer millionths, except ETH (10 decimals).
+function freshMarket(){return {usdt:0,wrapped:2000000,eth:0,bNpt:10000000,bUsdt:10000000,run:0,gpu:20,credit:0}}
+let market=freshMarket(),offer=null,serial=0;
+const credits=[5,8,10,12,15,20,25];
+const dollars=c=>'$'+(c/100).toFixed(2);
+function restoreMarket(m){
+ const clean=freshMarket();
+ if(m&&Object.keys(clean).every(k=>Number.isSafeInteger(m[k])&&m[k]>=0&&m[k]<=Number.MAX_SAFE_INTEGER/4)
+ &&[20,35].includes(m.gpu)&&m.credit<=25&&m.run<=Date.now()&&m.bUsdt<=10000000&&m.wrapped<=2000000&&m.eth===2*(2000000-m.wrapped))market={...clean,...Object.fromEntries(Object.keys(clean).map(k=>[k,m[k]]))}
+}
+const saveDemo=()=>{if(remember)keepLog(true)};
+function amountField(id,label,value='1'){
+ return '<label>'+label+'<input inputmode=decimal autocomplete=off maxlength=13 id='+id+' value="'+value+'"></label>'
+}
+function desk(title,body){
+ const d=$('deal');
+ $('terms').innerHTML='<small>TRIDENT · Simulation</small><h2>'+title+'</h2>'+body;
+ if(!d.open)d.showModal();
+ d.scrollTop=0
+}
+function cancelOffer(){
+ offer=null;$('deal').close()
+}
+function nftLink(){
+ const count=ownership.filter((p,i)=>unlocked(i)&&p.owner==='A').length;
+ return '<button class="vault" onclick="gallery('+Math.max(0,titles.findIndex((_,i)=>unlocked(i)&&ownership[i].owner==='A'))+')">'+medal(1)+'<span><b>Compass NFTs · '+count+' / 7</b><em>Explore perks · Send · Trade</em></span>›</button>'
+}
 function drawPass(){
- const i=selected,p=ownership[i];
- $('holder').innerHTML=unlocked(i)?row('Demo owner','Wallet '+p.owner)+row('Sample discount',p.used?'Already used':'Available')+'<p class=muted>Acting as demo wallet '+p.owner+'. Transfers move all unused benefits. Your earned rank stays yours.</p>'+btn('Transfer to wallet '+(p.owner==='A'?'B':'A'),"actPass('transfer')",'wide')+(p.used?'':btn('Use sample discount',"actPass('redeem')",'wide')):'<p>'+(i===6?'Earn Golden Shellback to unlock this edition.':'Complete '+titles[i]+' to unlock this edition.')+'</p>'+btn('Return to voyage',"$('treasure').close();tab(0)",'wide');
+ const i=selected,p=ownership[i],mine=p.owner==='A',earned=unlocked(i);
+ let h='<div class=perk><small>Holder benefit · Demo</small><h3>'+dollars(credits[i])+' off a GPU rental</h3>'+(p.used?'Used · stays spent after transfer':'One use · follows the compass')+'</div>';
+ if(!earned){
+  h+='<p>'+(i>=3&&i<6?'Complete the '+titles[i]+' challenge after Gold.':i===6?'Pass all three Court checks.':insignia[i][2]+'.')+'</p>';
+  h+=btn(step<3?'Get your first NPT':step===4?'Try challenge':'Open Court checks',"$('treasure').close();"+(step<3?"tab(2);selectPay('receive')":step===4?'inspectBadge('+i+')':'openChecks()'),'gold wide')
+ }else{
+  h+=row('Owner',mine?'You · A':'Triton · B');
+  if(mine)h+='<div class=pair>'+btn('Send NFT',"nftAction('gift')",'wide')+btn('Sell for NPT',"nftAction('sell')",'gold wide')+'</div>'+(p.used?'':btn('Apply to next rental',"nftAction('use')",'wide'));
+  else h+=btn('Buy back for NPT',"nftAction('buy')",'wide');
+  h+='<p class=caption>Rank stays earned. Only unused benefits transfer.</p>'
+ }
+ $('holder').innerHTML=h
 }
-function actPass(action){
- if(updatePass(selected,ownership[selected].owner,action))drawPass()
+function nftAction(kind){
+ const i=selected;
+ if(!unlocked(i))return;
+ const title=titles[i],p=ownership[i];
+ if(kind==='use'){
+  if(market.run)return desk('Rental in progress','<p>Finish your current session before applying a credit.</p>'+btn('Close','cancelOffer()'));
+  if(market.credit||p.owner!=='A'||p.used)return desk('Credit unavailable','<p>Use any existing credit in Mine first.</p>'+btn('Close','cancelOffer()'));
+  return reviewDeal('use',0,i)
+ }
+ if(kind==='gift')return reviewDeal(kind,0,i);
+ desk(kind==='sell'?'Sell '+title:'Buy '+title,'<p>Private demo with Triton · Wallet B</p>'+row('Buyer budget',hiddenBalance?'••••':fmtUnits(kind==='sell'?market.bNpt:availableUnits())+' NPT')+amountField('ask','Price in NPT','0.5')+'<p id=tradeError role=alert></p>'+btn('Review offer',"reviewDeal('"+kind+"',parseDemoUnits($('ask').value),"+i+")",'gold wide')+btn('Cancel','cancelOffer()','plain'))
 }
+function directSale(){
+ if(!availableUnits())return desk('No spendable NPT','<p>Confirm a demo payment or mining payout first.</p>'+btn('Close','cancelOffer()'));
+ desk('Sell NPT directly','<p>Offer spendable NPT to Triton, a simulated buyer. Fictional amounts. No exchange or live escrow.</p>'+row('Available',hiddenBalance?'••••':fmtUnits(availableUnits())+' NPT')+amountField('ask','NPT to sell',hiddenBalance||availableUnits()>=1000000?'1':fmtUnits(availableUnits()))+amountField('bid','Total USDT requested','0.50')+'<p id=tradeError role=alert></p>'+btn('Review offer',"reviewDeal('otc',parseDemoUnits($('ask').value),-1,parseDemoUnits($('bid').value))",'gold wide')+btn('Cancel','cancelOffer()','plain'))
+}
+const ethText=x=>(x/1e10).toFixed(10).replace(/0+$/,'').replace(/\.$/,'');
+function validDeal(o){
+ const {kind:k,n,i,out}=o;
+ if(!Number.isSafeInteger(n)||n<0||n>999999999999||!Number.isSafeInteger(out)||out<0)return false;
+ if(k==='eth')return n>0&&n<=market.wrapped&&out===2*n;
+ if(k==='usdt'||k==='otc')return n>0&&n<=availableUnits()&&out>0&&market.usdt+out<=999999999999&&(k==='usdt'?out*2===n:out<=market.bUsdt);
+ if(k==='reverse')return step>=3&&n>0&&n<=market.usdt&&out===2*n&&adjustment+out<=999995000000;
+ if(!unlocked(i)||i!==selected||ownership[i].owner!==(k==='buy'?'B':'A')||o.used!==ownership[i].used)return false;
+ return k==='gift'||k==='use'&&!market.credit&&!ownership[i].used||k==='sell'&&n>0&&n<=market.bNpt&&adjustment+n<=999995000000||k==='buy'&&n>0&&n<=availableUnits()
+}
+function reviewDeal(kind,n,i=-1,bid=0){
+ const out=kind==='usdt'?n/2:kind==='eth'||kind==='reverse'?2*n:bid;
+ const o={kind,n,out,i,id:++serial,used:ownership[i]?.used,until:Date.now()+120000};
+ offer=null;
+ if(!validDeal(o)){
+  $(i>=0||kind==='otc'?'tradeError':'swapError').textContent=kind==='usdt'&&n%2?'Use up to five decimal places at this rate.':'Check the amount and buyer funds. Use positive amounts within the available balance.';
+  return
+ }
+ offer=o;
+ const value=fmtUnits(n)+' NPT';
+ let h=kind==='otc'?row('You sell',value)+row('Buyer pays',fmtUnits(out)+' USDT'):i>=0?row('Compass',titles[i])+row('Benefit',o.used?'Spent':dollars(credits[i])+' rental credit')+row(kind==='gift'?'Send to':kind==='use'?'Apply to':kind==='sell'?'You receive':'You pay',kind==='gift'?'Triton · B':kind==='use'?'Next demo rental':value):row('You pay',fmtUnits(n)+(kind==='eth'?' wNPT':kind==='reverse'?' USDT':' NPT'))+row('You get',kind==='eth'?ethText(out)+' ETH':fmtUnits(out)+(kind==='reverse'?' NPT':' USDT'));
+ const peer=['sell','buy','otc'].includes(kind);
+ h+='<p class=caption>'+(peer?'Triton · Wallet B. Both sides update together in this demo. No live escrow.':kind==='use'?'This spends the one-time perk.':kind==='gift'?'Your rank stays with you.':'Example rate · Zero demo fees.')+' Expires in 2 minutes.</p>';
+ o.summary=h;
+ desk(peer?'Review private offer':kind==='gift'?'Send compass':kind==='use'?'Use credit':'Review swap',h+btn(peer?'Make demo offer':'Confirm demo',peer?'showPeer('+o.id+')':'settle('+o.id+')','gold wide')+btn('Cancel','cancelOffer()','plain'))
+}
+function showPeer(id){
+ if(!offer||offer.id!==id)return;
+ offer.sent=true;
+ desk('Triton’s response',offer.summary+'<p>Choose the other wallet’s simulated response.</p>'+btn('Simulate acceptance','settle('+id+')','gold wide')+btn('Decline offer','cancelOffer()','wide'))
+}
+function settle(id){
+ if(!offer||offer.id!==id||!$('deal').open)return;
+ const o=offer,{kind:k,n,out,i}=o;offer=null;
+ if(Date.now()>=o.until||!validDeal(o)||(['otc','buy','sell'].includes(k)&&!o.sent))return desk('Offer unavailable','<p>Expired or changed. Nothing moved.</p>'+btn('Close','cancelOffer()'));
+ if(k==='eth'){market.wrapped-=n;market.eth+=out}
+ if(k==='reverse'){market.usdt-=n;adjustment+=out}
+ if(k==='usdt'||k==='otc'){adjustment-=n;market.usdt+=out}
+ if(k==='otc'){market.bNpt+=n;market.bUsdt-=out}
+ if(k==='sell'||k==='buy'){const delta=k==='sell'?n:-n;market.bNpt-=delta;adjustment+=delta}
+ if(k==='use')market.credit=credits[i];
+ if(i>=0)updatePass(i,ownership[i].owner,k==='use'?'redeem':'transfer');
+ lastPayment=({eth:'Swapped wNPT for ETH',usdt:'Swapped NPT for USDT',reverse:'Swapped USDT for NPT',otc:'Sold NPT to Triton',sell:'Sold compass',buy:'Bought compass',gift:'Sent compass',use:'Rental credit applied'})[k];
+ saveDemo();render();if(view===2)paintPay();
+ if(i>=0)drawPass();
+ desk(lastPayment,'<p>Demo complete · No real funds moved.</p>'+(hiddenBalance?'':row('Available',fmtUnits(availableUnits())+' NPT')+row('USDT',fmtUnits(market.usdt))+row('ETH',ethText(market.eth)))+btn('Done','cancelOffer()','gold wide'))
+}
+
+function describeRoute(){
+ const asset=$('payAsset').value,eth=asset==='ETH',reverse=asset==='NPT';
+ const n=eth?market.wrapped:reverse?market.usdt:availableUnits();
+ const unit=eth?'wNPT':reverse?'USDT':'NPT';
+ const kind=eth?'eth':reverse?'reverse':'usdt';
+ $('routeInfo').innerHTML=row('Example rate',eth?'1 wNPT = 0.0002 ETH':'1 NPT = 0.50 USDT')+row('Available','<span id=routeAvailable data-amount="'+fmtUnits(n)+' '+unit+'">'+(hiddenBalance?'••••':fmtUnits(n)+' '+unit)+'</span>')+
+ (n?amountField('swapQty','You pay · '+unit,hiddenBalance||n>=1000000?'1':fmtUnits(n))+'<div id=swapError role=alert></div>'+btn('Review swap',"reviewDeal('"+kind+"',parseDemoUnits($('swapQty').value))",'gold wide'):btn(reverse?'Swap NPT first':'Receive demo NPT',reverse?"selectPay('swap')":"selectPay('receive')",'wide'))+
+ '<p class=caption>'+(eth?'Separate practice balance of 2 wNPT on Base. Public network, gas required in real use. No bridge.':'NPT/USDT · Illustrative only. No SafeTrade connection.')+'</p>'+
+ (availableUnits()?btn('Sell NPT directly','directSale()','wide'):'')
+}
+function marketRows(){
+ if(hiddenBalance)return '';
+ return (market.usdt?row('USDT · Demo',fmtUnits(market.usdt)):'')+(market.eth?row('ETH · Base demo',ethText(market.eth))+row('wNPT · Base demo',fmtUnits(market.wrapped)):'')
+}
+function again(){
+ if(step<3||market.run)return;
+ market.gpu=$('rig').value==='35'?35:20;
+ market.run=Date.now();market.credit=0;saveDemo();render()
+}
+function endRun(paid){
+ if(!market.run)return;
+ const elapsedMs=Date.now()-market.run;
+ const ok=paid===true&&elapsedMs>=0&&elapsedMs<21600000&&adjustment<=999994000000;
+ market.run=0;
+ if(ok)adjustment+=1000000;
+ lastPayment=ok?'Mining payout · 1 NPT':'Session ended · No reward';
+ saveDemo();render();
+ if(view===4)$('resultMine').textContent=lastPayment
+}
+function repeatMine(){
+ if(market.run)return '<small>Mining · Demo</small><h1>Mining in progress</h1><div class=hero id=work>0</div><p>Example guesses attempted</p>'+row('Remaining','<span id=seconds>06:00:00</span>')+row('Actual charge','$0.00')+btn('Confirm 1 NPT demo payout','endRun(true)','gold wide')+btn('End with zero rewards','endRun(false)','wide');
+ return '<small>Mining · Simulation</small><h1>Rent a miner</h1><div id=resultMine role=status></div><label>Six-hour session<select id=rig onchange="market.gpu=Number(this.value);quoteDemo()"><option value=20>Single GPU · $0.20 / hour</option><option value=35 '+(market.gpu===35?'selected':'')+'>Faster GPU · $0.35 / hour</option></select></label><div id=estimate></div>'+btn('Start mining demo','again()','gold wide')+row('Available',hiddenBalance?'••••':fmtUnits(availableUnits())+' NPT')+btn('Sell NPT directly','directSale()','wide')+btn('Review wallet','tab(1)','plain')
+}
+function quoteDemo(){
+ if(!$('rig')||!$('estimate'))return;
+ const total=Number($('rig').value)*6;
+ $('estimate').innerHTML='<small>Compare rental costs</small>'+row('Maximum cost',dollars(total))+(market.credit?row('Compass credit','−'+dollars(market.credit)):'')+row('If no reward','−'+dollars(total-market.credit))+row('Actual charge','$0.00')
+}
+
 if(typeof window!=='undefined')$('treasure').onclose=()=>spin?.play(false);
 const insignia=[
  ['Safe Harbour','Royal Doctor','Protect your recovery phrase','M16 3 5 7v8q0 9 11 14 11-5 11-14V7z M10 15l4 4 8-8'],
@@ -587,7 +726,7 @@ function saveChoice(){
 function resetDemo(){
  try{localStorage.removeItem(logKey)}catch{if(remember){note='Browser storage unavailable. Reset was not completed.';$('erase').close();render();return}}
  $('erase').close();step=passed=elapsed=t0=0;source=note='';remember=won=false;rate=20;extras.clear();ownership=titles.map(record);hiddenBalance=false;
- adjustment=0;review=null;lastPayment='';pendingExtra=false;
+ market=freshMarket();offer=null;adjustment=0;review=null;lastPayment='';pendingExtra=false;
  tab(0,true)
 }
 function restoreLog(){
@@ -606,13 +745,13 @@ function restoreLog(){
  const delta=data.adjustment??0;
  if(!Number.isSafeInteger(delta)||delta<-(data.source==='Mining'?1000000:2000000)||delta>999998000000)return;
  adjustment=delta;pendingExtra=data.pendingExtra===true&&delta<=999995000000;
- source=data.source;won=source==='Mining';passed=data.passed;step=passed===3?4:3;remember=true;extras=new Set(step===4&&Array.isArray(data.badges)?data.badges.filter(i=>[3,4,5].includes(i)):[]);restorePasses(data.passes);
+ source=data.source;won=source==='Mining';passed=data.passed;step=passed===3?4:3;remember=true;extras=new Set(step===4&&Array.isArray(data.badges)?data.badges.filter(i=>[3,4,5].includes(i)):[]);restorePasses(data.passes);restoreMarket(data.market);
  }catch{}
 }
 function keepLog(on){
  if(!step&&on)return;
  try{
- if(on)localStorage.setItem(logKey,JSON.stringify({pendingExtra,adjustment,stage:step,rate,start:t0,passed,source,badges:[...extras],passes:ownership}));
+ if(on)localStorage.setItem(logKey,JSON.stringify({market,pendingExtra,adjustment,stage:step,rate,start:t0,passed,source,badges:[...extras],passes:ownership}));
  else localStorage.removeItem(logKey);
  remember=on;note=on?'Saved in this browser.':'Saved progress cleared. Refresh to start over.';
  }catch{note='Browser storage unavailable. You can still finish here.'}
@@ -680,9 +819,9 @@ function profilePanel(){
  const count=insignia.filter((_,i)=>collected(i)).length;
  const checks=step===3?'<details id=rankChecks><summary>Golden Shellback · '+passed+' of 3</summary>'+logPanel()+'</details>':step===4?btn('Replay my ceremony','ceremony()','wide'):'';
  return '<small>My profile · Demo</small><h1>'+rank()+'</h1>'+
- '<button class=profileLink onclick="court()">'+face(0)+'<span><b>Neptune’s Court</b><em>Get help with your wallet, mining or privacy</em></span></button>'+
+ nftLink()+'<button class=profileLink onclick="court()">'+face(0)+'<span><b>Neptune’s Court</b><em>Get help with your wallet, mining or privacy</em></span></button>'+
  checks+(step>=3?'<details id=myBadges><summary>My badges · '+count+' / 6</summary>'+cabinet()+'</details>':'')+
- btn('Compass collection','gallery()','wide')+btn('My wallet','tab(1)','wide')+
+ btn('My wallet','tab(1)','wide')+
  (step?saveChoice():'')+installHelp()+btn('Reset demo',"$('erase').showModal()",'plain warn')
 }
 function choose(i){
@@ -716,6 +855,7 @@ function selectPay(mode){
  payMode=mode;review=null;paintPay()
 }
 function paintPayBalance(){
+ if(payMode==='swap'&&$('routeAvailable')?.dataset)$('routeAvailable').textContent=hiddenBalance?'••••':$('routeAvailable').dataset.amount;
  const muted=hiddenBalance?'••••':fmtUnits(availableUnits())+' NPT';
  $('paySum').textContent=muted;
  $('maskPay').textContent=hiddenBalance?'Show':'Hide';
@@ -739,15 +879,11 @@ function paintPay(message=''){
    h+=row('To',demoNames[review.to])+row('Network','Neptune Cash')+row('Send',fmtUnits(review.amount)+' NPT')+row('Demo fee','0.00 NPT')+row('Remaining','<span id=remainPay>'+(hiddenBalance?'••••':fmtUnits(availableUnits()-review.amount)+' NPT')+'</span>')+btn('Confirm demo send','commitSend('+review.id+')','gold wide')+btn('Cancel',"selectPay('send')",'plain')
   }else h+='<label>Demo recipient<select id=payTo>'+demoNames.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('')+'</select></label><label>Amount in NPT<input id=payAmount inputmode=decimal autocomplete=off placeholder="0.00" maxlength=13></label><div id=payError role=alert></div>'+btn('Review send','reviewSend()','gold wide')
  }else{
-  h='<h2>Swap</h2><label>Receive<select id=payAsset onchange="describeRoute()"><option value=USDT>USDT</option><option value=ETH>ETH on Base</option></select></label><div id=routeInfo aria-live=polite></div>'
+  h='<h2>Swap</h2><label>Receive<select id=payAsset onchange="describeRoute()"><option value=USDT>USDT</option><option value=ETH>ETH · wNPT on Base</option><option value=NPT>NPT · from USDT</option></select></label><div id=routeInfo aria-live=polite></div>'
  }
  $('payForm').innerHTML=h;
  if(payMode==='swap')describeRoute();
  $('payMessage').textContent=message
-}
-function describeRoute(){
- const eth=$('payAsset').value==='ETH';
- $('routeInfo').innerHTML=(eth?row('From','wNPT on Base')+row('Via','Uniswap · Base')+'<p>Requires wrapped NPT and gas on Base. This public route cannot spend your native NPT. No wrapping service is connected.</p>':row('From','Native NPT')+row('Via','SafeTrade · NPT/USDT')+'<p>This would require a SafeTrade account and a native deposit. Exchange fees and withdrawal availability need checking.</p>')+'<div class=limited>Preview only · No live quote or trade</div>'
 }
 function beginReceive(){
  if(view!==2||payMode!=='receive'||pendingExtra||step===2||step===1&&source)return;
@@ -804,14 +940,14 @@ function start(){
 function finish(result){if(step!==2)return;elapsed=Math.floor((Date.now()-t0)/1000);
  result=result===true&&elapsed>=0&&elapsed<21600;
  won=result;step=result?3:1;if(remember)keepLog(true);if(result)tab(0);else render();if(!result&&(view===0||view===4))$('status').textContent='Session ended with zero rewards. A rental can cost more than it earns.'}
-function tick(){if(step!==2)return;const s=Math.max(0,(Date.now()-t0)/1000);if(s>=21600){finish(false);return}if((view===0||view===4)&&$('seconds'))$('seconds').textContent=new Date(1000*Math.ceil(21600-s)).toISOString().slice(11,19);if((view===0||view===4)&&$('work'))$('work').textContent=Math.floor(s*(rate===20?1200:1900)).toLocaleString('en-GB')}
+function tick(){if(step!==2&&!market.run)return;const s=Math.max(0,(Date.now()-(market.run||t0))/1000);if(s>=21600){if(market.run)endRun(false);else finish(false);return}if((view===0||view===4)&&$('seconds'))$('seconds').textContent=new Date(1000*Math.ceil(21600-s)).toISOString().slice(11,19);if((view===0||view===4)&&$('work'))$('work').textContent=Math.floor(s*((market.run?market.gpu:rate)===20?1200:1900)).toLocaleString('en-GB')}
 function activityPanel(){
  const label=step===2?'Mining in progress':step>=3?'Confirmed':source&&source!=='Mining'?'Awaiting confirmation':'Ready to receive';
  return '<div class=bill><small>Activity · Simulation</small>'+row('Network','Neptune Cash')+row('Status',label)+(source?row('Source',source):'')+(step>=3&&!hiddenBalance?row('First receipt','2.00 NPT')+row('Spendable',fmtUnits(availableUnits())+' NPT available')+(lastPayment?row('Latest',lastPayment):''):'')+(won?'<p class=caption>Only the available portion can be spent. The rest is time-locked in this example.</p>':'')+'</div>'
 }
 function balancePanel(){
  const amount=n=>hiddenBalance?'••••':n+' NPT';
- return '<div class=bill><small>Available · Neptune Cash</small><strong>'+amount(fmtUnits(availableUnits()))+'</strong>'+row('Pending',amount(pendingExtra||step===1&&source&&source!=='Mining'?'2.00':'0.00'))+row('Time-locked',amount(won?'1.00':'0.00'))+btn(hiddenBalance?'Show balances':'Hide balances','hiddenBalance=!hiddenBalance;render()','plain')+'</div>'
+ return '<div class=bill><small>Available · Neptune Cash</small><strong>'+amount(fmtUnits(availableUnits()))+'</strong>'+marketRows()+row('Pending',amount(pendingExtra||step===1&&source&&source!=='Mining'?'2.00':'0.00'))+row('Time-locked',amount(won?'1.00':'0.00'))+btn(hiddenBalance?'Show balances':'Hide balances','hiddenBalance=!hiddenBalance;render()','plain')+'</div>'
 }
 function installHelp(){
  return '<details><summary>Install TRIDENT</summary><p>On Android, open this demo in Chrome and choose Add to Home screen, then Install. On iPhone, use Share and Add to Home Screen in Safari.</p>'+(installPrompt?btn('Install demo','installApp()','wide'):'')+'<p class=caption id=offline>'+offlineText+'</p></details>'
@@ -827,7 +963,7 @@ if(view===0&&step===1&&source&&source!=='Mining')h='<small>Simulated · '+source
 if((view===4&&step<2&&(!source||source==='Mining'))||(view===0&&step===1&&source==='Mining'))h='<small>Choose a six-hour simulation</small><h1>Rent a miner</h1><p id=status>Illustrative prices only. You could earn zero NPT.</p><label>Sample GPU<select onchange="rate=Number(this.value);if(remember)keepLog(true);render()"><option value="20">Single GPU · $0.20 / hour</option><option value="35" '+(rate===35?'selected':'')+'>Faster GPU · $0.35 / hour</option></select></label>'+row('Example cost cap',cost())+row('Charged today','$0.00')+btn('Start mining demo →','start()')+'<details><summary>Rental partners under review</summary><p>Clore.ai offers programmatic rentals. RentGPUPower allows mining only on approved marketplace machines. Its Compute API excludes mining. Neither provider is connected.</p></details>';
 if(step===1&&source&&(view===0||source==='Mining'&&view===4))h+=btn('← Change source',"source='';if(remember)keepLog(true);tab(0)",'plain');
 if(view===4&&step===1&&source&&source!=='Mining')h='<small>Mining simulator</small><h1>Payment pending</h1><p>Finish or change your simulated receipt first. This keeps your pending activity intact.</p>'+btn('Review receipt','tab(0)');
-if(view===4&&step>=3)h='<small>Mining · Practice</small><h1>Compare rental costs</h1><p>Explore a six-hour session. A rental can earn zero. Your first receipt and rank stay unchanged.</p><label>Sample hardware<select id=rig onchange="quoteDemo()"><option value=20>Single GPU · $0.20 / hour</option><option value=35>Faster GPU · $0.35 / hour</option></select></label><div class=bill id=estimate></div>'+btn('Review wallet','tab(1)','wide');
+if(view===4&&step>=3)h=repeatMine();
 if(step===2)h='<small>Simulated work · Live counter</small><h1>Mining in progress</h1><div class=hero id=work>0</div><p>Example guesses attempted</p>'+row('Simulated speed',(rate===20?'1,200':'1,900')+' guesses/s')+row('Remaining','<span id=seconds>06:00:00</span>')+row('Confirmed demo reward','0 NPT')+row('Example cost cap',cost())+btn('Simulate a confirmed reward','finish(true)')+btn('End with zero rewards','finish(false)','wide');
 if(view===0&&step>=3)h='<small>Neptune · Crossing the Line</small><h1>'+(step===4?'Golden Shellback':'You crossed the Line.')+'</h1><p>'+(step===4?'Welcome to the ranks of the Golden Shellbacks.':'You’re a Shellback. Your first native NPT receipt is confirmed in this demo.')+'</p>'+(step===3?btn('Continue Court checks · '+passed+'/3','openChecks()','wide'):btn('Replay my ceremony','ceremony()','wide'))+btn('View wallet & share card','tab(1)')+(hiddenBalance?'':'<details><summary>First receipt · 2.00 NPT</summary>'+row('Source',source)+row('Available',won?'1.00 NPT':'2.00 NPT')+row('Time-locked',won?'1.00 NPT':'0.00 NPT')+'</details>');
 }
@@ -835,17 +971,14 @@ if(view===0&&step>=1)h=balancePanel()+(step>=3?'<div class=tools>'+btn('Wallet',
 if((view===0||view===4)&&step>0&&step<3)h+=saveChoice();
 if(view===1)h=!step?'<h1>Wallet</h1>'+btn('Start your voyage','tab(0)'):'<small>Demo wallet · '+rank()+'</small><h1>Wallet activity</h1>'+balancePanel()+activityPanel()+(step===1?btn(source?'Resume demo':'Receive NPT','tab(0)'):'')+btn('Pay','tab(2)','wide')+'<p class=muted>Practice only. This demo holds no keys.</p><details open><summary>Social card</summary><p>Only your rank and the demo label appear by default.</p>'+(won?'<label><input id=pl type=checkbox onchange="preview()"> Include illustrative session P&amp;L</label><p class=muted>Example only. One liquid NPT at a fictional $1 price minus '+cost()+' for a full rental. Locked rewards excluded.</p>':'')+'<p id=preview></p>'+btn('Save branded PNG','card()','wide')+'</details>';
 if(view===3)h=profilePanel();
+if(view===0&&step>=3)h+=nftLink();
 if(view===1&&step===2)h+=btn('Resume mining','tab(4)','wide');
 
 $('panel').innerHTML=h;
  if(checksOpen&&$('rankChecks'))$('rankChecks').open=true;
  if(badgesOpen&&$('myBadges'))$('myBadges').open=true;
- if(view===4&&step>=3)quoteDemo();
+ if(view===4&&step>=3&&!market.run)quoteDemo();
  tick();preview()
-}
-function quoteDemo(){
- const total=Number($('rig').value)*6/100;
- $('estimate').innerHTML=row('Maximum cost','$'+total.toFixed(2))+row('If no reward','−$'+total.toFixed(2))+row('Actual charge','$0.00')
 }
 function cardText(){return $('pl')?.checked?'Demo P&L  −$'+((rate*6-100)/100).toFixed(2):'Crossing the Line'}
 function preview(){if($('preview'))$('preview').textContent=rank()+' · '+cardText()+' · DEMO'}

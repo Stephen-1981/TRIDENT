@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
-const html=fs.readFileSync('work/voyage.html','utf8').replace('/*COMPASS*/',()=>fs.readFileSync('work/compass.js','utf8')).replace('HEROPIC',fs.readFileSync('work/hero.jpg').toString('base64')).replace('COURTPIC',fs.readFileSync('work/court.jpg').toString('base64'));
+const html=fs.readFileSync('work/voyage.html','utf8').replace('/*MARKET*/',()=>fs.readFileSync('work/market.js','utf8')).replace('/*COMPASS*/',()=>fs.readFileSync('work/compass.js','utf8')).replace('HEROPIC',fs.readFileSync('work/hero.jpg').toString('base64')).replace('COURTPIC',fs.readFileSync('work/court.jpg').toString('base64'));
 const els={'pay-send':{setAttribute(){}},'pay-receive':{setAttribute(){}},'pay-swap':{setAttribute(){}}},ctx=vm.createContext({document:{getElementById:id=>els[id]??={innerHTML:''},querySelectorAll:()=>[]},setInterval(){},URL,Blob,atob});
 function run(code){return vm.runInContext(code,ctx)}
 run(html.split('<script>')[1].split('</script>')[0]);
@@ -76,7 +76,7 @@ assert.equal(JSON.parse(ctx.localStorage.data).stage,1);
 test('start();finish(true);finish(true)','You crossed');
 test("tab(1)",'1.00 NPT available');
 els.rig={value:'20'};
-test('tab(4)','Compare rental costs');
+test('tab(4)','Start mining demo');assert.match(els.estimate.innerHTML,/Compare rental costs/);
 assert.ok(els.estimate.innerHTML.includes('$1.20'));
 els.erase={close(){}};
 test('resetDemo()','Pollywog');
@@ -128,4 +128,29 @@ run('privateView();guide(3)');assert.doesNotMatch(els.helpBody.innerHTML,/2\.00 
 run('tab(3);openChecks()');assert.equal(els.rankChecks.open,true);
 run('guide(1);safetyReply(false)');assert.match(els.safetyReply.textContent,/Never share/);
 run('resetDemo()');
+els.deal={open:false,close(){this.open=false},showModal(){this.open=true}};
+run("step=1;choose('Wallet transfer');confirmDemo();tab(4);again();endRun(true);endRun(true)");
+assert.equal(run('availableUnits()'),3000000);
+run('again();market.run-=21601000;tick()');assert.equal(run('availableUnits()'),3000000);
+run("tab(2);selectPay('swap');reviewDeal('usdt',1000000);settle(serial);settle(serial)");
+assert.equal(run('market.usdt'),500000);assert.equal(run('availableUnits()'),2000000);
+run("reviewDeal('reverse',500000);settle(serial);reviewDeal('eth',1000000);settle(serial)");
+assert.equal(run('market.usdt'),0);assert.equal(run('market.eth'),2000000);assert.equal(run('availableUnits()'),3000000);
+run("reviewDeal('otc',1000000,-1,600000);showPeer(serial);cancelOffer();settle(serial)");
+assert.equal(run('availableUnits()'),3000000);
+run("reviewDeal('otc',1000000,-1,600000);showPeer(serial);offer.until=0;settle(serial)");
+assert.equal(run('market.usdt'),0);
+run("reviewDeal('otc',1000000,-1,600000);showPeer(serial);settle(serial);settle(serial)");
+assert.equal(run('market.usdt'),600000);assert.equal(run('market.bUsdt'),9400000);
+assert.equal(run('availableUnits()'),2000000);
+run("reviewDeal('usdt',3000000)");assert.equal(run('offer'),null);
+run("tab(3);step=4;passed=3;selected=6;reviewDeal('sell',500000,6);showPeer(serial);settle(serial)");
+assert.equal(run('ownership[6].owner'),'B');assert.equal(run('rank()'),'Golden Shellback');
+assert.equal(run('availableUnits()'),2500000);
+run("reviewDeal('buy',500000,6);showPeer(serial);settle(serial);nftAction('use');settle(serial)");
+assert.equal(run('market.credit'),25);assert.equal(run('availableUnits()'),2000000);
+run("nftAction('gift');settle(serial);keepLog(true);market=freshMarket();restoreLog()");
+assert.equal(run('market.credit'),25);assert.equal(run('ownership[6].owner'),'B');assert.equal(run('ownership[6].used'),true);
+run('tab(4);again();endRun(false)');assert.equal(run('market.credit'),0);
+run('resetDemo()');assert.equal(run('market.usdt'),0);
 console.log('Voyage, mobile, wallet and Court checks passed');fs.writeFileSync('outputs/Trident-Voyage.html',html)

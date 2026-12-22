@@ -31,7 +31,7 @@ adb shell cmd overlay list | grep navbar || true
 adb shell input keyevent 82
 adb shell wm dismiss-keyguard
 adb install TRIDENT-demo.apk
-adb shell am start -W -n org.lionsshare.trident.demo2/.Voyage
+adb shell am start -W -n org.lionsshare.trident.demo3/.Voyage
 sleep 8
 python3 -m pip install --quiet Pillow
 python3 - <<'PY'

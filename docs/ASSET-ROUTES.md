@@ -26,3 +26,11 @@ An arbitrary 0x address does not prove Base. For unknown EVM addresses use “Th
 - [Google Play](https://support.google.com/googleplay/android-developer/answer/13607354?hl=en-GB) allows remote mining management and prohibits on-device mining. Check financial-feature declarations, [wallet rules by market](https://support.google.com/googleplay/android-developer/answer/16329703?hl=en) and billing treatment before submission.
 - [Apple §3.1.5](https://developer.apple.com/app-store/review/guidelines/) requires organisational enrolment for wallet apps and off-device mining. Review exchange availability, licensing and purchase rules. No token rewards for tasks, referrals or social sharing.
 - Disable features per territory if eligibility is uncertain. Obtain qualified review before enabling real funds or commercial promotions. A store rule permitting a category does not guarantee acceptance.
+
+## TrustOTC review
+
+22 December 2026 · Public page only. No account, deposit, trade or withdrawal tested.
+
+[TrustOTC](https://trustotc.space/) shows a public NPT/USDT order book and requires sign-in to trade. It names BEP-20 USDT and matches NPT deposits by distinct amounts. The displayed fees were 0.50% on deposit, 0.50% on withdrawal and 0.00% on the buyer’s incoming NPT. Check the applicable asset, minimum and network cost for each leg. In one snapshot, the best displayed bid was 0.10 and the lowest ask 0.40 USDT per NPT. This is historical evidence of a wide spread. Never use the midpoint as an executable quote.
+
+Treat this as an external venue candidate. The reviewed page did not establish integration rights, a supported API, audited custody, dispute terms, region coverage or native NFT settlement. Ask for written terms, depth and timestamp semantics, sandbox credentials, withdrawal limits, refunds and handling of late or duplicate equal deposits. Test outage and partial fills. Keep secrets and identifiers out of the public app. BEP-20 USDT is separate from Base and native Neptune. Do not route a user automatically or release funds on an amount match alone.

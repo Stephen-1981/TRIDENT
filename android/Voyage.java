@@ -1,4 +1,4 @@
-package org.lionsshare.trident.demo2;
+package org.lionsshare.trident.demo3;
 
 import android.app.Activity;
 import android.os.Bundle;
@@ -59,7 +59,7 @@ public final class Voyage extends Activity {
     }
 
     @Override public void onBackPressed() {
-        page.evaluateJavascript("(() => {const d=document.querySelector('#cardPreview[open]')||document.querySelector('dialog[open]');"
+        page.evaluateJavascript("(() => {const d=document.querySelector('#deal[open]')||document.querySelector('#cardPreview[open]')||document.querySelector('dialog[open]');"
             + "if(!d)return false; if(d.id==='induction')leaveCourt(false);else d.close();return true})()",
             closed -> {
                 if (isFinishing() || isDestroyed() || "true".equals(closed)) return;

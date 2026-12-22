@@ -2,6 +2,14 @@
 
 [Try the demo](https://stephen-1981.github.io/TRIDENT/) · [Mobile roadmap](docs/MOBILE-PLAN.md) · [How to contribute](CONTRIBUTING.md)
 
+## 0.3.4 · 22 December 2026
+
+- Pay → Swap now lets you review and confirm simulated conversions. ETH uses a separate practice balance of wrapped NPT.
+- Mine again after earning Shellback. Choose a simulated 1 NPT service payout or zero. The first reward example still locks half of 2 NPT.
+- Mine or Swap → Sell NPT directly. Review a two-minute offer, then simulate acceptance or decline.
+- Home after crossing and Profile feature Compass NFTs. Transfer, sell or buy back earned items and apply a one-use GPU credit. All ownership and perks are simulated.
+- Build assertions cover expiry, double submission, overdrafts, repeat mining, transfers, perk use and restoration. All 17 Node tests passed. Android Test 3 uses separate storage.
+
 ## Android 0.3.3-demo.2 · 22 December 2026
 
 - Fixed the WebView layout that allowed Android system controls to cover the tab labels. A native frame now sizes the page within the available screen area.

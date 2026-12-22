@@ -4,7 +4,7 @@
 
 **Cross the Line.** Give someone new to Neptune Cash a way to receive private digital cash, see what they can spend and make their first payment from a phone. Let them explore mining without committing money.
 
-**Starting position.** [v0.3.3](../CHANGELOG.md) is an installable mobile web prototype. Pay has three actions, Send, Receive and Swap. Sends and receipts are simulated and swaps are route previews only. The [offline Android demo](https://github.com/Stephen-1981/TRIDENT/actions/runs/50959693798) compiled and passed package verification. It requires physical phone testing. No production signing, exchange access, paid compute or app store build.
+**Starting position.** [v0.3.4](../CHANGELOG.md) is an installable mobile web prototype. Pay has three actions, Send, Receive and Swap. Transfers, repeat mining runs, swaps and two-wallet offers are simulations. The [offline Android demo](https://github.com/Stephen-1981/TRIDENT/actions/runs/50959693798) compiled and passed package verification. It requires physical phone testing. No production signing, exchange access, paid compute or app store build.
 
 **Proposed first audience.** Existing NPT community members willing to test with a second person, including someone who has never used Neptune. The first useful action should work without an exchange account, a GPU or knowledge of naval tradition.
 
@@ -89,6 +89,13 @@ Use one primary action per screen. Design at 360 × 800 first, then check 320, 3
 > **Start your voyage** · Restore wallet · Try the demo
 
 See the [wallet compatibility review](REGTEST.md#android-wallet-compatibility) before selecting a wallet stack. The APK tests interface behaviour only.
+
+## Trading and collectibles
+
+- Pay → Swap. Use a fictional quote. Confirm one balance change. Keep wNPT separate from native funds.
+- Mine → Sell NPT directly. Permit only spendable funds. Test expiry, rejection, repeated taps and cancellation. A second mining session must preserve the rank.
+- Profile → Compass NFTs. Send or sell an earned item and inspect the benefit before buying it back. A used discount stays spent.
+- Before any live implementation follow the [settlement tests](../WHITEPAPER.md#direct-offers-and-settlement) and [venue review](ASSET-ROUTES.md#trustotc-review).
 
 ## Build sequence
 

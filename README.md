@@ -29,7 +29,9 @@ Open `outputs/Trident-Voyage.html` in your browser. No package install, node syn
 
 ## Pay · Send, Receive, Swap
 
-**Receive** a simulated 2 NPT payment. Confirm it, then **Send** a portion to a demo recipient. Review the amount and remaining balance before confirming. **Swap** explains two proposed routes, native NPT to USDT via SafeTrade and existing wNPT to ETH on Base. Neither executes a trade. No address, secret or exchange login is needed.
+**Receive** a simulated 2 NPT payment. Confirm it, then **Send** a portion to a demo recipient. Review the amount and remaining balance before confirming. **Swap** adjusts demo balances for NPT ↔ USDT or a separate wNPT → ETH exercise. All rates are fictional. No live provider is connected.
+
+**Mine** runs again after the crossing. Use **Sell NPT directly** to negotiate a two-minute simulated offer with Triton. **Profile → Compass NFTs** lets you inspect, send, sell and buy back earned items. Apply an unused credit and compare the next rental quote. See [settlement and utility](WHITEPAPER.md#direct-offers-and-settlement).
 
 The [receipt matcher](work/receipts.js) remains a developer test tool. The wallet UI contains no bill splitting or reconciliation workflow. See [regtest feasibility](docs/REGTEST.md).
 
@@ -39,7 +41,7 @@ Open [TRIDENT](https://stephen-1981.github.io/TRIDENT/) in your phone browser. O
 
 **Offline use.** Open the app online once and let the offline cache finish. Launch the installed shortcut or bookmark the [app page](https://stephen-1981.github.io/TRIDENT/outputs/Trident-Voyage.html) for offline access. The repository root redirect, external documentation and private regtest batches are outside the cache. Use **Save my progress** to remember a pending transfer, active mining timer or earned rank on this device. **Profile → Reset demo** clears the local journey. A mining timer continues to age while the app is closed and expires without inventing a reward.
 
-**Current boundary** · v0.3.3 is an installable web prototype. The [offline Android package](https://github.com/Stephen-1981/TRIDENT/actions/runs/50959693798) passed build checks and all four tab taps on an Android 15 emulator. Physical device testing remains open. The separate local connector can request regtest addresses. Live payment detection, signing, production recovery, exchange execution, paid rentals and NFT issuance remain unverified or unbuilt. Never enter a seed phrase or send money to the demo.
+**Current boundary** · v0.3.4 is an installable web prototype. The [offline Android package](https://github.com/Stephen-1981/TRIDENT/actions/runs/50959693798) passed build checks and all four tab taps on an Android 15 emulator. Physical device testing remains open. The separate local connector can request regtest addresses. Live payment detection, signing, production recovery, exchange execution, paid rentals and NFT issuance remain unverified or unbuilt. Never enter a seed phrase or send money to the demo.
 
 ## Architecture at a glance
 
@@ -49,7 +51,7 @@ flowchart TD
     A --> C["Compass renderer"]
     A --> D["Pay"]
     D --> E["Simulated sends and receipts"]
-    D --> F["Swap route previews"]
+    D --> F["Local swaps and offers"]
     E --> B
 ```
 
@@ -67,7 +69,7 @@ Imagine opening one app on your phone, creating a wallet and choosing how to rec
 
 TRIDENT is Lion’s Share Group’s independent proposal for a flagship consumer app on Neptune Cash. Our aim is to make private, post-quantum digital cash approachable for people who have never run a node, operated a miner or held their own keys.
 
-> **Public prototype v0.3.3** · Try the journey without an account, installation or deposit. The browser demo simulates the wallet, mining and collectible ownership. Never enter a seed phrase or send funds to it. The native app and production services are proposed work.
+> **Public prototype v0.3.4** · Try the journey without an account, installation or deposit. The browser demo simulates the wallet, mining and collectible ownership. Never enter a seed phrase or send funds to it. The native app and production services are proposed work.
 
 ## Why build this for Neptune?
 
@@ -85,11 +87,11 @@ Our proposed measure of adoption is how many first-time recipients return to mak
 | On your phone | What the full product should do | What you can try today |
 |---|---|---|
 | **Home** | Create or restore a wallet. Receive native NPT. See spendable, pending and time-locked funds, performance and upcoming unlocks. | Create a demo wallet and compare transfer, withdrawal and mining outcomes. |
-| **Pay** | Send and receive native NPT. Swap through verified routes. | Practice a transfer and compare the USDT and ETH routes. |
+| **Pay** | Send and receive native NPT. Swap through verified routes. | Review a transfer, swap practice balances or try a private sale. |
 | **Mine** | Compare permitted GPU rentals, set a maximum spend, monitor work and reconcile payouts. | Run the simulator. Try both a confirmed reward and a session that earns zero. |
 | **Profile** | Manage recovery, privacy, notifications, Neptune’s Court, the collection and optional benefits. | Meet the guides, complete checks, inspect the compasses and export a rank card. |
 
-The mobile bottom bar now opens **Home, Pay, Mine and Profile**. Pay shows Send, Receive and Swap. Mine offers a simulated first payout or a rental cost comparison after the crossing. Profile includes the Court, saved progress and the compass collection.
+The mobile bottom bar now opens **Home, Pay, Mine and Profile**. Pay shows Send, Receive and Swap. Mine offers a simulated first payout or repeat rentals and direct offers after the crossing. Profile includes the Court, saved progress and the compass collection.
 
 ### Try the two journeys
 
@@ -143,7 +145,7 @@ The Golden Shellback card contains the artwork, demo rank and a common project l
 | Version | Deliverable | Test that matters |
 |---|---|---|
 | **0.2.8** | Browser experience and compass ceremony | Can a first-time visitor explain their balance and share safely? |
-| **0.3.3 · Live web demo** | Contextual help, three-action wallet, optional resume and offline caching. Android demo packaged, phone testing pending | Can it resume on two physical phones without duplicate activity? |
+| **0.3.4 · Live web demo** | Contextual help, three-action wallet, optional resume and offline caching. Android demo packaged, phone testing pending | Can it resume on two physical phones without duplicate activity? |
 | **0.4–0.5** | Wallet feasibility and two-device test payments | Can a restored wallet identify one payment out of two equal requests? |
 | **0.6–0.7** | Funding safeguards and remote rental trials | Can it block a wrong network, stale quote or duplicate booking? |
 | **0.8** | Closed beta and independent review | Can volunteer pairs repeat a payment without help? |

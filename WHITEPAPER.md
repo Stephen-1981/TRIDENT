@@ -2,7 +2,7 @@
 ## A mobile home for Neptune Cash
 
 **Product and engineering whitepaper · Edition 1.2 · 21 December 2026**  
-Lion’s Share Group · Independent project · [Public prototype v0.3.3](CHANGELOG.md)
+Lion’s Share Group · Independent project · [Public prototype v0.3.4](CHANGELOG.md)
 
 [Try the demo](https://stephen-1981.github.io/TRIDENT/) · [Build and tests](README.md#development) · [Mobile specification](docs/MOBILE-PLAN.md) · [Integration checks](docs/ASSET-ROUTES.md)
 
@@ -40,7 +40,7 @@ Three entry points matter. A new user may arrive through a friend’s request, a
 
 A friend sends 2 NPT. The recipient checks that it arrived on Neptune Cash, waits for confirmation and sends 0.5 NPT back. With a simulated fee of zero, 1.5 NPT remains. A second tap must never repeat the transfer. If part of a mining reward is locked, the review must exclude it from the spendable amount.
 
-The design has three actions. **Send** reviews the recipient, amount, fee and remaining funds. **Receive** identifies the native network and tracks confirmation. **Swap** distinguishes native NPT from wrapped assets before showing a route. The public build uses fictional recipients and simulated receipts. Its swap screens explain routes without requesting credentials or executing orders. Bill splitting and reconciliation examples stay outside the wallet as engineering tests.
+The design has three actions. **Send** reviews the recipient, amount, fee and remaining funds. **Receive** identifies the native network and tracks confirmation. **Swap** distinguishes native NPT from wrapped assets before showing a route. The public build uses fictional recipients and simulated receipts. Its swap screens change local practice balances at fictional rates. No order leaves the device. Bill splitting and reconciliation examples stay outside the wallet as engineering tests.
 
 ### What people can use
 
@@ -49,7 +49,7 @@ The design has three actions. **Send** reviews the recipient, amount, fee and re
 | Wallet | Simulated balances, receipt routes and locked rewards | Create or restore a user-controlled wallet, receive, send and review confirmations |
 | Pay | Send to demo contacts, confirm simulated receipts and inspect routes | Scan, validate, review and authorise wallet actions |
 | Mining | Simulated work counter, capped example cost and zero-reward outcome | Compare eligible remote hosts, authorise a capped rental, monitor performance and verify payouts |
-| Markets | Illustrative exchange withdrawal and wrong-network guidance | Verified funding routes and optional partner quotes for swaps |
+| Markets | Practice swaps, direct offers and network guidance | Verified funding routes and optional partner quotes for swaps |
 | Portfolio | Sample wallet figures and optional demo P&L card | Time series, cost basis, net rental result, private export and explicit sharing controls |
 | Court | Contextual help, seven characters, three checks, optional challenges, ceremony and cards | Local learning history and opt-in reminders |
 | Collectibles | Seven interactive compass designs, mock transfers and one-use discounts | Opt-in native Neptune issuance and trading when support and verification are ready |
@@ -168,6 +168,28 @@ For example, at the six-hour cap the phone could be in flight mode. A server-sid
 The partnership proposal is a limited trial with approved hosts, a published fee schedule and a named incident contact. Begin with a synthetic booking and a signed-off workload benchmark. Agree who handles overbilling, compromised images, hardware failure, payout errors and refunds before a paid test. Evaluate a distributed provider network by the same criteria as a single operator. Extra supply is useful only if each host can honour the same safeguards.
 
 ## 5. Markets, swaps and personal performance
+
+### Direct offers and settlement
+
+A miner with an available payout can choose **Sell NPT directly**, enter an amount and a total USDT price, and send a time-limited offer to one buyer. A compass holder can offer a particular collectible for native NPT. Keep Pay focused on Send, Receive and Swap. Offer creation belongs beside the asset being sold.
+
+The 0.3.4 simulator plays both wallets on one device. A two-minute offer reserves nothing. Acceptance rechecks ownership, available funds, benefit status and expiry. A decline, cancellation or expired quote moves nothing. A local update cannot prove settlement across two independent wallets. Neither party deposits funds with TRIDENT.
+
+| Proposed route | Proof required before release |
+|---|---|
+| Native compass for NPT | Using two independent test wallets, demonstrate one transaction exchanging the unique asset and payment together. Reject changed prices, reused offers and substituted assets. Test rollback and recovery. |
+| NPT for USDT | The assets settle on separate networks. Require a verified provider or independently reviewed protocol with explicit finality, timeout, refund and dispute handling. Never release against a screenshot or a buyer's acknowledgement. |
+| External order book | Start with licensed read-only price and depth data. Compare total proceeds after fees, limits and withdrawals. Expose who holds funds and what identifiers leave the wallet. |
+
+We will build the offer and review screens. We will assess outside venues before operating any settlement service. [TrustOTC assessment](docs/ASSET-ROUTES.md#trustotc-review) covers a possible NPT market. TRIDENT has no live escrow. An operator holding deposits or resolving disputes would need separate custody, security, jurisdiction and support reviews. A private invitation can still disclose terms to the other party. Keep addresses, requests and trading history out of public achievement cards.
+
+### What a compass could unlock
+
+All seven editions have a one-use example GPU rental credit, ranging from five cents to twenty-five cents. Golden Shellback carries the largest. The demo spends the entitlement when the holder applies it. The next practice session uses the credit even if the miner earns nothing. The seller keeps their achievement, while the buyer receives the item with its remaining use status. A gift or resale never resets a spent benefit.
+
+For a pilot, negotiate a fixed partner budget and show the expiry, eligible hardware and remaining uses before purchase. Test priority booking and limited compass finishes as optional benefits. Keep basic wallet access, security guidance and all ranks free. No discount is funded today. There is no yield or price guarantee.
+
+A native pilot needs a unique issuance rule, recovery after wallet restoration and a way to verify current ownership without revealing unrelated holdings. Bind each redemption to the item and campaign. Competing claims must have one winner. Restore eligibility if a booking fails before service begins. [Neptune type scripts](https://docs.neptune.cash/consensus/utxo.html) describe state transitions. We still need a working mint, transfer and redemption example on Neptune before issuing anything. No substitute collection on Base.
 
 **Native NPT.** Keep Neptune Cash as the accounting unit for the wallet. [SafeTrade’s NPT/USDT market](https://safetrade.com/exchange/NPT-USDT) is a candidate external route. Check availability, fees, minimums, supported territories and native withdrawals before directing users there. An exchange balance cannot unlock Shellback. Verify the receipt in the wallet.
 
@@ -305,7 +327,7 @@ Versions express sequence. Dates depend on evidence. Payments can advance while 
 
 | Stage | Deliverable | Exit test |
 |---|---|---|
-| **0.3.3 · Public prototype** | Browser voyage, simulator, Send, Receive, Swap previews, Court, compass gallery, replayable induction and rank card | Run automated checks, inspect narrow layouts and collect voluntary feedback |
+| **0.3.4 · Public prototype** | Browser voyage, simulator, Send, Receive, simulated swaps and private offers, Court, compass gallery, replayable induction and rank card | Run automated checks, inspect narrow layouts and collect voluntary feedback |
 | **0.3 · Android demo** | [Offline demo APK](https://github.com/Stephen-1981/TRIDENT/actions/runs/50959693798) built from the web simulation. Wallet integration remains separate | Test two physical phones including one lower-spec model. Resume without duplicated activity |
 | **0.4 · Wallet feasibility** | Check [version compatibility](docs/REGTEST.md#android-wallet-compatibility), then compare embedded and external signing on an isolated local test network | Demonstrate create, restore and sync. Publish resource measurements and the trust model |
 | **0.5 · Payments** | Two independent wallets, requests, QR fallback and payment reconciliation | Correctly settle equal payments to separate addresses. Pass lock, replay, offline, reversal and recovery scenarios |
