@@ -1,0 +1,20 @@
+name: Isolated checkpoint transport tests
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['sync-lab/**', '.github/workflows/sync-lab.yml']
+permissions:
+  contents: read
+jobs:
+  protocol:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: node --test sync-lab/protocol.test.cjs
