@@ -48,3 +48,16 @@ test('CLI failure categories classify deadline and closed/refused connections wi
  assert.equal(classify({stderr:'Transport closed PRIVATE'}),'connection-closed');
  assert.equal(classify({stderr:'PRIVATE'}),'cli-command-failed');
 });
+
+test('late block after an RPC deadline is observed without a second mutation',async()=>{
+ let mutated=false,probes=0,sendCount=0;
+ const call=(cmd,...args)=>{
+  if(cmd==='network')return 'regtest';
+  if(cmd==='mine-blocks-to-wallet'){assert.deepEqual(args,['1']);mutated=true;sendCount++;throw {stderr:'rpc deadline exceeded PRIVATE'}}
+  if(cmd==='block-height')return 'Block height: '+(mutated&&probes>=30?'1':'0');
+  if(cmd==='confirmed-available-balance')return mutated&&probes>=30?'1.00000000':'0.00000000';
+  throw Error('unexpected command');
+ };
+ const result=await fundDisposableRegtest(call,{wait:async()=>{probes++}});
+ assert.equal(result.confirmedAvailablePositive,true);assert.equal(result.commandAcknowledged,false);assert.equal(sendCount,1);assert.equal(probes,30);
+});

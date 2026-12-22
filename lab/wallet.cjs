@@ -66,6 +66,7 @@ async function main(){
    let net;
    try{net=cli('a','network')}catch{continue}
    stage='network';
+   if(net==='')continue;
    if(net!=='regtest')throw Error();
    stage='read-only probe';
    console.log(probe(cmd=>cli('a',cmd)));

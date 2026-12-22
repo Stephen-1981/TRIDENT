@@ -27,7 +27,7 @@ function inspect(call,phase){
  if(before.height!==after.height)fail(phase+'-unstable-height');
  return {height:BigInt(after.height),positive:/[1-9]/.test(display)};
 }
-async function fundDisposableRegtest(call,{wait=ms=>new Promise(resolve=>setTimeout(resolve,ms)),report=()=>{},attempts=15}={}){
+async function fundDisposableRegtest(call,{wait=ms=>new Promise(resolve=>setTimeout(resolve,ms)),report=()=>{},attempts=120}={}){
  const before=inspect(call,'initial');
  if(before.height!==0n||before.positive)fail('initial-not-empty-genesis');
  if(call('network')!=='regtest')fail('wrong-network');
@@ -43,7 +43,10 @@ async function fundDisposableRegtest(call,{wait=ms=>new Promise(resolve=>setTime
  report('mock block command '+commandStatus);
  let last='post-not-observed';
  for(let i=0;i<attempts;i++){
+  // The pinned debug build includes a variable-duration mock-PoW search.
+  // Keep the mutation single-shot and give read-only observations time to settle.
   await wait(i?1000:0);
+  if(i&&i%30===0)report('still observing funding after '+i+' probes');
   let after;
   try{after=inspect(call,'post')}catch(error){
    if(!(error instanceof FundingError))throw error;
