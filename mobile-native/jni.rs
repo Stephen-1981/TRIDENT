@@ -32,7 +32,7 @@ fn ephemeral_check() -> Option<ReceivingAddress> {
     Some(first)
 }
 
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "system" fn Java_org_lionshare_trident_walletlab_WalletLab_nativeSelfTest(
     _env: *mut c_void, _class: *mut c_void
 ) -> i32 {
@@ -46,7 +46,7 @@ pub extern "system" fn Java_org_lionshare_trident_walletlab_WalletLab_nativeSelf
 // Lab-only: the caller supplies freshly generated disposable regtest entropy.
 // No mainnet address, spending capability, or seed phrase is exposed. This
 // primitive-only bridge is NOT the production secret-handling boundary.
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "system" fn Java_org_lionshare_trident_walletlab_WalletLab_nativeFingerprint(
     _env: *mut c_void, _class: *mut c_void,
     a: i64, b: i64, c: i64, part: i32,
@@ -85,7 +85,7 @@ pub extern "system" fn Java_org_lionshare_trident_walletlab_WalletLab_nativeFing
 
 // Typed JNI byte-array boundary for a public regtest receiving address only.
 // The Java caller wipes its disposable entropy copy after this returns.
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "system" fn Java_org_lionshare_trident_walletlab_WalletLab_nativeReceiveAddress<'local>(
     mut unowned: jni::EnvUnowned<'local>,
     _class: jni::objects::JClass<'local>,
@@ -125,5 +125,85 @@ pub extern "system" fn Java_org_lionshare_trident_walletlab_WalletLab_nativeRece
             return JString::from_str(env, "");
         }
         JString::from_str(env, encoded)
+    }).resolve::<jni::errors::ThrowRuntimeExAndDefault>()
+}
+
+
+// Test-only receipt scan. The trusted tip is a CI-provided checkpoint, not a
+// standalone consensus proof; no live node, spending claim or exported seed.
+#[derive(serde::Deserialize)]
+struct ReceiptCheckpoint { network:String, address:String, first:String, tip:String }
+#[derive(serde::Deserialize)]
+struct ReceiptEnvelope { jsonrpc:String, id:u64, result:neptune_rpc_api::model::message::GetBlocksResponse }
+fn scan_ci_receipt(entropy_bytes: &[i8;24], raw: &[i8], checkpoint: &[i8]) -> Option<String> {
+    use neptune_consensus::transaction::transaction_kernel::TransactionKernel;
+    use neptune_consensus::type_scripts::native_currency_amount::NativeCurrencyAmount;
+    use neptune_wallet::address::SpendingKey;
+    use tasm_lib::triton_vm::prelude::{BFieldElement,XFieldElement};
+    use std::collections::HashMap;
+    use zeroize::Zeroizing;
+    let mut coeffs=Zeroizing::new([0u64;3]);
+    for (i,word) in coeffs.iter_mut().enumerate(){
+        let mut bytes=Zeroizing::new([0u8;8]);
+        for (n,b) in bytes.iter_mut().enumerate(){*b=entropy_bytes[i*8+n] as u8;}
+        *word=u64::from_le_bytes(*bytes);
+    }
+    if *coeffs==[0;3] || coeffs.iter().any(|&v|v>=0xffff_ffff_0000_0001){return None}
+    let mut material=SecretKeyMaterial(XFieldElement::new((*coeffs).map(BFieldElement::new)));
+    let entropy=WalletEntropy::new(material);material.zeroize();
+    let key=entropy.nth_spending_key(KeyType::Generation,0);
+    let address=key.to_address();
+    let cp:ReceiptCheckpoint=serde_json::from_slice(&checkpoint.iter().map(|&b|b as u8).collect::<Vec<_>>()).ok()?;
+    if cp.network!="regtest" || address.to_display_bech32m(Network::RegTest).ok()?!=cp.address ||
+        ReceivingAddress::from_bech32m(&cp.address,Network::Main).is_ok(){return None}
+    let response:ReceiptEnvelope=serde_json::from_slice(&raw.iter().map(|&b|b as u8).collect::<Vec<_>>()).ok()?;
+    if response.jsonrpc!="2.0"||response.id!=73{return None}
+    let [one,two]=response.result.blocks.as_slice() else {return None};
+    if one.kernel.header.height.value()!=1 || two.kernel.header.height.value()!=2 ||
+        format!("{:x}",one.hash())!=cp.first || format!("{:x}",two.hash())!=cp.tip ||
+        two.kernel.header.prev_block_digest!=one.hash(){return None}
+    let first:TransactionKernel=one.kernel.body.transaction_kernel.clone().into();
+    let confirmed:TransactionKernel=two.kernel.body.transaction_kernel.clone().into();
+    let owned=|kernel:&TransactionKernel| {
+        let mut found=HashMap::new();
+        for incoming in SpendingKey::scan_announcements_for_keys(&kernel.announcements,[key.clone()]){
+            let record=incoming.addition_record();
+            if !kernel.outputs.contains(&record){continue}
+            if !incoming.utxo.all_type_script_states_are_valid(){return None}
+            let amount=incoming.utxo.get_native_currency_amount();
+            if let Some(previous)=found.insert(record,amount){if previous!=amount{return None}}
+        }
+        Some(found)
+    };
+    if !owned(&first)?.is_empty(){return None}
+    let values=owned(&confirmed)?;
+    let expected=NativeCurrencyAmount::coins_from_str("0.10000000").ok()?;
+    if values.len()!=1 || values.values().next()!=Some(&expected){return None}
+    Some(values.values().next()?.display_n_decimals(8))
+}
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_org_lionshare_trident_walletlab_WalletLab_nativeScanReceipt<'local>(
+    mut unowned: jni::EnvUnowned<'local>, _class:jni::objects::JClass<'local>,
+    seed:jni::objects::JByteArray<'local>, raw:jni::objects::JByteArray<'local>,
+    checkpoint:jni::objects::JByteArray<'local>
+)->jni::objects::JString<'local>{
+    use jni::objects::JString;
+    use zeroize::Zeroizing;
+    unowned.with_env(|env| -> jni::errors::Result<_>{
+        if !cfg!(target_os="android") || seed.len(env)?!=24 || raw.len(env)?>16*1024*1024 ||
+            checkpoint.len(env)?>64*1024{return JString::from_str(env,"")}
+        let mut entropy=Zeroizing::new([0i8;24]);
+        seed.get_region(env,0,&mut entropy[..])?;
+        let mut blocks=vec![0i8;raw.len(env)?];
+        let mut cp=vec![0i8;checkpoint.len(env)?];
+        raw.get_region(env,0,&mut blocks)?;
+        checkpoint.get_region(env,0,&mut cp)?;
+        // Never include parsed test fixture or decrypted data in native panic logs.
+        std::panic::set_hook(Box::new(|_| eprintln!("Native test receipt scan failed")));
+        // Native scanning may require more stack than the Android UI thread.
+        let result=std::thread::Builder::new().stack_size(32*1024*1024).spawn(move||
+            scan_ci_receipt(&entropy,&blocks,&cp)
+        ).ok().and_then(|handle|handle.join().ok()).flatten();
+        JString::from_str(env,result.as_deref().unwrap_or(""))
     }).resolve::<jni::errors::ThrowRuntimeExAndDefault>()
 }

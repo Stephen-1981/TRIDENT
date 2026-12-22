@@ -10,9 +10,10 @@ dir="$(mktemp -d)"
 trap 'rm -rf "$dir"' EXIT
 python3 mobile-native/verify-package.py
 mkdir -p "$dir/lib/x86_64" "$dir/lib/arm64-v8a"
-cp mobile-native/jni.rs upstream/neptune-wallet/examples/trident_android_jni.rs
+mkdir -p upstream/neptune-rpc/api/examples
+cp mobile-native/jni.rs upstream/neptune-rpc/api/examples/trident_android_jni.rs
 # Test-only example declaration and a direct dependency already pinned in the upstream lock.
-printf '\n[[example]]\nname = "trident_android_jni"\ncrate-type = ["cdylib"]\n' >> upstream/neptune-wallet/Cargo.toml
+printf '\n[[example]]\nname = "trident_android_jni"\ncrate-type = ["cdylib"]\n' >> upstream/neptune-rpc/api/Cargo.toml
 python3 mobile-native/prepare-jni.py
 cp upstream/Cargo.lock "$dir/expected-lab-lock"
 for target in x86_64-linux-android aarch64-linux-android; do
@@ -23,7 +24,7 @@ for target in x86_64-linux-android aarch64-linux-android; do
     export "CC_$t=$toolchain/${target}26-clang" "CXX_$t=$toolchain/${target}26-clang++" "AR_$t=$toolchain/llvm-ar"
     export "CARGO_TARGET_${tu}_LINKER=$toolchain/${target}26-clang"
     # NDK r27 needs explicit 16 KiB link alignment for recent Android devices.
-    (cd upstream && cargo rustc --locked -p neptune-wallet --example trident_android_jni --target "$target" -- \
+    (cd upstream && cargo rustc --locked -p neptune-rpc-api --example trident_android_jni --target "$target" -- \
       -C link-arg=-Wl,-z,max-page-size=16384 -C link-arg=-Wl,-z,common-page-size=16384)
     native="upstream/target/$target/debug/examples/libtrident_android_jni.so"
     "$toolchain/llvm-readelf" -h "$native"
@@ -31,6 +32,7 @@ for target in x86_64-linux-android aarch64-linux-android; do
     grep -F 'Java_org_lionshare_trident_walletlab_WalletLab_nativeSelfTest' "$dir/symbols-$abi.txt"
     grep -F 'Java_org_lionshare_trident_walletlab_WalletLab_nativeFingerprint' "$dir/symbols-$abi.txt"
     grep -F 'Java_org_lionshare_trident_walletlab_WalletLab_nativeReceiveAddress' "$dir/symbols-$abi.txt"
+    grep -F 'Java_org_lionshare_trident_walletlab_WalletLab_nativeScanReceipt' "$dir/symbols-$abi.txt"
     cp "$native" "$dir/lib/$abi/"
 done
 cmp upstream/Cargo.lock "$dir/expected-lab-lock"

@@ -84,7 +84,7 @@ final class LabVault {
         return ByteBuffer.allocate(RECORD).put(AAD).put(nonce).put(encrypted).array();
     }
 
-    private static String validate(SecretKey key, byte[] record) throws Exception {
+    private static Opened validate(Context context, boolean created, SecretKey key, byte[] record) throws Exception {
         require(record.length==RECORD &&
             Arrays.equals(AAD,Arrays.copyOfRange(record,0,AAD.length)));
         Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");
@@ -102,15 +102,26 @@ final class LabVault {
             try {
                 String address=WalletLab.nativeReceiveAddress(seed);
                 require(address!=null && address.startsWith("nolgar1") && address.length()>16);
-                return address;
+                String receipt="";
+                // Private, CI-only fixture; no import UI, external URI or network API.
+                File dir=context.getNoBackupFilesDir();
+                File blocks=new File(dir,"ci-receipt-blocks.json"), checkpoint=new File(dir,"ci-receipt-checkpoint.json");
+                if(blocks.isFile()&&checkpoint.isFile()&&blocks.length()<=16*1024*1024&&checkpoint.length()<=64*1024){
+                    try {
+                        receipt=WalletLab.nativeScanReceipt(seed,java.nio.file.Files.readAllBytes(blocks.toPath()),
+                            java.nio.file.Files.readAllBytes(checkpoint.toPath()));
+                        if(!"0.10000000".equals(receipt))receipt="";
+                    }catch(Exception | LinkageError ignored){receipt="";}
+                }
+                return new Opened(created,address,receipt);
             } finally { Arrays.fill(seed,(byte)0); }
         } finally { Arrays.fill(plain,(byte)0); }
     }
 
     /** Only a public regtest address crosses into the native Activity UI. */
     static final class Opened {
-        final boolean created; final String address;
-        Opened(boolean created,String address){this.created=created;this.address=address;}
+        final boolean created; final String address,receipt;
+        Opened(boolean created,String address,String receipt){this.created=created;this.address=address;this.receipt=receipt;}
     }
     static synchronized Opened check(Context context) throws Exception {
         File base=new File(context.getNoBackupFilesDir(),FILE);
@@ -122,7 +133,7 @@ final class LabVault {
         require(hasFile==hasKey);
         if (hasFile) {
             require(base.length() <= RECORD);
-            return new Opened(false,validate(lookup(ks),file.readFully()));
+            return validate(context,false,lookup(ks),file.readFully());
         }
         require(!new File(base.getPath()+".new").exists());
         SecretKey key=createKey();
@@ -134,6 +145,6 @@ final class LabVault {
         try { stream.write(record);file.finishWrite(stream); }
         catch (Exception error) { file.failWrite(stream);throw error; }
         // Read and decrypt the real committed record before reporting success.
-        return new Opened(true,validate(lookup(ks),file.readFully()));
+        return validate(context,true,lookup(ks),file.readFully());
     }
 }

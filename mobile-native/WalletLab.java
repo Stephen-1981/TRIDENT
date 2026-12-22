@@ -14,11 +14,12 @@ public final class WalletLab extends Activity {
     private static native int nativeSelfTest();
     static native long nativeFingerprint(long a,long b,long c,int part);
     static native String nativeReceiveAddress(byte[] entropy);
+    static native String nativeScanReceipt(byte[] entropy,byte[] blocks,byte[] checkpoint);
 
     private static final int NAVY=0xff03111e, GOLD=0xffe8be73, PALE=0xffe3eaf0;
     private static final int MUTED=0xffa2b5c6, CARD=0xff0b2234, LINE=0xff254256;
     private Button run;
-    private TextView status,storageStatus,receiveAddress,receiveState;
+    private TextView status,storageStatus,receiveAddress,receiveState,receiptValue;
     private boolean loaded;
     private int dp(float v){return (int)(v*getResources().getDisplayMetrics().density+0.5f);}
     private TextView label(String text,int size,int color){
@@ -53,6 +54,10 @@ public final class WalletLab extends Activity {
         LinearLayout portfolio=card(column);
         portfolio.addView(label("WALLET BALANCE",12,MUTED));portfolio.addView(label("— NPT",34,PALE));
         portfolio.addView(label("Unavailable · no node connected",14,MUTED));
+        portfolio.addView(label("CONFIRMED TEST RECEIPT",12,GOLD));
+        receiptValue=label("— NPT · no verified test receipt",19,PALE);
+        receiptValue.setTag("ci-test-receipt");portfolio.addView(receiptValue);
+        portfolio.addView(label("Offline CI checkpoint only · not spendable balance",12,MUTED));
         run=new Button(this);run.setText("Open test wallet");run.setAllCaps(false);run.setTextColor(NAVY);
         run.setBackgroundTintList(ColorStateList.valueOf(GOLD));run.setMinHeight(dp(54));
         LinearLayout.LayoutParams runParams=new LinearLayout.LayoutParams(-1,-2);runParams.topMargin=dp(14);column.addView(run,runParams);
@@ -77,18 +82,19 @@ public final class WalletLab extends Activity {
         if(!loaded||!run.isEnabled())return;
         run.setEnabled(false);status.setText("Running native check…");storageStatus.setText("Checking protected test storage…");
         receiveAddress.setText("");receiveAddress.setVisibility(View.GONE);receiveState.setText("Opening protected test wallet…");
+        receiptValue.setText("— NPT · no verified test receipt");
         new Thread(()->{
             long start=android.os.SystemClock.elapsedRealtime();
             int result=0;
             try{result=nativeSelfTest();}catch(LinkageError ignored){}
             final boolean ok=result==1;
-            String vaultResult="FAIL · protected storage did not pass",address="";
+            String vaultResult="FAIL · protected storage did not pass",address="",receipt="";
             if(ok)try{
                 LabVault.Opened opened=LabVault.check(this);
                 vaultResult=opened.created?"PASS · protected test wallet created":"PASS · protected test wallet reopened";
-                address=opened.address;
+                address=opened.address;receipt=opened.receipt;
             }catch(Exception | LinkageError ignored){}
-            final String storageResult=vaultResult,verifiedAddress=address;
+            final String storageResult=vaultResult,verifiedAddress=address,verifiedReceipt=receipt;
             final long elapsed=android.os.SystemClock.elapsedRealtime()-start;
             runOnUiThread(()->{
                 if(isDestroyed()||isFinishing())return;
@@ -98,6 +104,7 @@ public final class WalletLab extends Activity {
                 if(storageResult.startsWith("PASS") && !verifiedAddress.isEmpty()){
                     receiveState.setText("Native receiving address · index 0");receiveAddress.setText(verifiedAddress);receiveAddress.setVisibility(View.VISIBLE);
                     run.setText("Reopen test wallet");
+                    if("0.10000000".equals(verifiedReceipt))receiptValue.setText(verifiedReceipt+" test NPT · confirmed receipt");
                 }else{receiveState.setText("Address unavailable · wallet remains locked");}
                 run.setEnabled(true);
             });

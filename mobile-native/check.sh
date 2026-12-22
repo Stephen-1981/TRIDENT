@@ -13,7 +13,9 @@ printf 'avd.ini.encoding=UTF-8\npath=%s/trident-native.avd\ntarget=android-35\n'
 sudo chown "$(whoami)" /dev/kvm
 emulator -avd trident-native -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader > /tmp/trident-native-emulator.log 2>&1 &
 pid=$!
-trap 'kill "$pid" || true' EXIT
+fixture="$(mktemp -d /tmp/trident-device-receipt-XXXXXXXX)"
+cleanup(){ kill "$pid" 2>/dev/null || true; rm -rf "$fixture"; }
+trap cleanup EXIT
 for i in {1..100}; do
   kill -0 "$pid"
   if [[ $(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r') == 1 ]]; then break; fi
@@ -63,7 +65,20 @@ adb shell am start -W --user "$user" -n "$resolved"
 adb install --user "$user" mobile-native/out/TRIDENT-Wallet-Lab-Test.apk
 runner="$package.test/$package.WalletLabInstrumentation"
 adb shell pm list instrumentation | grep -F "$runner"
-for pass in create reopen tamper missing_key; do
+for pass in create reopen receipt receipt_reopen forged_tip tamper missing_key; do
+  if [[ "$pass" == receipt ]]; then
+    adb exec-out run-as "$package" cat no_backup/ci-public-address.txt > "$fixture/public-address.txt"
+    test -s "$fixture/public-address.txt"
+    sudo unshare --net bash -c 'ip link set lo up && exec runuser -u "$1" -- "$2" mobile-native/device-receipt.cjs "$3"' lab "$(id -un)" "$(command -v node)" "$fixture"
+    test -s "$fixture/blocks.json" && test -s "$fixture/checkpoint.json"
+    adb shell "run-as $package sh -c 'umask 077; cat > no_backup/ci-receipt-blocks.json'" < "$fixture/blocks.json"
+    adb shell "run-as $package sh -c 'umask 077; cat > no_backup/ci-receipt-checkpoint.json'" < "$fixture/checkpoint.json"
+  elif [[ "$pass" == forged_tip ]]; then
+    node -e 'const fs=require("node:fs"), cp=JSON.parse(fs.readFileSync(process.argv[1]));cp.tip="0".repeat(80);process.stdout.write(JSON.stringify(cp))' "$fixture/checkpoint.json" > "$fixture/forged.json"
+    adb shell "run-as $package sh -c 'umask 077; cat > no_backup/ci-receipt-checkpoint.json'" < "$fixture/forged.json"
+  elif [[ "$pass" == tamper ]]; then
+    adb shell "run-as $package sh -c 'umask 077; cat > no_backup/ci-receipt-checkpoint.json'" < "$fixture/checkpoint.json"
+  fi
   adb shell am force-stop --user "$user" "$package"
   adb logcat -c
   if ! timeout 90 adb shell am instrument --user "$user" -w -r -e storage_phase "$pass" "$runner" | tr -d '\r' | tee "/tmp/trident-instrument-$pass.log"; then
@@ -76,7 +91,9 @@ for pass in create reopen tamper missing_key; do
     exit 1
   fi
 done
+adb shell "run-as $package rm -f no_backup/ci-receipt-blocks.json no_backup/ci-receipt-checkpoint.json no_backup/ci-public-address.txt"
 adb uninstall "$package.test"
+echo TRIDENT_ANDROID_APP_DEVICE_GENERATED_ADDRESS_EXACT_RECEIPT_REOPEN_AND_FORGED_TIP_REJECTED
 echo TRIDENT_ANDROID_JNI_UI_RESTART_OK
 echo TRIDENT_ANDROID_PROTECTED_VAULT_CREATE_REOPEN_TAMPER_MISSING_KEY_OK
 

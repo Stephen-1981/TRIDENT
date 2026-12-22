@@ -16,7 +16,7 @@ assert re.findall(r"^package\s+([\w.]+);", test, re.M) == [pkg], "Instrumentatio
 assert re.findall(r"namespace\s+'([^']+)'", gradle) == [pkg], "Gradle namespace differs"
 assert re.findall(r"(?m)^\s*applicationId\s+'([^']+)'", gradle) == [pkg], "Application ID differs"
 assert manifest.find("application/activity").get(name) == pkg + ".WalletLab", "Manifest launcher differs"
-assert re.findall(r'fn\s+(Java_\w+)', rust) == ["Java_" + pkg.replace(".", "_") + "_WalletLab_" + suffix for suffix in ("nativeSelfTest","nativeFingerprint","nativeReceiveAddress")], "JNI symbol differs"
+assert re.findall(r'fn\s+(Java_\w+)', rust) == ["Java_" + pkg.replace(".", "_") + "_WalletLab_" + suffix for suffix in ("nativeSelfTest","nativeFingerprint","nativeReceiveAddress","nativeScanReceipt")], "JNI symbol differs"
 assert re.findall(r"^package\s+([\w.]+);", (root / "LabVault.java").read_text(), re.M) == [pkg], "Vault Java package differs"
 assert 'testInstrumentationRunner ' + repr(pkg + ".WalletLabInstrumentation") in gradle
 print("TRIDENT_ANDROID_PACKAGE_DECLARATIONS_MATCH")

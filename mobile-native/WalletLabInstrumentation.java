@@ -51,7 +51,7 @@ public final class WalletLabInstrumentation extends Instrumentation {
         Bundle result = new Bundle();
         try {
             File record=new File(getTargetContext().getNoBackupFilesDir(),LabVault.FILE);
-            require(Arrays.asList("create","reopen","tamper","missing_key").contains(phaseName),"unknown storage phase");
+            require(Arrays.asList("create","reopen","receipt","receipt_reopen","forged_tip","tamper","missing_key").contains(phaseName),"unknown storage phase");
             if("create".equals(phaseName)) require(!record.exists(),"vault unexpectedly exists");
             else require(record.isFile() && record.length()==72,"vault missing or wrong length");
             byte[] authentic = "tamper".equals(phaseName) ? Files.readAllBytes(record.toPath()) : null;
@@ -110,7 +110,7 @@ public final class WalletLabInstrumentation extends Instrumentation {
             }
             require(status.get().startsWith("PASS · native address and recovery checks ("),status.get());
             String expected="create".equals(phaseName)?"PASS · protected test wallet created":
-                    "reopen".equals(phaseName)?"PASS · protected test wallet reopened":
+                    Arrays.asList("reopen","receipt","receipt_reopen","forged_tip").contains(phaseName)?"PASS · protected test wallet reopened":
                     "FAIL · protected storage did not pass";
             require(storage.get().equals(expected),"storage outcome: "+storage.get());
             require(record.length()==72,"vault record length changed");
@@ -123,9 +123,10 @@ public final class WalletLabInstrumentation extends Instrumentation {
             // Test harness only: restore original encrypted record so the next
             // missing-key test isolates key loss rather than corrupted bytes.
             if(authentic!=null)Files.write(record.toPath(),authentic);
-            String expectedAddressState=("create".equals(phaseName)||"reopen".equals(phaseName))?"visible":"locked";
+            String expectedAddressState=Arrays.asList("create","reopen","receipt","receipt_reopen","forged_tip").contains(phaseName)?"visible":"locked";
             AtomicReference<String> actualAddress=new AtomicReference<>("");
             AtomicReference<String> visibility=new AtomicReference<>("missing");
+            AtomicReference<String> receipt=new AtomicReference<>("missing");
             runOnMainSync(()->{
                 View root=lab.getWindow().getDecorView();
                 View addr=root.findViewWithTag("regtest-receive-address");
@@ -133,10 +134,15 @@ public final class WalletLabInstrumentation extends Instrumentation {
                     actualAddress.set(((TextView)addr).getText().toString());
                     visibility.set(addr.getVisibility()==View.VISIBLE?"visible":"locked");
                 }
+                View receiptView=root.findViewWithTag("ci-test-receipt");
+                if(receiptView instanceof TextView)receipt.set(((TextView)receiptView).getText().toString());
                 require(findText(root,"Unavailable · no node connected",false)!=null,"offline balance label missing");
                 require(findText(root,"REGTEST ONLY · never send mainnet NPT here",false)!=null,"regtest warning missing");
             });
             require(visibility.get().equals(expectedAddressState),"receive view state mismatch");
+            boolean paid=Arrays.asList("receipt","receipt_reopen").contains(phaseName);
+            require(receipt.get().equals(paid?"0.10000000 test NPT · confirmed receipt":"— NPT · no verified test receipt"),"test receipt state mismatch");
+            result.putString("receipt_state",paid?"exact":"unavailable");
             File proof=new File(getTargetContext().getNoBackupFilesDir(),"ci-receive-address.sha256");
             if(expectedAddressState.equals("visible")){
                 require(actualAddress.get().startsWith("nolgar1") && actualAddress.get().length()>16,"invalid regtest display");
@@ -144,6 +150,8 @@ public final class WalletLabInstrumentation extends Instrumentation {
                 if("create".equals(phaseName)) {
                     require(!proof.exists(),"unexpected CI digest state");
                     Files.write(proof.toPath(),digest);
+                    // Only public address exported to CI; protected seed never leaves the app.
+                    Files.write(new File(getTargetContext().getNoBackupFilesDir(),"ci-public-address.txt").toPath(),actualAddress.get().getBytes(StandardCharsets.UTF_8));
                     require("".equals(WalletLab.nativeReceiveAddress(new byte[24])),"zero entropy accepted");
                     require("".equals(WalletLab.nativeReceiveAddress(new byte[23])),"invalid entropy length accepted");
                 } else require(Arrays.equals(digest,Files.readAllBytes(proof.toPath())),"receive address changed across restart");
