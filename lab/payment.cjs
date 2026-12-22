@@ -6,7 +6,12 @@ const hex=/^[0-9a-f]{80}$/i, zero='0.00000000', amount='0.10000000';
 class PaymentError extends Error{constructor(code){super(code);this.code=code}}
 const fail=code=>{throw new PaymentError(code)};
 function lines(s){const a=s.trim().split(/\r?\n/);if(!a.length||a.some(x=>!hex.test(x)))fail('invalid-digest-list');return a.map(x=>x.toLowerCase())}
-function net(call){if(call('network')!=='regtest')fail('wrong-network')}
+function net(call){
+ const network=call('network');
+ // Pinned CLI can exit zero with empty stdout when RPC is not ready.
+ if(network==='')fail('network-not-ready');
+ if(network!=='regtest')fail('wrong-network');
+}
 function view(call){
  net(call);const h=call('block-height').match(/^Block height: ([0-9]+)$/),tip=call('tip-digest'),balance=call('confirmed-available-balance');
  if(!h||!hex.test(tip)||!/^\d+\.\d{8}$/.test(balance))fail('invalid-wallet-view');
@@ -24,6 +29,7 @@ async function twoWalletPayment(a,b,{wait=ms=>new Promise(r=>setTimeout(r,ms)),r
      a('mempool-tx-count')==='0'&&b('mempool-tx-count')==='0')return x;
  },wait,attempts,'sync-or-empty-wallet-gate');
  report('independent recipient synced at sender tip; empty balance and mempools');
+ net(a);net(b);
  const receiving=address(b('next-receiving-address'));
  net(a);net(b);
  let acknowledged=false,status,expectedTx=null;
@@ -51,7 +57,7 @@ async function twoWalletPayment(a,b,{wait=ms=>new Promise(r=>setTimeout(r,ms)),r
  const preA=view(a),preB=view(b);
  if(preA.height!==1||preB.height!==1||preA.tip!==baseline.tip||preB.tip!==baseline.tip||preB.balance!==zero)
   fail('unexpected-chain-change-before-confirmation');
- net(a);let mineStatus;
+ net(a);net(b);let mineStatus;
  try{mineStatus=a('mine-blocks-to-wallet','1').endsWith('Command completed successfully')?'acknowledged':'unexpected-response'}
  catch(error){mineStatus=classify(error)}
  report('confirmation block command '+mineStatus);
