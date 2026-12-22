@@ -14,7 +14,8 @@ sudo chown "$(whoami)" /dev/kvm
 emulator -avd trident-native -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader > /tmp/trident-native-emulator.log 2>&1 &
 pid=$!
 fixture="$(mktemp -d /tmp/trident-device-receipt-XXXXXXXX)"
-cleanup(){ kill "$pid" 2>/dev/null || true; rm -rf "$fixture"; }
+send_fixture="";nodepid=""
+cleanup(){ if [[ -n "$nodepid" ]]; then kill "$nodepid" 2>/dev/null || true; fi; kill "$pid" 2>/dev/null || true; rm -rf "$fixture"; if [[ -n "$send_fixture" ]]; then rm -rf "$send_fixture"; fi; }
 trap cleanup EXIT
 for i in {1..100}; do
   kill -0 "$pid"
@@ -96,6 +97,46 @@ for pass in create reopen receipt receipt_reopen receipt_second receipt_second_r
   fi
 done
 adb shell "run-as $package rm -f no_backup/ci-receipt-blocks.json no_backup/ci-receipt-checkpoint.json no_backup/ci-public-address.txt"
+# New independent disposable identity; retain preceding nine V5 checks intact.
+adb shell pm clear --user "$user" "$package" | grep -Fx Success
+send_fixture="$(mktemp -d /tmp/trident-device-send-XXXXXXXX)"
+instrument_send(){
+  local pass="$1"
+  adb shell am force-stop --user "$user" "$package"
+  timeout 90 adb shell am instrument --user "$user" -w -r -e storage_phase "$pass" "$runner" | tr -d '\r' | tee "/tmp/trident-instrument-$pass.log"
+  python3 mobile-native/verify-instrumentation.py "/tmp/trident-instrument-$pass.log" "$pass"
+}
+instrument_send create
+adb exec-out run-as "$package" cat no_backup/ci-public-address.txt > "$send_fixture/public-address.txt"
+test -s "$send_fixture/public-address.txt"
+timeout 780 sudo unshare --net bash -c 'ip link set lo up && exec runuser -u "$1" -- "$2" mobile-native/device-send.cjs "$3"' lab "$(id -un)" "$(command -v node)" "$send_fixture" &
+nodepid=$!
+for i in {1..240}; do
+  kill -0 "$nodepid"
+  if [[ -f "$send_fixture/ready" ]]; then break; fi
+  sleep 1
+done
+test -f "$send_fixture/ready" && test -s "$send_fixture/blocks-2.json" && test -s "$send_fixture/checkpoint-2.json"
+push_checkpoint(){
+   adb shell "run-as $package sh -c 'umask 077; cat > no_backup/ci-receipt-blocks.json'" < "$send_fixture/blocks-$1.json"
+   adb shell "run-as $package sh -c 'umask 077; cat > no_backup/ci-receipt-checkpoint.json'" < "$send_fixture/checkpoint-$1.json"
+}
+push_checkpoint 2
+instrument_send send_review
+instrument_send send_pending
+# Only the already prepared public RPC transaction; no user seed, witness or vault export.
+adb exec-out run-as "$package" cat no_backup/ci-public-send.json > "$send_fixture/transaction.tmp"
+test -s "$send_fixture/transaction.tmp"; mv "$send_fixture/transaction.tmp" "$send_fixture/transaction.json"
+wait "$nodepid"; nodepid=""
+test -s "$send_fixture/blocks-3.json" && test -s "$send_fixture/checkpoint-3.json"
+push_checkpoint 3
+instrument_send send_spent
+instrument_send send_spent_reopen
+node -e 'const fs=require("node:fs"), cp=JSON.parse(fs.readFileSync(process.argv[1]));cp.tip="0".repeat(80);process.stdout.write(JSON.stringify(cp))' "$send_fixture/checkpoint-3.json" > "$send_fixture/forged.json"
+adb shell "run-as $package sh -c 'umask 077; cat > no_backup/ci-receipt-checkpoint.json'" < "$send_fixture/forged.json"
+instrument_send send_forged
+adb shell pm clear --user "$user" "$package" | grep -Fx Success
+echo TRIDENT_ANDROID_PROTECTED_SEND_CONSENT_PENDING_CONFIRMED_ZERO_REOPEN_FORGED_REJECTED
 adb uninstall "$package.test"
 echo TRIDENT_ANDROID_APP_CHECKPOINT_BALANCES_0_1_AND_0_3_UNSPENT_REOPEN_FORGED_TIP_REJECTED
 echo TRIDENT_ANDROID_JNI_UI_RESTART_OK

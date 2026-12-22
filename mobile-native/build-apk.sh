@@ -33,6 +33,8 @@ for target in x86_64-linux-android aarch64-linux-android; do
     grep -F 'Java_org_lionshare_trident_walletlab_WalletLab_nativeFingerprint' "$dir/symbols-$abi.txt"
     grep -F 'Java_org_lionshare_trident_walletlab_WalletLab_nativeReceiveAddress' "$dir/symbols-$abi.txt"
     grep -F 'Java_org_lionshare_trident_walletlab_WalletLab_nativeScanReceipt' "$dir/symbols-$abi.txt"
+    grep -F 'Java_org_lionshare_trident_walletlab_WalletLab_nativeBuildTestSend' "$dir/symbols-$abi.txt"
+    grep -F 'Java_org_lionshare_trident_walletlab_WalletLab_nativeVerifyTestSendInclusion' "$dir/symbols-$abi.txt"
     cp "$native" "$dir/lib/$abi/"
 done
 cmp upstream/Cargo.lock "$dir/expected-lab-lock"

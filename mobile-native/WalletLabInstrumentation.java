@@ -51,7 +51,7 @@ public final class WalletLabInstrumentation extends Instrumentation {
         Bundle result = new Bundle();
         try {
             File record=new File(getTargetContext().getNoBackupFilesDir(),LabVault.FILE);
-            require(Arrays.asList("create","reopen","receipt","receipt_reopen","receipt_second","receipt_second_reopen","forged_tip","tamper","missing_key").contains(phaseName),"unknown storage phase");
+            require(Arrays.asList("create","reopen","receipt","receipt_reopen","receipt_second","receipt_second_reopen","forged_tip","send_review","send_pending","send_spent","send_spent_reopen","send_forged","tamper","missing_key").contains(phaseName),"unknown storage phase");
             if("create".equals(phaseName)) require(!record.exists(),"vault unexpectedly exists");
             else require(record.isFile() && record.length()==72,"vault missing or wrong length");
             byte[] authentic = "tamper".equals(phaseName) ? Files.readAllBytes(record.toPath()) : null;
@@ -110,7 +110,7 @@ public final class WalletLabInstrumentation extends Instrumentation {
             }
             require(status.get().startsWith("PASS · native address and recovery checks ("),status.get());
             String expected="create".equals(phaseName)?"PASS · protected test wallet created":
-                    Arrays.asList("reopen","receipt","receipt_reopen","receipt_second","receipt_second_reopen","forged_tip").contains(phaseName)?"PASS · protected test wallet reopened":
+                    Arrays.asList("reopen","receipt","receipt_reopen","receipt_second","receipt_second_reopen","forged_tip","send_review","send_pending","send_spent","send_spent_reopen","send_forged").contains(phaseName)?"PASS · protected test wallet reopened":
                     "FAIL · protected storage did not pass";
             require(storage.get().equals(expected),"storage outcome: "+storage.get());
             require(record.length()==72,"vault record length changed");
@@ -123,7 +123,7 @@ public final class WalletLabInstrumentation extends Instrumentation {
             // Test harness only: restore original encrypted record so the next
             // missing-key test isolates key loss rather than corrupted bytes.
             if(authentic!=null)Files.write(record.toPath(),authentic);
-            String expectedAddressState=Arrays.asList("create","reopen","receipt","receipt_reopen","receipt_second","receipt_second_reopen","forged_tip").contains(phaseName)?"visible":"locked";
+            String expectedAddressState=Arrays.asList("create","reopen","receipt","receipt_reopen","receipt_second","receipt_second_reopen","forged_tip","send_review","send_pending","send_spent","send_spent_reopen","send_forged").contains(phaseName)?"visible":"locked";
             AtomicReference<String> actualAddress=new AtomicReference<>("");
             AtomicReference<String> visibility=new AtomicReference<>("missing");
             AtomicReference<String> receipt=new AtomicReference<>("missing");
@@ -140,12 +140,13 @@ public final class WalletLabInstrumentation extends Instrumentation {
                 require(findText(root,"REGTEST ONLY · never send mainnet NPT here",false)!=null,"regtest warning missing");
             });
             require(visibility.get().equals(expectedAddressState),"receive view state mismatch");
-            boolean firstPaid=Arrays.asList("receipt","receipt_reopen").contains(phaseName);
+            boolean firstPaid=Arrays.asList("receipt","receipt_reopen","send_review","send_pending").contains(phaseName);
             boolean secondPaid=Arrays.asList("receipt_second","receipt_second_reopen").contains(phaseName);
+            boolean spent=Arrays.asList("send_spent","send_spent_reopen").contains(phaseName);
             String balance=firstPaid?"0.10000000 test NPT · block 2 · 1 unspent output":
-                    secondPaid?"0.30000000 test NPT · block 3 · 2 unspent outputs":"— NPT · no verified test balance";
+                    secondPaid?"0.30000000 test NPT · block 3 · 2 unspent outputs":spent?"0.00000000 test NPT · block 3 · 0 unspent outputs":"— NPT · no verified test balance";
             require(receipt.get().equals(balance),"checkpoint balance state mismatch");
-            result.putString("receipt_state",firstPaid?"exact_0.1":secondPaid?"exact_0.3":"unavailable");
+            result.putString("receipt_state",firstPaid?"exact_0.1":secondPaid?"exact_0.3":spent?"exact_0":"unavailable");
             File proof=new File(getTargetContext().getNoBackupFilesDir(),"ci-receive-address.sha256");
             if(expectedAddressState.equals("visible")){
                 require(actualAddress.get().startsWith("nolgar1") && actualAddress.get().length()>16,"invalid regtest display");
@@ -159,6 +160,48 @@ public final class WalletLabInstrumentation extends Instrumentation {
                     require("".equals(WalletLab.nativeReceiveAddress(new byte[23])),"invalid entropy length accepted");
                 } else require(Arrays.equals(digest,Files.readAllBytes(proof.toPath())),"receive address changed across restart");
             }else require(actualAddress.get().isEmpty(),"locked view retained address");
+            File pending = new File(getTargetContext().getNoBackupFilesDir(),"ci-public-send.json");
+            if("send_review".equals(phaseName)){
+                require(!pending.exists(),"test send exists without consent");
+                runOnMainSync(()->{
+                    View root=lab.getWindow().getDecorView();
+                    View plan=findText(root,"Recipient: nolgar1",true);
+                    View button=findText(root,"Prepare 0.09 test NPT",false);
+                    View check=findText(root,"I agree to disclose the disposable input details",true);
+                    require(plan instanceof TextView && ((TextView)plan).getText().toString().contains("Fee: 0.01000000 test NPT"),"send review missing");
+                    require(button instanceof Button&&!button.isEnabled()&&check instanceof android.widget.CheckBox&&check.isEnabled(),"consent control missing");
+                    button.performClick();require(!pending.exists(),"prepared without consent");
+                    ((android.widget.CheckBox)check).setChecked(true);
+                    require(button.isEnabled()&&button.performClick(),"failed to prepare with consent");
+                });
+                AtomicReference<Boolean> prepared=new AtomicReference<>(false);
+                for(int i=0;i<120;i++){
+                    runOnMainSync(()->prepared.set(findText(lab.getWindow().getDecorView(),"Test transaction prepared · awaiting isolated node confirmation",false)!=null));
+                    if(prepared.get())break;
+                    SystemClock.sleep(250);
+                }
+                require(prepared.get()&&pending.isFile()&&pending.length()>0,"native public transaction not prepared");
+                result.putString("send_state","consented_prepared");
+            } else if(Arrays.asList("send_pending","send_spent","send_spent_reopen","send_forged").contains(phaseName)){
+                require(pending.isFile()&&pending.length()>0,"pending state lost");
+                byte[] original=Files.readAllBytes(pending.toPath());
+                if(spent){
+                    File dir=getTargetContext().getNoBackupFilesDir();
+                    byte[] blocks=Files.readAllBytes(new File(dir,"ci-receipt-blocks.json").toPath());
+                    byte[] cp=Files.readAllBytes(new File(dir,"ci-receipt-checkpoint.json").toPath());
+                    require(WalletLab.nativeVerifyTestSendInclusion(blocks,cp,original),"exact transaction inclusion missing");
+                    require(!WalletLab.nativeVerifyTestSendInclusion(blocks,cp,new byte[]{0}),"malformed public transaction accepted");
+                }
+                runOnMainSync(()->{
+                    View root=lab.getWindow().getDecorView();
+                    View button=findText(root,"Prepare 0.09 test NPT",false);
+                    require(button instanceof Button&&!button.isEnabled(),"repeat send enabled");
+                    require(findText(root,spent?"Test send included at verified checkpoint · no repeat send":"send_forged".equals(phaseName)?"Pending test transaction · checkpoint unavailable":"Test transaction prepared · awaiting isolated node confirmation",false)!=null,"pending status mismatch");
+                    button.performClick();
+                });
+                require(Arrays.equals(original,Files.readAllBytes(pending.toPath())),"pending transaction changed");
+                result.putString("send_state",spent?"spent_no_repeat":"pending_no_repeat");
+            }
             result.putString("receive_state",expectedAddressState);
             result.putString("storage_phase",phaseName);
             result.putString("storage_status",storage.get());
