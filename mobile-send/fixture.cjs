@@ -115,7 +115,17 @@ async function main(){
   try{
     const response=await fetch('http://127.0.0.1:9797/',{method:'POST',headers:{'content-type':'application/json'},body:payload,redirect:'error',signal:AbortSignal.timeout(30000)});
     const envelope=await response.json();
-    check(response.ok&&envelope.jsonrpc==='2.0'&&envelope.id===74&&!envelope.error&&envelope.result?.success===true);
+    // Diagnostic allowlist: do not log raw RPC messages, data or public tx bytes.
+    if(!response.ok||envelope.error||envelope.result?.success!==true){
+      const info=JSON.stringify(envelope.error??{}).toLowerCase();
+      const known=['method not found','invalid params','invalid transaction','future-dated','too old','retires too soon','not confirmable','lustration','restricted','negative','coinbase','too many'];
+      const category=known.find(x=>info.includes(x))??'unclassified';
+      console.log('Device RPC submission status: HTTP '+response.status+'; code='+
+        (Number.isInteger(envelope.error?.code)?envelope.error.code:'none')+'; category='+category+
+        '; resultSuccess='+(envelope.result?.success===true?'true':'false'));
+      throw Error('submission rejected');
+    }
+    check(envelope.jsonrpc==='2.0'&&envelope.id===74);
     ack=true;
   }catch(error){
     // On lost/ambiguous transport observe only, never resubmit.

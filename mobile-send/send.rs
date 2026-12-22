@@ -122,7 +122,9 @@ async fn prepare(base:&Path){
     let payment=NativeCurrencyAmount::coins_from_str("0.09000000").expect("payment");
     let fee=NativeCurrencyAmount::coins_from_str("0.01000000").expect("fee");
     assert!(incoming.utxo.all_type_script_states_are_valid()&&incoming.utxo.get_native_currency_amount()==input&&payment+fee==input);
-    let timestamp=Timestamp::now();
+    // Fresh confirmed regtest block time avoids emulator/runner clock skew.
+    let timestamp=two.kernel.header.timestamp;
+    assert!(timestamp<=Timestamp::now()+Timestamp::minutes(5));
     assert!(incoming.utxo.release_date().is_none_or(|date|date<=timestamp));
     let proof=reconstruct(&post(one),two,incoming);
     let msa=post(two);
@@ -150,8 +152,14 @@ async fn prepare(base:&Path){
     let tx=Transaction{kernel:witness.kernel.clone(),proof};
     let kernel:BlockKernel=two.kernel.clone().into();
     assert!(tx.is_valid(Network::RegTest,ConsensusRuleSet::infer_from(Network::RegTest,kernel.header.height)).await);
+    let expected_kernel=tx.kernel.clone();
     let exported=RpcTransaction::try_from(tx).expect("public regtest transaction only");
-    write_new(&base.join("transaction.json"),&serde_json::to_vec(&exported).expect("serialize public transaction"));
+    let bytes=serde_json::to_vec(&exported).expect("serialize public transaction");
+    // Ensure exact RPC wire round trip, including proof collection and large integers.
+    let decoded:RpcTransaction=serde_json::from_slice(&bytes).expect("public transaction RPC decode");
+    let decoded:Transaction=decoded.into();
+    assert!(decoded.kernel==expected_kernel&&decoded.is_valid(Network::RegTest,ConsensusRuleSet::infer_from(Network::RegTest,kernel.header.height)).await);
+    write_new(&base.join("transaction.json"),&bytes);
     println!("TRIDENT_ANDROID_PUBLIC_REGTEST_MOCK_PROOF_TX_EXPORTED");
 }
 fn main(){
