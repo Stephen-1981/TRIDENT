@@ -37,7 +37,7 @@ The [test fixture](../work/receipts.test.cjs) is independent of the wallet. Its 
 
 ```sh
 node build.cjs
-node --test work/test.cjs work/receipts.test.cjs
+node --test work/test.cjs work/receipts.test.cjs tests/offline.test.cjs
 ```
 
 The build also checks the Pay screen, expired timers, receipt replay, saved progress and reset behaviour. Follow with a manual check at 320 and 360 px and verify Send, Receive and Swap are reachable above the bottom navigation.

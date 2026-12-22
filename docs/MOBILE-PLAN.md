@@ -1,6 +1,6 @@
 # TRIDENT | Mobile product plan
 
-**Working draft 0.6 · 21 December 2026 · Lion’s Share Group**
+**Working draft 0.7 · 22 December 2026 · Lion’s Share Group**
 
 **Cross the Line.** Give someone new to Neptune Cash a way to receive private digital cash, see what they can spend and make their first payment from a phone. Let them explore mining without committing money.
 
@@ -119,12 +119,12 @@ Use exit tests to decide when to advance. These are proposed milestones, with no
 
 **Engineering boundary.** Keep demo, regtest and future mainnet wallets in separate storage and builds. Keep signing on the user device. Rental hosts receive only the public information they require. No vendor credentials in the app bundle. Use integer native units with the official amount parser. Preserve the existing demo’s six-decimal display limit only as a UI choice. Avoid treating a stored balance as current when sync is behind.
 
-## First sprint backlog
+## Current engineering backlog
 
 | ID | Lead role | Work and acceptance |
 |---|---|---|
-| MOB-01 | Product / design | Prototype Welcome → Home → Receive → Activity. Let the user finish with or without reading the story. |
-| MOB-02 | Mobile engineering | Build installable demo with bottom tabs, system back, resume and explicit reset. Keep the simulator isolated. |
+| MOB-01 | Product / design | Check Welcome → Home → Receive → Activity across restarts. Let the user finish with or without reading the story. |
+| MOB-02 | Mobile engineering | Test the existing [Android package](../android/README.md) on two phones. Check keyboard and navigation insets, first-tap sharing, resume and reset. |
 | NPT-01 | Wallet engineering | Record supported wallet interfaces, licensing, regtest availability, key recovery, local storage and proof requirements. Produce a go/no-go note. |
 | NPT-02 | QA | Create two test wallets. Record block height, payment status and recovery outcome. Keep identifiers, addresses and recovery data out of the repo. |
 | UX-01 | User research | Observe five pairs using test funds. Record where they hesitate and fix the most common blocker before recruiting more testers. |

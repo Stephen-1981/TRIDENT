@@ -1,17 +1,19 @@
 # TRIDENT · Build the mobile experience for Neptune Cash
 
-**[Try the demo](https://stephen-1981.github.io/TRIDENT/) · [Release notes](CHANGELOG.md) · [Whitepaper](WHITEPAPER.md) · [Pick a first contribution](CONTRIBUTING.md#pick-a-first-contribution) · [Roadmap](WHITEPAPER.md#8-delivery-roadmap)**
+**[Try the demo](https://stephen-1981.github.io/TRIDENT/outputs/Trident-Voyage.html?v=0.3.7) · [Invite a friend](https://stephen-1981.github.io/TRIDENT/join/) · [Release notes](CHANGELOG.md) · [Whitepaper](WHITEPAPER.md) · [Pick a first contribution](CONTRIBUTING.md#pick-a-first-contribution) · [Roadmap](WHITEPAPER.md#8-delivery-roadmap)**
 
 TRIDENT is an independent Lion’s Share Group project to bring **private payments, remote mining and portfolio management** into one mobile app. Our first engineering target is a native NPT payment between two independently recoverable test wallets. The recipient should know what arrived, which request it settles and how much they can spend.
 
-**Where we need help now** · Android developers for the mobile shell, Rust and Neptune contributors for wallet feasibility, and QA engineers for payment matching and recovery. Contributors can start with the browser build using only Node.js.
+**Where we need help now** · Android testers for the [two-phone checks](android/README.md#device-checks-still-open), Rust and Neptune contributors for wallet feasibility, and QA engineers for payment matching and recovery. Contributors can start with the browser build using only Node.js.
 
 [Android Test 6 ZIP](https://github.com/Stephen-1981/TRIDENT/actions/runs/50967657534/artifacts/17508593026) · [Build the Android offline demo](android/README.md) · [Wallet integration checks](docs/REGTEST.md)
+
+The Test 6 archive requires GitHub sign-in and expires on 5 January 2027. The [build instructions](android/README.md#build) remain available. The browser demo works without a GitHub account.
 
 <p align="center">
   <img width="29%" src="docs/android-running.png" alt="Mining simulation">
   <img width="29%" src="docs/android-ready.png" alt="Payout ready for collection">
-  <img width="29%" src="docs/android-share.png" alt="Opt-in share card">
+  <img width="29%" src="docs/Golden-Shellback-invite.png" alt="Golden Shellback invitation with a QR code">
 </p>
 
 ## Run it locally
@@ -20,14 +22,14 @@ TRIDENT is an independent Lion’s Share Group project to bring **private paymen
 git clone https://github.com/Stephen-1981/TRIDENT.git
 cd TRIDENT
 node build.cjs
-node --test work/test.cjs work/receipts.test.cjs
+node --test work/test.cjs work/receipts.test.cjs tests/offline.test.cjs
 ```
 
-Open `outputs/Trident-Voyage.html` in your browser. No package install, node sync, GPU rental or wallet is needed. Tested with Node.js 24. The build runs the Voyage checks and generates the offline demo and seven interactive compasses. The second command runs 17 tests covering legacy request tools, synthetic receipt matching and the local CLI probe.
+Open `outputs/Trident-Voyage.html` in your browser. No package install, node sync, GPU rental or wallet is needed. Tested with Node.js 24. The build runs the Voyage checks and generates the offline demo and seven interactive compasses. The second command runs 19 tests covering offline access, legacy request tools, synthetic receipt matching and the local CLI probe.
 
 | Start here | First useful change | How to prove it works |
 |---|---|---|
-| [Mobile · MOB-01](CONTRIBUTING.md#mob-01) | Build the Home → Receive → Activity journey with simulated data | Resume a pending request without duplicating it |
+| [Mobile · MOB-01](CONTRIBUTING.md#mob-01) | Test the simulated Home → Receive → Activity journey across restarts | Resume a pending request without duplicating it |
 | [Neptune · NPT-01](CONTRIBUTING.md#npt-01) | Compare a wallet handoff with an embedded Rust integration | Document a reproducible create, restore and sync experiment on regtest |
 | [Payments · PAY-01](CONTRIBUTING.md#pay-01) | Review the synthetic matcher and specify the native event adapter | Two equal requests, one confirmed payment, exactly one settled request |
 | [Mining · GPU-01](CONTRIBUTING.md#gpu-01) | Model expiring quotes and spending caps | An offline phone or a second tap cannot start another paid session |
@@ -47,7 +49,7 @@ The [receipt matcher](work/receipts.js) remains a developer test tool. The walle
 
 Open [TRIDENT](https://stephen-1981.github.io/TRIDENT/) in your phone browser. On Android, use Chrome’s menu and choose **Add to Home screen** or **Install app**. On iPhone, use Safari’s Share menu and **Add to Home Screen**. Options depend on the browser. Profile also shows installation guidance.
 
-**Offline use.** Open the app online once and let the offline cache finish. Launch the installed shortcut or bookmark the [app page](https://stephen-1981.github.io/TRIDENT/outputs/Trident-Voyage.html) for offline access. The repository root redirect, external documentation and private regtest batches are outside the cache. Use **Save my progress** to remember a pending transfer, active mining timer or earned rank on this device. **Profile → Reset demo** clears the local journey. A mining timer continues to age while the app is closed and expires without inventing a reward.
+**Offline use.** Open the app online once and let the offline cache finish. The versioned app URL and the unversioned shortcut share the same cached page. Launch the installed shortcut or bookmark the [app page](https://stephen-1981.github.io/TRIDENT/outputs/Trident-Voyage.html) for offline access. The root and invitation redirects require a connection. External documentation and private regtest batches are outside the cache. Use **Save my progress** to remember a pending transfer, active mining timer or earned rank on this device. **Profile → Reset demo** clears the local journey. A mining timer continues to age while the app is closed and expires without inventing a reward.
 
 **Current boundary** · v0.3.7 is an installable web prototype. The [offline Android package](https://github.com/Stephen-1981/TRIDENT/actions/runs/50967657534) passed build checks and all four tab taps on an Android 15 emulator. Physical device testing remains open. The separate local connector can request regtest addresses. Live payment detection, signing, production recovery, exchange execution, paid rentals and NFT issuance remain unverified or unbuilt. Never enter a seed phrase or send money to the demo.
 
@@ -153,7 +155,7 @@ The Golden Shellback card contains the artwork, demo rank and a common project l
 | Version | Deliverable | Test that matters |
 |---|---|---|
 | **0.2.8** | Browser experience and compass ceremony | Can a first-time visitor explain their balance and share safely? |
-| **0.3.7 · Live web demo** | Contextual help, three-action wallet, optional resume and offline caching. Android demo packaged, phone testing pending | Can it resume on two physical phones without duplicate activity? |
+| **0.3.7 · Live web demo** | Android Test 6, simulated payments and mining, collectible offers and QR invitations. Physical phone testing pending | Can it resume on two physical phones without duplicate activity? |
 | **0.4–0.5** | Wallet feasibility and two-device test payments | Can a restored wallet identify one payment out of two equal requests? |
 | **0.6–0.7** | Funding safeguards and remote rental trials | Can it block a wrong network, stale quote or duplicate booking? |
 | **0.8** | Closed beta and independent review | Can volunteer pairs repeat a payment without help? |
@@ -175,6 +177,9 @@ These are proposed milestones. Paid mining, swaps, merchant services and native 
 |---|---|
 | [build.cjs](build.cjs) | Generate the offline demo from source |
 | [work/voyage.html](work/voyage.html) | Onboarding, mining simulation, ranks, Court, ceremony and social cards |
+| [work/market.js](work/market.js) | Simulated swaps, private offers, rental credits, mining payouts and milestone cards |
+| [Android build](android/README.md) | Offline APK, system navigation and sharing checks |
+| [Offline tests](tests/offline.test.cjs) | Public demo caching and private request exclusions |
 | [work/compass.js](work/compass.js) and [work/editions.cjs](work/editions.cjs) | Canvas rendering, finishes, engravings and preview metadata |
 | [work/receipts.js](work/receipts.js) and [work/receipts.test.cjs](work/receipts.test.cjs) | Synthetic output matching, replay, locking, reversals and local probe tests |
 | [work/probe.cjs](work/probe.cjs) | Read-only CLI feasibility check for a dedicated regtest node |

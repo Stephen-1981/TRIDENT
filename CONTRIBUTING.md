@@ -11,7 +11,7 @@ git clone https://github.com/Stephen-1981/TRIDENT.git
 cd TRIDENT
 node --version
 node build.cjs
-node --test work/test.cjs work/receipts.test.cjs
+node --test work/test.cjs work/receipts.test.cjs tests/offline.test.cjs
 git status --short
 ```
 
@@ -31,7 +31,7 @@ These work IDs describe proposed tasks. They are not assigned GitHub issue numbe
 
 - First PR: one navigable flow with waiting, detected, locked, available and stale states. Include screenshots at 320 and 390 px.
 - Acceptance: system back preserves context. Resume neither duplicates a receipt nor turns a timer into confirmation. A fresh demo never displays a saved production balance.
-- Follow-up MOB-02: installable Android shell, four bottom tabs, explicit reset and tests on two physical phones. Document build tools and permissions. The native stack is undecided.
+- MOB-02 · Use [Android Test 6](android/README.md) on two physical phones. Verify system back, keyboard clearance, first-tap sharing, resume and explicit reset. Record device and WebView versions. Production wallet architecture remains open.
 
 ### NPT-01
 
@@ -92,7 +92,7 @@ Also test a wrong network, same amount to a third destination, partial payment, 
 ## Submit a change
 
 1. Fork the project or use an authorised branch. Keep one behavioural change per pull request. State which of the tasks above it advances.
-2. Edit source files under `work/`. Run `node build.cjs` followed by `node --test work/test.cjs work/receipts.test.cjs`. Report the actual commands and results, including anything skipped.
+2. Edit the relevant source under `work/`, `android/` or `tests/`. The offline worker lives in `outputs/sw.js`. Run `node build.cjs` followed by `node --test work/test.cjs work/receipts.test.cjs tests/offline.test.cjs`. Report the actual commands and results, including anything skipped.
 3. Review `git status --short` and the diff. Include the rebuilt public HTML when its source changes. Keep private regtest output, local profiles, logs, generated address batches and screenshots of real activity out of the commit.
 4. Describe visible changes, failure cases, privacy impact and rollback. For a new dependency, explain why it is needed, its licence, and the exact version tested. For documentation, check links and distinguish proposed behaviour from verified behaviour.
 5. Submit against `main`. Flag changes affecting signing, settlement, recovery, external providers or data collection for dedicated review. A passing demo test does not authorise production use.

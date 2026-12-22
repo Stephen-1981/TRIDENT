@@ -239,7 +239,7 @@ An example invitation is “I earned Golden Shellback. Can you earn your first c
 
 ## 6. How we will build it
 
-The [browser prototype](work/voyage.html) is a product test. Its [compass renderer](work/compass.js), [synthetic receipt matcher](work/receipts.js) and [test connector](work/connect.cjs) can be reviewed independently. Run `node build.cjs` and `node --test work/test.cjs work/receipts.test.cjs` from the repository root. The build exercises the voyage and generates offline HTML and collection previews. The [connector guide](work/README.md) describes the separate local test environment.
+The [browser prototype](work/voyage.html) is a product test. Its [compass renderer](work/compass.js), [synthetic receipt matcher](work/receipts.js) and [test connector](work/connect.cjs) can be reviewed independently. Run `node build.cjs` and `node --test work/test.cjs work/receipts.test.cjs tests/offline.test.cjs` from the repository root. The build exercises the voyage and generates offline HTML and collection previews. The [connector guide](work/README.md) describes the separate local test environment.
 
 ### Proposed production architecture
 

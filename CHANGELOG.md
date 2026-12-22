@@ -2,6 +2,11 @@
 
 [Try the demo](https://stephen-1981.github.io/TRIDENT/) · [Mobile roadmap](docs/MOBILE-PLAN.md) · [How to contribute](CONTRIBUTING.md)
 
+## Web maintenance · 22 December 2026
+
+- Fixed offline reload of the versioned demo page reached from shared invitations. Open the app online once to install the updated worker. The short invitation redirect still needs a connection.
+- Added two offline regression tests. All 19 Node tests and Voyage assertions passed locally. The demo HTML and Android Test 6 package are unchanged.
+
 ## 0.3.7 · 22 December 2026
 
 [Android Test 6 ZIP](https://github.com/Stephen-1981/TRIDENT/actions/runs/50967657534/artifacts/17508593026) · [Checks](https://github.com/Stephen-1981/TRIDENT/actions/runs/50967657534) · [Sample card](docs/Golden-Shellback-invite.png)
