@@ -4,7 +4,7 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {execFileSync,spawn}=require('node:child_process');
 const {address}=require('../work/core.js');
 const {probe}=require('../work/probe.cjs');
-const {fundDisposableRegtest}=require('./funding.cjs');
+const {fundDisposableRegtest,FundingError}=require('./funding.cjs');
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const bin=path.resolve('tools-bin');
 async function main(){
@@ -16,7 +16,7 @@ async function main(){
  const env={HOME:dir,PATH:bin+':/usr/bin:/bin',RUST_LOG:'error'};
  let node,stage='initialise';
  const cli=(name,...args)=>execFileSync(path.join(bin,'neptune-cli'),['--data-dir',path.join(dir,name),...args],{
-   cwd:dir,env,stdio:['ignore','pipe','ignore'],encoding:'utf8',timeout:30000,maxBuffer:65536
+   cwd:dir,env,stdio:['ignore','pipe','pipe'],encoding:'utf8',timeout:30000,maxBuffer:65536
  }).trim();
  const nth=(name,index='0')=>cli(name,'nth-receiving-address',index,'generation','--network','regtest');
  try{
@@ -67,12 +67,12 @@ async function main(){
    address(cli('a','next-receiving-address'));
    console.log('Node-backed receive address accepted');
    stage='mock regtest funding';
-   const funding=fundDisposableRegtest((...args)=>cli('a',...args));
+   const funding=await fundDisposableRegtest((...args)=>cli('a',...args),{report:message=>console.log('Funding:',message)});
    console.log('Disposable regtest funding verified:',funding);
    return
   }
   throw Error();
- }catch{throw Error(stage)}
+ }catch(error){throw Error(stage+(error instanceof FundingError?' ['+error.code+']':''))}
  finally{
   if(node&&node.exitCode===null){
    node.kill('SIGTERM');
