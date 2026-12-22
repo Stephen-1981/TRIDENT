@@ -18,3 +18,12 @@ jobs:
         with:
           node-version: 24
       - run: node --test sync-lab/protocol.test.cjs
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Verify Node signatures with Android-compatible Java cryptography
+        run: |
+          mkdir -p "$RUNNER_TEMP/trident-java"
+          javac --release 17 -d "$RUNNER_TEMP/trident-java" sync-lab/android/*.java
+          TRIDENT_JAVA_TEST_CLASSES="$RUNNER_TEMP/trident-java" node --test sync-lab/java-interop.test.cjs
