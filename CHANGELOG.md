@@ -2,6 +2,12 @@
 
 [Try the demo](https://stephen-1981.github.io/TRIDENT/) · [Mobile roadmap](docs/MOBILE-PLAN.md) · [How to contribute](CONTRIBUTING.md)
 
+## Unreleased · 0.4.4 private Android setup · 23 December 2026
+
+- Fresh installations offer **Create wallet** and **Restore wallet**. Returning users see **Open wallet**. Setup hides technical panels until the wallet opens.
+- A backup shortcut leads to the existing protected test-word flow. Restore still requires the original full test address and all 18 words.
+- Separate app ID for side-by-side tests. No migration or public APK. Public Voyage stays at v0.3.7.
+
 ## Unreleased · 0.4.3 private test clipboard · 23 December 2026
 
 - Disposable test words can be copied after explicit reveal and pasted into backup verification or offline restoration. Manual entry stays available.

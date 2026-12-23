@@ -379,3 +379,9 @@ Collect observations by consent. A wallet address is never an analytics identifi
 Lion’s Share Group proposes to coordinate product design, community testing and partner evaluation. The build needs named leads for mobile engineering, Neptune integration, independent security review and operations before custody-sensitive work proceeds. Publish test results and unresolved risks alongside releases. A provider agreement, production wallet design, supported jurisdictions and native NFT mechanism remain open. The [mobile plan](docs/MOBILE-PLAN.md) and [asset review](docs/ASSET-ROUTES.md) carry the implementation checks.
 
 **The next proof point is a payment.** Two phones, two independently recoverable test wallets and one correctly settled request. That is the foundation for everything else in TRIDENT.
+
+### Mobile recovery contract · private pilot 0.4.4
+
+A newcomer chooses Create wallet or Restore wallet. After creation, the next task is backup. Returning owners open their existing wallet. No account or pairing is required to create a local test wallet.
+
+Neptune’s [Managing Secret Seeds](https://docs.neptune.cash/user-guides/managing-secret-seeds.html) describes how 18 English words reproduce keys and addresses. TRIDENT additionally checks the original test receiving address before saving a restored wallet. Address recovery alone cannot establish a balance. Production recovery requires historical chain data and a plan for off-chain payment notifications that may require additional records. These remain release requirements.

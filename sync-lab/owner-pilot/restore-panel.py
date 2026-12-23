@@ -43,3 +43,55 @@ change(anchor,'''            awaitEnabled(lab,"Open test wallet");
             }
 '''+anchor)
 path.write_text(s)
+
+# Apply only to the private Android variant. The public Voyage asset is immutable.
+path = mobile / "WalletLab.java"
+s = path.read_text()
+change('TextView mode=label(', 'welcomeScreen(column);\n        TextView mode=label(')
+change('run.setText("Open test wallet");','run.setText("Checking wallet…");run.setTag("wallet-primary");run.setEnabled(false);')
+change('run.setOnClickListener(v->openWallet());','''walletViews=new View[]{mode,portfolio,pilotPair,pilotReceive,pilotSend,pilotRecovery,checks};
+        for(View view:walletViews)view.setVisibility(View.GONE);
+        if(!loaded){run.setVisibility(View.GONE);welcomeDetail.setText("Wallet unavailable on this device.");}
+        run.setOnClickListener(v->openWallet());''')
+change('openedOrOpening=true;restoreStart', '''final boolean createRequested=creating;
+        run.setText(createRequested?"Creating wallet…":"Opening wallet…");
+        openedOrOpening=true;restoreStart''')
+change('LabVault.check(this);','LabVault.check(this,createRequested);')
+change('if(storageResult.startsWith("PASS")&&!verifiedAddress.isEmpty())jumpAfterOpen();',
+       'finishSetup(storageResult.startsWith("PASS")&&!verifiedAddress.isEmpty(),backupVerified);')
+path.write_text(s)
+
+path = mobile / "LabVault.java"
+s = path.read_text()
+change('Opened check(Context context) throws Exception {','Opened check(Context context,boolean createRequested) throws Exception {')
+change('require(hasFile==hasKey);','require(hasFile==hasKey && createRequested!=hasFile);')
+path.write_text(s)
+
+path = mobile / "RecoveryPanel.java"
+s = path.read_text()
+change('"Recovery rehearsal"', '"Back up your wallet"')
+change('Use only disposable test words.', 'Save the full test address above and write down all 18 test words in order. Keep them private.')
+change('if(verified)clearOwnClip();', 'if(verified){clearOwnClip();activity.backupComplete();}')
+path.write_text(s)
+
+path = mobile / "WalletLabInstrumentation.java"
+s = path.read_text()
+change('LabVault.check(lab);','LabVault.check(lab,false);')
+change('findText(protectedWallet.getWindow().getDecorView(),"Open test wallet",false)',
+       'protectedWallet.getWindow().getDecorView().findViewWithTag("wallet-primary")')
+change('text(root,"Open test wallet").isEnabled()', 'text(root,"Create wallet").isEnabled()&&!text(root,"Create wallet").isShown()')
+change('findText(root,"Open test wallet",false)', 'findText(root,primaryLabel,false)')
+s=s.replace('"Restore test wallet"','"Restore wallet"')
+s=s.replace('awaitEnabled(lab,"Open test wallet");','awaitEnabled(lab,primaryLabel);')
+change('            awaitEnabled(lab,primaryLabel);\n            if', '''            final String primaryLabel="create".equals(phaseName)?"Create wallet":"Open wallet";
+            awaitEnabled(lab,primaryLabel);
+            runOnMainSync(()->{
+                View root=lab.getWindow().getDecorView();
+                require(!text(root,"WALLET BALANCE").isShown()&&!text(root,"LOCAL WALLET CHECKS").isShown(),"premature dashboard");
+                require(text(root,"Restore wallet").isShown()=="create".equals(phaseName),"wrong setup choices");
+            });
+            if''')
+change('click(lab,"Cancel restore");\n                require(LabVault', '''runOnMainSync(()->require(!text(lab.getWindow().getDecorView(),primaryLabel).isShown(),"create visible during restore"));
+                click(lab,"Cancel restore");
+                require(LabVault''')
+path.write_text(s)

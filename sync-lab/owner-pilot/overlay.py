@@ -58,7 +58,7 @@ print("TRIDENT_DISPOSABLE_OWNER_PILOT_PICKER_EXPIRY_VARIANT_GENERATED")
 # vaults across changes of ephemeral CI signing certificates. Keep the JNI
 # package unchanged. Generate both app and instrumentation from the same ID.
 old_id = "org.lionshare.trident.walletpilot"
-new_id = "org.lionshare.trident.walletpilot043"
+new_id = "org.lionshare.trident.walletpilot044"
 for path in (mobile/"build.gradle", mobile/"verify-package.py", mobile/"build-apk.sh",
              mobile/"LabVault.java", root/"sync-lab"/"owner-pilot"/"check.sh"):
     text = path.read_text()
@@ -67,9 +67,9 @@ for path in (mobile/"build.gradle", mobile/"verify-package.py", mobile/"build-ap
 p = mobile/"build.gradle"
 text = p.read_text()
 assert "versionCode 7" in text and "versionName '0.4-sync-lab.7'" in text
-p.write_text(text.replace("versionCode 7","versionCode 43").replace("versionName '0.4-sync-lab.7'","versionName '0.4.3'"))
+p.write_text(text.replace("versionCode 7","versionCode 44").replace("versionName '0.4-sync-lab.7'","versionName '0.4.4'"))
 p = mobile/"AndroidManifest.xml"
 text = p.read_text()
 assert text.count("TRIDENT Private Owner Pilot")==1
-p.write_text(text.replace("TRIDENT Private Owner Pilot","TRIDENT 0.4.3"))
-print("TRIDENT_PRIVATE_043_SIDE_BY_SIDE_PACKAGE_READY")
+p.write_text(text.replace("TRIDENT Private Owner Pilot","TRIDENT 0.4.4"))
+print("TRIDENT_PRIVATE_044_SIDE_BY_SIDE_PACKAGE_READY")

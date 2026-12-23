@@ -13,7 +13,7 @@
         PilotNativeStyle.button(b,primary);return b;
     }
     private void installRestore(LinearLayout column){
-        restoreStart=restoreButton(column,"Restore test wallet",false);
+        restoreStart=restoreButton(column,"Restore wallet",false);
         restoreStart.setEnabled(false);restoreStart.setVisibility(View.GONE);
         restoreStatus=label("",14,GOLD);restoreStatus.setTag("restore-status");
         restoreStatus.setVisibility(View.GONE);column.addView(restoreStatus);
@@ -21,8 +21,8 @@
         restoreBox.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
         if(android.os.Build.VERSION.SDK_INT>=29)
             restoreBox.setImportantForContentCapture(View.IMPORTANT_FOR_CONTENT_CAPTURE_NO_EXCLUDE_DESCENDANTS);
-        restoreBox.addView(label("Restore offline",21,PALE));
-        restoreBox.addView(label("Only use a disposable TRIDENT test wallet. Never enter a real recovery phrase. Restore recreates the address. Pairing and balance need separate verification.",14,MUTED));
+        restoreBox.addView(label("Restore wallet offline",21,PALE));
+        restoreBox.addView(label("Never enter a real recovery phrase. This pilot checks your 18 words against your original test address. Your balance needs a separate check.",14,MUTED));
         restoreAddress=new EditText(this);restoreAddress.setHint("Original test receive address");
         restoreAddress.setMaxLines(2);restoreAddress.setTag("restore-address");
         restoreAddress.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
@@ -43,7 +43,7 @@
             field.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(field==restoreWords?257:4097)});
             field.setTextColor(PALE);field.setHintTextColor(MUTED);PilotNativeStyle.field(field);
         }
-        restoreBox.addView(restoreAddress);restoreBox.addView(restoreConsent);restoreBox.addView(restoreWords);
+        restoreBox.addView(label("Original test address",15,PALE));restoreBox.addView(restoreAddress);restoreBox.addView(restoreConsent);restoreBox.addView(label("18 recovery words",15,PALE));restoreBox.addView(restoreWords);
         Button pasteRestore=restoreButton(restoreBox,"Paste recovery words",false);
         pasteRestore.setEnabled(false);
         pasteRestore.setOnClickListener(v->{
@@ -60,12 +60,13 @@
         restoreStart.setOnClickListener(v->{
             if(!loaded||!run.isEnabled()||!hasWindowFocus()||openedOrOpening||!recoveryAllowed()||!beforeWalletAction())return;
             walletEnabled(false);restoreStatus.setVisibility(View.GONE);
+            welcome.setVisibility(View.GONE);run.setVisibility(View.GONE);
             restoreStart.setVisibility(View.GONE);restoreBox.setVisibility(View.VISIBLE);
         });
         restoreCancel.setOnClickListener(v->{
             if(restoring)return;
-            forgetRestore();restoreBox.setVisibility(View.GONE);restoreStart.setVisibility(View.VISIBLE);
-            restoreStatus.setText("Opening creates a new test wallet. If you already have one, restore it first.");restoreStatus.setVisibility(View.VISIBLE);walletEnabled(true);
+            forgetRestore();restoreBox.setVisibility(View.GONE);
+            welcome.setVisibility(View.VISIBLE);chooseWallet(true);
         });
         restoreSubmit.setOnClickListener(v->commitRestore());
     }
@@ -76,17 +77,12 @@
                 boolean blank=LabVault.restorationAvailable(this);
                 runOnUiThread(()->{
                     if(isFinishing()||isDestroyed()||openedOrOpening)return;
-                    if(blank){
-                        restoreStatus.setText("Opening creates a new test wallet. If you already have one, restore it first.");
-                        restoreStatus.setVisibility(View.VISIBLE);
-                        restoreStart.setEnabled(true);restoreStart.setVisibility(View.VISIBLE);
-                    }
-                    walletEnabled(true);
+                    chooseWallet(blank);
                 });
             }catch(Exception|LinkageError ignored){
                 runOnUiThread(()->{
                     if(!isFinishing()&&!isDestroyed()){
-                        restoreStatus.setText("Storage check unavailable. Reopen the app.");
+                        welcomeDetail.setText("Wallet unavailable");run.setVisibility(View.GONE);restoreStatus.setText("Storage check unavailable. Reopen the app.");
                         restoreStatus.setVisibility(View.VISIBLE);
                     }
                 });
@@ -119,17 +115,64 @@
             final boolean restored=success,retry=empty;
             runOnUiThread(()->{
                 if(isFinishing()||isDestroyed())return;
-                restoring=false;
+                restoring=false;welcome.setVisibility(View.VISIBLE);
                 if(restored){
                     openedOrOpening=true;
                     restoreStatus.setText("Test wallet restored. Open it to check the address. Balance unverified.");
-                    walletEnabled(true);
+                    chooseWallet(false);
                 }else if(retry){
                     restoreStatus.setText("Restore failed. Check the original test address and all 18 words.");
-                    restoreStart.setVisibility(View.VISIBLE);walletEnabled(true);
+                    chooseWallet(true);
                 }else{
-                    restoreStatus.setText("Restore stopped. Protected state exists or is unavailable. Keep this installation intact.");
+                    welcomeDetail.setText("Wallet unavailable");restoreStatus.setText("Restore stopped. Protected state exists or is unavailable. Keep this installation intact.");
                 }
             });
         },"trident-offline-restore").start();
     }
+    private TextView welcomeTitle,welcomeDetail;
+    private LinearLayout welcome;
+    private Button backupShortcut;
+    private View[] walletViews;
+    private boolean creating;
+
+    private void welcomeScreen(LinearLayout column){
+        welcome=card(column);
+        welcome.addView(label("PRIVATE TEST · NO REAL FUNDS",12,GOLD));
+        welcomeTitle=label("Your wallet",30,PALE);
+        welcomeTitle.setTypeface(Typeface.create("serif",Typeface.NORMAL));
+        welcome.addView(welcomeTitle);
+        welcomeDetail=label("Checking this device…",16,MUTED);
+        welcome.addView(welcomeDetail);
+        backupShortcut=restoreButton(column,"Back up wallet",true);
+        backupShortcut.setVisibility(View.GONE);
+        backupShortcut.setOnClickListener(v->{
+            if(run.isEnabled()&&hasWindowFocus()){
+                pilotSection="recovery";jumpAfterOpen();
+            }
+        });
+    }
+    private void chooseWallet(boolean blank){
+        creating=blank;
+        welcomeTitle.setText(blank?"Set up your wallet":"Welcome back");
+        welcomeDetail.setText(blank?"Create a new test wallet on this phone or restore one you already have.":"Open the test wallet saved on this phone.");
+        run.setText(blank?"Create wallet":"Open wallet");
+        run.setVisibility(View.VISIBLE);
+        restoreStart.setVisibility(blank?View.VISIBLE:View.GONE);
+        restoreStart.setEnabled(blank);
+        walletEnabled(true);
+    }
+    private void finishSetup(boolean opened,boolean backedUp){
+        if(!opened){
+            run.setVisibility(View.GONE);
+            welcomeTitle.setText("Wallet unavailable");
+            welcomeDetail.setText("Close and reopen TRIDENT. Keep your app data intact.");
+            return;
+        }
+        creating=false;
+        welcome.setVisibility(View.GONE);
+        run.setVisibility(View.GONE);
+        for(View view:walletViews)view.setVisibility(View.VISIBLE);
+        backupShortcut.setVisibility(backedUp?View.GONE:View.VISIBLE);
+        jumpAfterOpen();
+    }
+    void backupComplete(){backupShortcut.setVisibility(View.GONE);}

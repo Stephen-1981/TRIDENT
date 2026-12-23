@@ -156,3 +156,14 @@ Start with ten testers. These are directional targets for a small trial. Measure
 **Stop conditions.** Pause the affected feature immediately for exposure of recovery data, incorrect network acceptance, an incorrect paid state, a duplicate charge or failed recovery. Preserve the ability to recover funds while the issue is investigated.
 
 [Asset and partner checks](ASSET-ROUTES.md) · [Existing prototype](../outputs/Trident-Voyage.html) · [Legacy request tool notes](../work/README.md)
+
+## Private 0.4.4 wallet setup
+
+Use Neptune’s [Managing Secret Seeds](https://docs.neptune.cash/user-guides/managing-secret-seeds.html) as the recovery reference. Preserve the 18 English words in order. The original full test address is an additional TRIDENT cross-check. Never use real credentials in this pilot.
+
+1. On an empty installation verify Create wallet and Restore wallet appear, with no balance, pairing or checks. Enter restore and cancel. Confirm no wallet was created.
+2. Create once. Save the entire receiving address separately and follow Back up wallet. Verify the words, then close and reopen. Check that Open wallet returns the same address. Keep words and addresses out of test reports.
+3. On a separate fresh installation, check a mismatch is rejected. Restore the disposable wallet, open it and compare the address privately. Check that no verified balance appears before pairing and validation.
+4. Repeat with large text, keyboard visible, gesture and three-button navigation on Galaxy S25 and a mid-range handset. Record device, OS, build, action and pass/fail only.
+
+Release gate remains open for real device evidence, historical scanning, off-chain recovery data, proof validation, independent review and network testing.

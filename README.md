@@ -4,7 +4,7 @@
 
 TRIDENT is an independent Lion’s Share Group project to bring **private payments, remote mining and portfolio management** into one mobile app. Our first engineering target is a native NPT payment between two independently recoverable test wallets. The recipient should know what arrived, which request it settles and how much they can spend.
 
-**Private engineering checkpoint · 23 December 2026.** The [integrated Android pilot](docs/REGTEST.md) completed a two-node isolated payment and CI recovery. A separate verifier checked genuine component proofs offline. Private 0.4.3 adds explicit copy and paste for disposable backup tests and paste for offline recovery on a blank installation. Physical phone recovery, handset block verification and a non-mock network payment remain open. The public demo is unchanged.
+**Private engineering checkpoint · 23 December 2026.** The [integrated Android pilot](docs/REGTEST.md) completed a two-node isolated payment and CI recovery. A separate verifier checked genuine component proofs offline. Private 0.4.3 adds explicit copy and paste for disposable backup tests and paste for offline recovery on a blank installation. Private 0.4.4 separates Create wallet, Restore wallet and returning access. See the [setup checklist](docs/MOBILE-PLAN.md#private-044-wallet-setup). Physical phone recovery, handset block verification and a non-mock network payment remain open. The public demo is unchanged.
 
 **Start contributing** · [Device QA](device-qa/README.md) · [Next engineering milestones](docs/MOBILE-PLAN.md#active-engineering-milestones--private-pilot) · [Wallet and protocol plan](sync-lab/PRIVATE-BETA-PLAN.md) · [Contribution guide](CONTRIBUTING.md)
 
