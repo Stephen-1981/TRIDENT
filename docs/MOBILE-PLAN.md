@@ -1,6 +1,6 @@
 # TRIDENT | Mobile product plan
 
-**Working draft 0.7 · 22 December 2026 · Lion’s Share Group**
+**Working draft 0.8 · 23 December 2026 · Lion’s Share Group**
 
 **Cross the Line.** Give someone new to Neptune Cash a way to receive private digital cash, see what they can spend and make their first payment from a phone. Let them explore mining without committing money.
 
@@ -9,6 +9,20 @@
 **Proposed first audience.** Existing NPT community members willing to test with a second person, including someone who has never used Neptune. The first useful action should work without an exchange account, a GPU or knowledge of naval tradition.
 
 [Whitepaper](../WHITEPAPER.md) · [Public prototype](https://stephen-1981.github.io/TRIDENT/)
+
+## Active engineering milestones · private pilot
+
+Keep v0.3.7 as the design baseline. Work on the [integrated pilot](../sync-lab/PRIVATE-BETA-PLAN.md) with [evidence by environment](REGTEST.md). No public wallet release is authorised.
+
+| Order | Owner | Exit criterion |
+|---|---|---|
+| 1 · Physical baseline | Android and QA | [Owner smoke test](../device-qa/README.md) on an S25, mid-range 4–6 GB ARM64 device and verified 16 KiB runtime. Separate device results from emulator results. |
+| 2 · Owner recovery | Wallet and security | An empty owner vault can restore a disposable wallet with explicit consent. Reject incorrect input and occupied or partial state before writing. Recover the same address, rescan and survive restart. Verify fresh device authentication, cancellation, key invalidation and interruptions. |
+| 3 · Independent chain checks | Protocol and mobile | Verify full blocks on the phone from the pinned genesis, consensus rules, ancestry, accumulated work and exact wallet projection. Reject malformed, stale and conflicting data. Test a heavier valid fork with atomic rollback, rescan and pending payment reconciliation. |
+| 4 · Genuine test network | Protocol and QA | Establish a current non-mock test network with independent peers and disposable test funds. Require genuine proof verification, mempool admission, inclusion and independent recipient confirmation through restart and recovery. |
+| 5 · Wider pilot | Product and security | Profile proof latency, peak memory, heat and cancellation. Review native custody, permissions, privacy, release signing and recovery independently. Require separate release approval. |
+
+**Parallel product work** stays isolated. A confirmed native receipt can trigger Shellback once. Test reversal, replay and duplicate sources before connecting rewards. The mining counter must distinguish work from confirmed payouts. Keep Pay limited to Send, Receive and Swap. Portfolio sharing stays opt-in. Native collectible ownership and transfer of holder perks require separate chain evidence. Earned rank stays with the original sailor.
 
 ## Product decisions
 
@@ -126,7 +140,7 @@ Use exit tests to decide when to advance. These are proposed milestones, with no
 | MOB-01 | Product / design | Check Welcome → Home → Receive → Activity across restarts. Let the user finish with or without reading the story. |
 | MOB-02 | Mobile engineering | Test the existing [Android package](../android/README.md) on two phones. Check keyboard and navigation insets, first-tap sharing, resume and reset. |
 | NPT-01 | Wallet engineering | Record supported wallet interfaces, licensing, regtest availability, key recovery, local storage and proof requirements. Produce a go/no-go note. |
-| NPT-02 | QA | Create two test wallets. Record block height, payment status and recovery outcome. Keep identifiers, addresses and recovery data out of the repo. |
+| NPT-02 | QA | Repeat the two-wallet lifecycle on physical phones. Record height, payment status and recovery outcome. Keep identifiers, addresses and recovery data out of the repo. |
 | UX-01 | User research | Observe five pairs using test funds. Record where they hesitate and fix the most common blocker before recruiting more testers. |
 
 ## Pilot scorecard

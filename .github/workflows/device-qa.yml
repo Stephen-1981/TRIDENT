@@ -1,9 +1,9 @@
 name: Private pilot evidence checks
 on:
   push:
-    paths: ['device-qa/**', '.github/workflows/device-qa.yml', 'outputs/Trident-Voyage.html']
+    paths: ['device-qa/**', '.github/workflows/device-qa.yml', 'outputs/Trident-Voyage.html', 'sync-lab/owner-ui/pilot-guard.js', 'sync-lab/owner-ui/prepare.cjs']
   pull_request:
-    paths: ['device-qa/**', '.github/workflows/device-qa.yml', 'outputs/Trident-Voyage.html']
+    paths: ['device-qa/**', '.github/workflows/device-qa.yml', 'outputs/Trident-Voyage.html', 'sync-lab/owner-ui/pilot-guard.js', 'sync-lab/owner-ui/prepare.cjs']
 permissions:
   contents: read
 jobs:
@@ -20,5 +20,7 @@ jobs:
       - name: Check approved shell and synthetic evidence
         run: |
           test "$(git hash-object outputs/Trident-Voyage.html)" = 675c7930a2aa21c8d5df950e566facb1d1106ac7
+          node sync-lab/owner-ui/prepare.cjs
+          echo '297849da6954978fbdfb3aa8e4c8e7f830b9a8be215934625f97303514ffe491  mobile-native/pilot-assets/pilot-voyage.html' | sha256sum --check -
           python3 -B device-qa/test_check.py
           node --test work/test.cjs work/receipts.test.cjs tests/offline.test.cjs tests/mining.test.cjs

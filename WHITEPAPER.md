@@ -1,7 +1,7 @@
 # TRIDENT
 ## A mobile home for Neptune Cash
 
-**Product and engineering whitepaper · Edition 1.2 · 21 December 2026**  
+**Product and engineering whitepaper · Edition 1.3 · 23 December 2026**  
 Lion’s Share Group · Independent project · [Public prototype v0.3.7](CHANGELOG.md)
 
 [Try the demo](https://stephen-1981.github.io/TRIDENT/) · [Build and tests](README.md#development) · [Mobile specification](docs/MOBILE-PLAN.md) · [Integration checks](docs/ASSET-ROUTES.md)
@@ -55,6 +55,10 @@ The design has three actions. **Send** reviews the recipient, amount, fee and re
 | Collectibles | Seven interactive compass designs, mock transfers and one-use discounts | Opt-in native Neptune issuance and trading when support and verification are ready |
 
 ## 2. A phone-first wallet
+
+**December 2026 engineering checkpoint.** A private Android pilot uses the approved Voyage interface to open native wallet screens. Two isolated nodes observed a 0.09 test NPT payment under mock consensus. Fresh recovery in a separate CI package reproduced the historical receipt and spend. A different experiment admitted a genuine proof collection offline against disposable state. [The evidence record](docs/REGTEST.md) keeps these results separate. No public-network settlement follows from combining them.
+
+The next wallet milestone is recovery on a second physical handset without relying on the original device. The receiving phone must verify chain data independently, recover the correct spendable balance and preserve payment status after an interruption. Until then, the public experience stays simulated.
 
 The proposed bottom bar has four destinations. **Home** shows available NPT, a hide-balances control, sync status and Receive. **Pay** opens Send, Receive and Swap. **Mine** starts with the simulator. **Profile** houses recovery, privacy, the Court and achievements. Portfolio detail opens from the balance. Swap execution requires an eligible route. Experienced users can skip the narrative.
 
@@ -128,6 +132,8 @@ The three optional challenges follow Gold in any order. The metals and stones de
 **Native Neptune only.** Keep minting disabled until maintainers and working test transactions establish native issuance, ownership verification, transfer and wallet display. Before launch, test a sale between independent wallets, simultaneous redemption, loss of connectivity and chain reversal. Verify the current holder at redemption and record consumption once per asset and campaign. Do not issue from editable browser progress. An independently verifiable, privacy-preserving eligibility method remains an open engineering question. If it cannot be established, keep achievements local. No alternative-chain mint, promised payout or guaranteed resale value.
 
 ## 4. Remote mining with a spending limit
+
+The [catalogue experiment](docs/ASSET-ROUTES.md) filters sample offers and checks hypothetical costs. Before booking, verify workload permission, billing units, fees, expiry and provider-enforced shutdown. Accepted work and expected rewards are separate from confirmed wallet receipts. A direct payout opens **View in wallet**. A provider-held balance can offer **Send to wallet** only after withdrawal eligibility and destination are verified.
 
 ### A reason to return
 

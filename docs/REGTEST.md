@@ -1,8 +1,25 @@
 # TRIDENT · Regtest feasibility and receipt matching
 
-**22 December 2026 · v0.4 wallet feasibility lab**
+**23 December 2026 · v0.4 wallet feasibility lab**
 
 The public demo remains v0.3.7. The separate developer receipt matcher and CLI probe cannot be reached by the website. No production wallet, live event feed or signing is enabled.
+
+## Android evidence by environment
+
+| Evidence | What passed | What remains open |
+|---|---|---|
+| [Handover pilot](https://github.com/Stephen-1981/TRIDENT/actions/runs/51291566263), Android emulator | All 12 instrumentation phases. A 0.10 input paid 0.09 test NPT with a 0.01 fee. Both isolated nodes observed settlement. Fresh disposable restore in a second package reproduced historical receipt and spend through restart. | Owner-facing import on a blank physical device, arbitrary amounts and live settlement |
+| Same run, Linux host | Two nodes agreed on full block bytes at checkpoints 2 and 3. The host checked pinned genesis, ancestry, mock consensus and wallet projection before serving data. | Independent phone validation, non-mock PoW, competing branches and rescan |
+| [Genuine proof admission](https://github.com/Stephen-1981/TRIDENT/actions/runs/51286719642), offline | A genuine six-component proof collection passed a strict admission check using Testnet(1) policy against an isolated RegTest accumulator. Mixed mock proofs, wrong state and duplicate admission were rejected. | Current public testnet, mempool acceptance, inclusion and a recipient on that network |
+| [APK identity](../device-qa/README.md), local | Attached private APK matches the recorded digest. The embedded Voyage asset is byte-identical to the generated pilot shell. | Actual hardware, Android keyboard and lifecycle, memory, thermal performance and hardware-backed authentication |
+
+The [tested source](https://github.com/Stephen-1981/TRIDENT/commit/ca35047540924cb1540086129873bb0634e9d355) and [handover HEAD](https://github.com/Stephen-1981/TRIDENT/commit/acbde847213d8a639695494cef2410bdb612b7f5) differ only by removal of the one-time delivery certificate. The historical APK is distinct from subsequent source changes. Do not distribute it.
+
+### Reproduction and acceptance
+
+Use the [owner workflow](../.github/workflows/mobile-owner-pilot.yml) on a disposable runner for the integrated journey. Use the [admission workflow](../.github/workflows/mobile-proof-admission.yml) separately for proof validation. Both pin Core at `ebfeacf388ebaae1b48bf5e71dc26595e70de749`. Never combine these two runs into a claim that a genuine proof settled on a network. The public demo has no connection to these jobs.
+
+The [network definitions](https://github.com/Neptune-Crypto/neptune-core/blob/ebfeacf388ebaae1b48bf5e71dc26595e70de749/neptune-primitives/src/network.rs) distinguish RegTest, TestnetMock and numbered test networks. Before external testing, establish the current numbered test network, exact genesis, compatible software, independent nodes and a source of valueless test funds. Stop on missing identity, any mock policy or mainnet selection. A network flag in a local verifier alone proves no peer connection.
 
 ## Verified native lab checkpoint
 

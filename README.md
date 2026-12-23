@@ -4,7 +4,9 @@
 
 TRIDENT is an independent Lion’s Share Group project to bring **private payments, remote mining and portfolio management** into one mobile app. Our first engineering target is a native NPT payment between two independently recoverable test wallets. The recipient should know what arrived, which request it settles and how much they can spend.
 
-**Where we need help now** · Android testers for the [two-phone checks](android/README.md#device-checks-still-open), Rust and Neptune contributors for wallet feasibility, and QA engineers for payment matching and recovery. Contributors can start with the browser build using only Node.js.
+**Private engineering checkpoint · 23 December 2026.** The [integrated Android pilot](docs/REGTEST.md) completed a two-node isolated payment and CI recovery. A separate verifier checked genuine component proofs offline. Physical phone recovery, handset block verification and a non-mock network payment remain open. The public demo is unchanged.
+
+**Start contributing** · [Device QA](device-qa/README.md) · [Next engineering milestones](docs/MOBILE-PLAN.md#active-engineering-milestones--private-pilot) · [Wallet and protocol plan](sync-lab/PRIVATE-BETA-PLAN.md) · [Contribution guide](CONTRIBUTING.md)
 
 [Android Test 6 ZIP](https://github.com/Stephen-1981/TRIDENT/actions/runs/50967657534/artifacts/17508593026) · [Build the Android offline demo](android/README.md) · [Wallet integration checks](docs/REGTEST.md)
 
@@ -22,10 +24,11 @@ The Test 6 archive requires GitHub sign-in and expires on 5 January 2027. The [b
 git clone https://github.com/Stephen-1981/TRIDENT.git
 cd TRIDENT
 node build.cjs
-node --test work/test.cjs work/receipts.test.cjs tests/offline.test.cjs
+node --test work/test.cjs work/receipts.test.cjs tests/offline.test.cjs tests/mining.test.cjs
+python3 -B device-qa/test_check.py
 ```
 
-Open `outputs/Trident-Voyage.html` in your browser. No package install, node sync, GPU rental or wallet is needed. Tested with Node.js 24. The build runs the Voyage checks and generates the offline demo and seven interactive compasses. The second command runs 19 tests covering offline access, legacy request tools, synthetic receipt matching and the local CLI probe.
+Open `outputs/Trident-Voyage.html` in your browser. No package install, node sync, GPU rental or wallet is needed. Tested with Node.js 24. The build runs the Voyage checks and generates the offline demo and seven interactive compasses. The Node suite runs 24 checks across offline access, legacy requests, receipt matching, mining estimates and the CLI probe. Python 3.10+ runs five synthetic device checks without an APK or handset.
 
 | Start here | First useful change | How to prove it works |
 |---|---|---|
