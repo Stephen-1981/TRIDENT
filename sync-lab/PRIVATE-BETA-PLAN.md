@@ -4,6 +4,10 @@
 
 The canonical test is the private owner pilot. Keep the historical copy/paste lab separate. In the current owner source, the app provides manual recovery rehearsal and clears visible recovery text on focus loss. The isolated instrumentation package alone handles disposable fixture transfer between sandboxes. A software keyboard is still a trust boundary. An instrumentation callback cannot establish physical focus behaviour. Test device lock, overlays, app switching and keyboard changes on hardware.
 
+## Private 0.4.2 update
+
+[The recovery run](https://github.com/Stephen-1981/TRIDENT/actions/runs/51310956910) passed on the emulator. Prioritise two-device offline address recovery with the ordinary owner package, device authentication and key interruption handling. Follow with independently verified phone-side full blocks and rescan. The older owner APK cannot exercise these new controls. [Recovery procedure and limits](../docs/REGTEST.md).
+
 ## Verified baseline (23 December 2026)
 - V6 protected native wallet lab, confirmed reduced balance and duplicate-send protection on isolated regtest.
 - Android authenticated paired sync: two native nodes independently confirm receipts; the device accepts signed checkpoints and scans its own wallet, refreshes 0.1 to 0.3 test NPT, rejects forged checkpoint, wrong key and signed rollback, and retains its cursor normally across restart.

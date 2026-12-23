@@ -6,6 +6,10 @@ The public demo remains v0.3.7. The separate developer receipt matcher and CLI p
 
 ## 0.4.2 · native offline recovery · private source
 
+**Verified on the Android emulator.** [Run 51310956910](https://github.com/Stephen-1981/TRIDENT/actions/runs/51310956910) passed 12/12 phases at `1da3464`. Both architectures compiled. The owner package exercised cancellation before creation. The second Android sandbox used the native restore controls for incorrect and correct words, verified the same address after restart and checked the historical 0.09 test NPT spend with disposable snapshots. The test also checked partial-file rejection, focus redaction, consent reset and refusal to overwrite an existing vault. Physical input, the owner package without fixture snapshots and live network recovery remain unverified.
+
+[First attempt](https://github.com/Stephen-1981/TRIDENT/actions/runs/51304757559) stopped at emulator focus. The driver allows one new launch solely for the specific pre-wallet Home focus error. [Second attempt](https://github.com/Stephen-1981/TRIDENT/actions/runs/51307218829) completed payment but crashed at fresh restore. The driver now checks the actual consent state and enabled action. The subsequent full run passed. No wallet operation is retried automatically by this change.
+
 The new native wallet offers **Restore test wallet** on a blank installation after checking local storage. **Open test wallet** creates a new identity there. Preserve the original device. Use an empty, separate test installation for restoration. The older handover APK has no restore control.
 
 1. From the original disposable test wallet, retain its complete regtest receive address privately and record its 18 test words on paper. A public address can still link activity. Do not send either to the project or paste recovery words into any app.
