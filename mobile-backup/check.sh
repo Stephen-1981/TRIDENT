@@ -33,15 +33,24 @@ adb shell svc data disable
 test "$(adb shell settings get global airplane_mode_on | tr -d '\r')" = 1
 adb shell input keyevent 82
 adb shell wm dismiss-keyguard
-package=org.lionshare.trident.walletpreview
+package=org.lionshare.trident.walletcopy
 user="$(adb shell am get-current-user | tr -d '\r')"
 [[ "$user" =~ ^[0-9]+$ ]]
 adb install --user "$user" mobile-native/out/TRIDENT-Wallet-Lab.apk
 adb install --user "$user" mobile-native/out/TRIDENT-Wallet-Lab-Test.apk
 installed="$(adb shell pm path --user "$user" "$package" | tr -d '\r')"
 [[ "$installed" == package:* && "$installed" != *$'\n'* ]]
-adb pull "${installed#package:}" "$fixture/installed.apk"
-cmp mobile-native/out/TRIDENT-Wallet-Lab.apk "$fixture/installed.apk"
+verified=false
+for attempt in 1 2 3; do
+    rm -f "$fixture/installed.apk"
+    if timeout 60 adb pull "${installed#package:}" "$fixture/installed.apk" &&
+       cmp -s mobile-native/out/TRIDENT-Wallet-Lab.apk "$fixture/installed.apk"; then
+        verified=true; break
+    fi
+    echo "TRIDENT_BACKUP_APK_PULL_RETRY_$attempt"
+    sleep 2
+done
+test "$verified" = true
 rm "$fixture/installed.apk"
 echo TRIDENT_BACKUP_INSTALLED_APK_BYTES_MATCH
 runner="$package.test/org.lionshare.trident.walletlab.WalletLabInstrumentation"
@@ -52,9 +61,10 @@ for phase in create reopen; do
     grep -Fx 'INSTRUMENTATION_CODE: -1' "$fixture/instrument-$phase.log"
     grep -Fx 'INSTRUMENTATION_RESULT: backup_result=TRIDENT_ANDROID_BACKUP_REHEARSAL_PHASE_OK' "$fixture/instrument-$phase.log"
     grep -Fx "INSTRUMENTATION_RESULT: phase=$phase" "$fixture/instrument-$phase.log"
+    if [[ "$phase" == create ]]; then grep -Fx "INSTRUMENTATION_RESULT: copy_paste=TRIDENT_ANDROID_SENSITIVE_COPY_PASTE_VERIFIED" "$fixture/instrument-$phase.log"; fi
 done
 adb shell pm clear --user "$user" "$package" | grep -Fx Success
 echo TRIDENT_ANDROID_OFFLINE_WALLET_BACKUP_WRONG_PHRASE_RECOVERY_REOPEN_PAUSE_OK
 mkdir -p mobile-backup/out
-cp mobile-native/out/TRIDENT-Wallet-Lab.apk mobile-backup/out/TRIDENT-Test-Wallet.apk
-(cd mobile-backup/out && sha256sum TRIDENT-Test-Wallet.apk > SHA256SUMS)
+cp mobile-native/out/TRIDENT-Wallet-Lab.apk mobile-backup/out/TRIDENT-Test-Wallet-Copy.apk
+(cd mobile-backup/out && sha256sum TRIDENT-Test-Wallet-Copy.apk > SHA256SUMS)

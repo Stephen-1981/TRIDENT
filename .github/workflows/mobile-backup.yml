@@ -50,7 +50,7 @@ jobs:
         with:
           name: TRIDENT-Private-Offline-Test-Wallet
           path: |
-            mobile-backup/out/TRIDENT-Test-Wallet.apk
+            mobile-backup/out/TRIDENT-Test-Wallet-Copy.apk
             mobile-backup/out/SHA256SUMS
           if-no-files-found: error
           retention-days: 2

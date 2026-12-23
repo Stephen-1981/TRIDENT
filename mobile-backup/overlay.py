@@ -26,18 +26,18 @@ s=s[:start]+(source/"vault-extra.java").read_text()+"\n}\n"
 p.write_text(s)
 p=mobile/"jni.rs"
 p.write_text(p.read_text()+"\n"+(source/"backup.rs").read_text())
-replace("AndroidManifest.xml",[("TRIDENT Wallet Lab","TRIDENT Test Wallet")])
+replace("AndroidManifest.xml",[("TRIDENT Wallet Lab","TRIDENT Test Wallet Copy")])
 replace("build.gradle",[
-    ("applicationId 'org.lionshare.trident.walletlab'","applicationId 'org.lionshare.trident.walletpreview'"),
-    ("testApplicationId 'org.lionshare.trident.walletlab.test'","testApplicationId 'org.lionshare.trident.walletpreview.test'"),
-    ("versionCode 5","versionCode 8"),("versionName '0.4-native-lab.5'","versionName '0.4-backup-preview.8'")
+    ("applicationId 'org.lionshare.trident.walletlab'","applicationId 'org.lionshare.trident.walletcopy'"),
+    ("testApplicationId 'org.lionshare.trident.walletlab.test'","testApplicationId 'org.lionshare.trident.walletcopy.test'"),
+    ("versionCode 5","versionCode 9"),("versionName '0.4-native-lab.5'","versionName '0.4-backup-preview.9'")
 ])
 replace("verify-package.py",[
-    ('gradle) == [pkg], "Application ID differs"','gradle) == ["org.lionshare.trident.walletpreview"], "Application ID differs"'),
+    ('gradle) == [pkg], "Application ID differs"','gradle) == ["org.lionshare.trident.walletcopy"], "Application ID differs"'),
     ('"nativeBuildTestSend","nativeVerifyTestSendInclusion")','"nativeBuildTestSend","nativeVerifyTestSendInclusion","nativeBackupPhrase","nativeVerifyBackupPhrase")')
 ])
 replace("build-apk.sh",[
-    ("package: name='org.lionshare.trident.walletlab'","package: name='org.lionshare.trident.walletpreview'"),
+    ("package: name='org.lionshare.trident.walletlab'","package: name='org.lionshare.trident.walletcopy'"),
     ('    cp "$native" "$dir/lib/$abi/"',"""    grep -F 'Java_org_lionshare_trident_walletlab_WalletLab_nativeBackupPhrase' "$dir/symbols-$abi.txt"
     grep -F 'Java_org_lionshare_trident_walletlab_WalletLab_nativeVerifyBackupPhrase' "$dir/symbols-$abi.txt"
     cp "$native" "$dir/lib/$abi/" """)

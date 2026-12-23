@@ -1,5 +1,5 @@
 // Disposable test-wallet backup interface. No production phrases accepted.
-// Phrase is displayed only in the secure native Activity, never logged/exported.
+// Phrase is displayed in the secure native Activity; only an explicit disposable-test copy goes to the OS clipboard. Never logged.
 fn lab_material_from_bytes(raw:&[i8;24])->Option<SecretKeyMaterial>{
     use tasm_lib::triton_vm::prelude::{BFieldElement,XFieldElement};
     use zeroize::Zeroizing;

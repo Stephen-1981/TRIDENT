@@ -3,6 +3,9 @@ package org.lionshare.trident.walletlab;
 import android.app.Activity;
 import android.app.Instrumentation;
 import android.content.Intent;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.os.PersistableBundle;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.View;
@@ -44,6 +47,34 @@ public final class WalletLabInstrumentation extends Instrumentation {
     private void enter(Activity lab,String value){
         runOnMainSync(()->{EditText input=lab.getWindow().getDecorView().findViewWithTag("backup-entry");require(input.isEnabled(),"entry disabled");input.setText(value);});
     }
+    private ClipboardManager clipboard(Activity lab){return (ClipboardManager)lab.getSystemService(Activity.CLIPBOARD_SERVICE);}
+    private void awaitFocus(Activity lab){
+        AtomicReference<Boolean> focused=new AtomicReference<>(false);
+        for(int i=0;i<80;i++){runOnMainSync(()->focused.set(lab.hasWindowFocus()));if(focused.get())return;SystemClock.sleep(100);}
+        throw new AssertionError("activity focus unavailable");
+    }
+    private void assertCopied(Activity lab,String words){
+        runOnMainSync(()->{
+            ClipData clip=clipboard(lab).getPrimaryClip();
+            require(clip!=null&&clip.getItemCount()==1&&words.contentEquals(clip.getItemAt(0).getText()),"clipboard contents mismatch");
+            PersistableBundle meta=clip.getDescription().getExtras();
+            require(meta!=null&&meta.getBoolean("android.content.extra.IS_SENSITIVE")&&meta.getString("org.lionshare.trident.clip-id")!=null,"sensitive clipboard metadata missing");
+        });
+    }
+    private void replaceClipboard(Activity lab,String words){
+        runOnMainSync(()->clipboard(lab).setPrimaryClip(ClipData.newPlainText("Disposable external test note",words)));
+    }
+    private void assertClipboardCleared(Activity lab){
+        runOnMainSync(()->{ClipData clip=clipboard(lab).getPrimaryClip();require(clip==null||clip.getItemCount()==0,"app-owned clipboard retained after verification");});
+    }
+    private void awaitEnabled(Activity lab,String label){
+        AtomicReference<Boolean> enabled=new AtomicReference<>(false);
+        for(int i=0;i<120;i++){
+            runOnMainSync(()->{View v=text(lab.getWindow().getDecorView(),label);enabled.set(v!=null&&v.isEnabled());});
+            if(enabled.get())return;SystemClock.sleep(250);
+        }
+        throw new AssertionError("control not reenabled");
+    }
     private void show(Activity lab){
         runOnMainSync(()->{View control=text(lab.getWindow().getDecorView(),"These are disposable test words only");require(control instanceof CheckBox&&control.isEnabled(),"consent missing");((CheckBox)control).setChecked(true);});
         click(lab,"Show test recovery words");
@@ -66,7 +97,7 @@ public final class WalletLabInstrumentation extends Instrumentation {
             byte[] before=record.isFile()?Files.readAllBytes(record.toPath()):null;
             Activity lab=startActivitySync(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
                 .setClassName(getTargetContext().getPackageName(),"org.lionshare.trident.walletlab.WalletLab").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            waitForIdleSync();
+            waitForIdleSync();awaitFocus(lab);
             require((lab.getWindow().getAttributes().flags&WindowManager.LayoutParams.FLAG_SECURE)!=0,"secure window flag missing");
             require(value(lab,"backup-words").isEmpty(),"words visible on startup");
             click(lab,"Create or open test wallet");
@@ -78,16 +109,41 @@ public final class WalletLabInstrumentation extends Instrumentation {
                 before=Files.readAllBytes(record.toPath());
                 show(lab);
                 String words=awaitWords(lab);
+                click(lab,"Copy test recovery words");assertCopied(lab,words);
                 click(lab,"Hide words");require(value(lab,"backup-words").isEmpty(),"hide failed");
-                enter(lab,"zzzz "+words.substring(words.indexOf(' ')+1));
+                replaceClipboard(lab,"zzzz "+words.substring(words.indexOf(' ')+1));
+                click(lab,"Paste test recovery words");
+                require(value(lab,"backup-entry").startsWith("zzzz "),"paste wrong words failed");
                 click(lab,"Verify test backup");
                 await(lab,"backup-state","Test words did not match");
                 require(!marker.exists(),"wrong phrase wrote success marker");
-                enter(lab,words);words="";
+                show(lab);require(words.equals(awaitWords(lab)),"reveal changed phrase");
+                click(lab,"Copy test recovery words");assertCopied(lab,words);
+                click(lab,"Hide words");
+                click(lab,"Paste test recovery words");
+                require(words.equals(value(lab,"backup-entry")),"paste changed words");
                 click(lab,"Verify test backup");
                 await(lab,"backup-state","Backup verified on this device");
                 require(marker.isFile()&&marker.length()==32,"backup marker missing");
                 require(value(lab,"backup-entry").isEmpty(),"entry retained");
+                assertClipboardCleared(lab);
+                // Simulate copying the saved private note back from another app.
+                show(lab);require(words.equals(awaitWords(lab)),"reveal changed phrase");
+                click(lab,"Copy test recovery words");assertCopied(lab,words);
+                click(lab,"Hide words");
+                replaceClipboard(lab,words);
+                click(lab,"Paste test recovery words");
+                require(words.equals(value(lab,"backup-entry")),"saved note paste failed");
+                click(lab,"Verify test backup");
+                awaitEnabled(lab,"Verify test backup");
+                await(lab,"backup-state","Backup verified on this device");
+                runOnMainSync(()->{
+                    ClipData clip=clipboard(lab).getPrimaryClip();
+                    require(clip!=null&&clip.getDescription().getLabel().toString().equals("Disposable external test note"),"unrelated clipboard cleared");
+                    clipboard(lab).clearPrimaryClip();
+                });
+                words="";
+                result.putString("copy_paste","TRIDENT_ANDROID_SENSITIVE_COPY_PASTE_VERIFIED");
             }else{
                 require(Arrays.equals(digest,Files.readAllBytes(addressDigest.toPath())),"address changed");
                 await(lab,"backup-state","Backup verified on this device");
