@@ -31,15 +31,16 @@
         String expected=new String(Files.readAllBytes(new File(dir,"ci-restore-address.txt").toPath()),StandardCharsets.US_ASCII);
         if("fresh_restore".equals(phaseName)){
             pairStage="restore_target_empty";restoreRequireEmpty(lab);
-            // Test-only explicit consent prompt, no ordinary user restore UI or real phrase input.
-            AtomicReference<android.app.AlertDialog> prompt=new AtomicReference<>();AtomicReference<Boolean> agreed=new AtomicReference<>(false);
-            runOnMainSync(()->{android.app.AlertDialog d=new android.app.AlertDialog.Builder(lab)
-                .setTitle("Restore disposable test fixture only").setMessage("CI fixture only. Never enter real recovery words.")
-                .setNegativeButton("Cancel",(x,y)->agreed.set(false)).setPositiveButton("Restore test fixture",(x,y)->agreed.set(true)).create();
-                d.getWindow();d.show();d.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);prompt.set(d);});
-            runOnMainSync(()->{require(prompt.get()!=null&&prompt.get().isShowing(),"restore consent UI unavailable");prompt.get().getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick();});
-            for(int i=0;i<30&&!agreed.get();i++)SystemClock.sleep(100);
-            require(agreed.get(),"restore consent missing");awaitFocus(lab);
+            pairStage="restore_native_cancel";
+            awaitEnabled(lab,"Restore test wallet");click(lab,"Restore test wallet");
+            runOnMainSync(()->{
+                View root=lab.getWindow().getDecorView();
+                require(!text(root,"Verify and restore").isEnabled()&&!text(root,"Open test wallet").isEnabled(),"create or consent gate");
+                ((EditText)root.findViewWithTag("restore-address")).setText(expected);
+            });
+            click(lab,"Cancel restore");
+            require(value(lab,"restore-address").isEmpty(),"cancel retained address");
+            restoreRequireEmpty(lab);
             AtomicReference<byte[]> words=new AtomicReference<>();AtomicReference<String> clipId=new AtomicReference<>();
             runOnMainSync(()->{
                 ClipData clip=clipboard(lab).getPrimaryClip();
@@ -56,7 +57,43 @@
                 pairStage="restore_wrong_valid";byte[] other=new byte[24];other[0]=1;String wrong=WalletLab.nativeBackupPhrase(other);Arrays.fill(other,(byte)0);
                 require(wrong.matches("[a-z]+( [a-z]+){17}")&&!Arrays.equals(wrong.getBytes(StandardCharsets.US_ASCII),actual),"independent wrong phrase missing");
                 restoreExpectReject(lab,wrong.getBytes(StandardCharsets.US_ASCII),true);
-                pairStage="restore_commit";LabVault.restoreFixture(lab,actual.clone(),true);
+                pairStage="restore_partial";
+                File interrupted=new File(dir,LabVault.FILE+".new");
+                require(interrupted.createNewFile(),"partial fixture unavailable");
+                try{require(!LabVault.restorationAvailable(lab),"partial vault allowed");}
+                finally{require(interrupted.delete(),"partial fixture cleanup");}
+                pairStage="restore_native_negative";
+                click(lab,"Restore test wallet");
+                click(lab,"I am restoring a disposable regtest wallet");
+                runOnMainSync(()->{
+                    View root=lab.getWindow().getDecorView();
+                    ((EditText)root.findViewWithTag("restore-address")).setText(expected);
+                    ((EditText)root.findViewWithTag("restore-input")).setText(wrong);
+                    lab.onWindowFocusChanged(false);
+                    require(!text(root,"Verify and restore").isEnabled(),"consent retained after focus loss");
+                    lab.onWindowFocusChanged(true);
+                });
+                require(value(lab,"restore-input").isEmpty()&&value(lab,"restore-address").isEmpty(),"focus retained input");
+                click(lab,"I am restoring a disposable regtest wallet");
+                runOnMainSync(()->{
+                    View root=lab.getWindow().getDecorView();
+                    ((EditText)root.findViewWithTag("restore-address")).setText(expected);
+                    ((EditText)root.findViewWithTag("restore-input")).setText(wrong);
+                });
+                click(lab,"Verify and restore");
+                await(lab,"restore-status","Restore failed. Check the original test address and all 18 words.");
+                restoreRequireEmpty(lab);
+                pairStage="restore_native_commit";
+                click(lab,"Restore test wallet");click(lab,"I am restoring a disposable regtest wallet");
+                runOnMainSync(()->{
+                    View root=lab.getWindow().getDecorView();
+                    ((EditText)root.findViewWithTag("restore-address")).setText(expected);
+                    ((EditText)root.findViewWithTag("restore-input")).setText(new String(actual,StandardCharsets.US_ASCII));
+                });
+                click(lab,"Verify and restore");
+                await(lab,"restore-status","Test wallet restored. Open it to check the address. Balance unverified.");
+                require(value(lab,"restore-input").isEmpty()&&value(lab,"restore-address").isEmpty(),"commit retained input");
+                result.putString("restore_ui","TRIDENT_NATIVE_CANCEL_FOCUS_PARTIAL_MISMATCH_RESTORE_OK");
                 require(record.isFile()&&record.length()==72&&expected.equals(LabVault.verifyRestoreFixture(lab)),"fresh target restore mismatch");
                 byte[] before=Files.readAllBytes(record.toPath());boolean rejected=false;
                 try{LabVault.restoreFixture(lab,actual.clone(),true);}catch(Exception e){rejected=true;}

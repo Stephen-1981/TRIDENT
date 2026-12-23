@@ -1,10 +1,43 @@
-    // CI-only fresh alternate package restores only source fixture bound entropy.
-    static synchronized boolean restorationAvailable(Context c)throws Exception {
-        if(!"org.lionshare.trident.walletrestoretarget".equals(c.getPackageName()))return false;
-        File d=c.getNoBackupFilesDir(),f=new File(d,FILE);
+    // Disposable regtest only. The user supplies a separately retained public address.
+    // The alternate test package additionally has to match both historical snapshots.
+    private static boolean fixtureTarget(Context c){
+        return "org.lionshare.trident.walletrestoretarget".equals(c.getPackageName());
+    }
+    static synchronized boolean restorationAvailable(Context c)throws Exception{
+        if(!fixtureTarget(c)&&!"org.lionshare.trident.walletpilot".equals(c.getPackageName()))return false;
+        File dir=c.getNoBackupFilesDir();
+        for(String name:new String[]{FILE,BACKUP_MARKER,SyncStore.RECORD,SyncStore.PLAN,
+                SyncStore.ATTEMPT,"ci-public-send.json",EnrollmentStore.FILE}){
+            for(String suffix:new String[]{"",".new",".bak"}){
+                if(new File(dir,name+suffix).exists())return false;
+            }
+        }
         KeyStore ks=KeyStore.getInstance("AndroidKeyStore");ks.load(null);
-        return !f.exists()&&!new File(f.getPath()+".bak").exists()&&!new File(f.getPath()+".new").exists()&&!ks.containsAlias(ALIAS)
-            &&!EnrollmentStore.locked(c)&&!new File(d,SyncStore.RECORD).exists()&&!new File(d,SyncStore.PLAN).exists()&&!new File(d,SyncStore.ATTEMPT).exists()&&!new File(d,"ci-public-send.json").exists();
+        return !ks.containsAlias(ALIAS)&&!EnrollmentStore.locked(c);
+    }
+    static synchronized void restorePaper(Context c,byte[] entered,String address,boolean consent)throws Exception{
+        byte[] seed=new byte[24],plain=new byte[PAYLOAD];
+        try{
+            require(consent&&restorationAvailable(c));
+            require(address!=null&&address.length()==3482&&address.startsWith("nolgar1"));
+            byte[] pub=address.getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+            require(WalletLab.nativeValidateTestRecipient(pub));
+            require(WalletLab.nativeRestoreFixtureSeed(entered,pub,seed));
+            require(address.equals(WalletLab.nativeReceiveAddress(seed)));
+            if(fixtureTarget(c))require(address.equals(restoreSnapshots(c,seed)));
+            ByteBuffer raw=ByteBuffer.wrap(plain).order(ByteOrder.LITTLE_ENDIAN);raw.put(seed);derive(raw);
+            require(restorationAvailable(c));
+            SecretKey key=createKey();
+            byte[] encrypted=encrypt(key,plain);
+            AtomicFile f=new AtomicFile(new File(c.getNoBackupFilesDir(),FILE));
+            FileOutputStream stream=f.startWrite();
+            try{stream.write(encrypted);f.finishWrite(stream);}catch(Exception e){f.failWrite(stream);throw e;}
+            byte[] reopened=verifiedSeed(c);
+            try{
+                require(java.security.MessageDigest.isEqual(seed,reopened));
+                require(address.equals(WalletLab.nativeReceiveAddress(reopened)));
+            }finally{Arrays.fill(reopened,(byte)0);}
+        }finally{Arrays.fill(seed,(byte)0);Arrays.fill(plain,(byte)0);Arrays.fill(entered,(byte)0);}
     }
     private static byte[] restoreRead(Context c,String name,long limit)throws Exception{
         require(name.startsWith("ci-restore-"));
@@ -32,18 +65,9 @@
         byte[] seed=verifiedSeed(c);try{return restoreSnapshots(c,seed);}finally{Arrays.fill(seed,(byte)0);}
     }
     static synchronized void restoreFixture(Context c,byte[] entered,boolean consent)throws Exception{
-        byte[] seed=new byte[24],plain=new byte[PAYLOAD];
         try{
-            require(consent&&restorationAvailable(c));
-            byte[] pub=restoreRead(c,"ci-restore-address.txt",4096);
-            require(WalletLab.nativeRestoreFixtureSeed(entered,pub,seed));
-            String address=restoreSnapshots(c,seed);
-            require(restorationAvailable(c));
-            ByteBuffer raw=ByteBuffer.wrap(plain).order(ByteOrder.LITTLE_ENDIAN);raw.put(seed);derive(raw);
-            SecretKey key=createKey();byte[] encrypted=encrypt(key,plain);
-            AtomicFile f=new AtomicFile(new File(c.getNoBackupFilesDir(),FILE));
-            FileOutputStream stream=f.startWrite();
-            try{stream.write(encrypted);f.finishWrite(stream);}catch(Exception e){f.failWrite(stream);throw e;}
-            require(address.equals(verifyRestoreFixture(c)));
-        }finally{Arrays.fill(seed,(byte)0);Arrays.fill(plain,(byte)0);Arrays.fill(entered,(byte)0);}
+            require(fixtureTarget(c));
+            String expected=new String(restoreRead(c,"ci-restore-address.txt",4096),java.nio.charset.StandardCharsets.US_ASCII);
+            restorePaper(c,entered,expected,consent);
+        }finally{Arrays.fill(entered,(byte)0);}
     }

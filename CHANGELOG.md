@@ -2,6 +2,11 @@
 
 [Try the demo](https://stephen-1981.github.io/TRIDENT/) · [Mobile roadmap](docs/MOBILE-PLAN.md) · [How to contribute](CONTRIBUTING.md)
 
+## Unreleased · 0.4.2 native test recovery · 23 December 2026
+
+- Added [offline restoration](docs/REGTEST.md) before first wallet creation in the private Android source. The original disposable address anchors recovery. Opening and restoring are mutually exclusive while the form is active.
+- Added cancellation, interrupted state, focus loss, wrong phrase, protected read-back and reopen checks. Existing vaults stay intact. Physical devices, balance rescan and live settlement remain open. No new APK distributed.
+
 ## Unreleased · 0.4.1 engineering checkpoint · 23 December 2026
 
 - [Verification record](docs/REGTEST.md) · 12/12 Android emulator phases, genuine offline proof admission and 29 regression checks passed. Physical device and live test-network acceptance remain pending.

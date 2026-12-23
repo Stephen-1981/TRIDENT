@@ -10,6 +10,9 @@ for restorephase in fresh_restore fresh_restore_reopen; do
   grep -Fx 'INSTRUMENTATION_CODE: -1' "$fixture/$restorephase.log"
   grep -Fx "INSTRUMENTATION_RESULT: storage_phase=$restorephase" "$fixture/$restorephase.log"
   grep -Fx 'INSTRUMENTATION_RESULT: restore_result=TRIDENT_FRESH_VAULT_ADDRESS_SNAPSHOTS_AND_EXACT_SPEND_OK' "$fixture/$restorephase.log"
+  if [[ "$restorephase" == fresh_restore ]]; then
+    grep -Fx 'INSTRUMENTATION_RESULT: restore_ui=TRIDENT_NATIVE_CANCEL_FOCUS_PARTIAL_MISMATCH_RESTORE_OK' "$fixture/$restorephase.log"
+  fi
   rm "$fixture/$restorephase.log"
 done
 adb shell pm clear --user "$user" "$restorepkg" | grep -Fx Success

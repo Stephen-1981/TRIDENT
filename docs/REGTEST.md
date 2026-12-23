@@ -4,6 +4,17 @@
 
 The public demo remains v0.3.7. The separate developer receipt matcher and CLI probe cannot be reached by the website. No production wallet, live event feed or signing is enabled.
 
+## 0.4.2 · native offline recovery · private source
+
+The new native wallet offers **Restore test wallet** on a blank installation after checking local storage. **Open test wallet** creates a new identity there. Preserve the original device. Use an empty, separate test installation for restoration. The older handover APK has no restore control.
+
+1. From the original disposable test wallet, retain its complete regtest receive address privately and record its 18 test words on paper. A public address can still link activity. Do not send either to the project or paste recovery words into any app.
+2. On the blank target choose Restore test wallet before opening. Supply the original address, confirm disposable use and manually enter the 18 lowercase words in order with single spaces. The form clears on lost focus. Use a trusted keyboard. Never use an existing real wallet.
+3. **Verify and restore** runs the native self-test, validates the regtest address, checks the canonical phrase against that address, checks the empty vault again, encrypts locally and reopens the saved record. Confirm the same address on both screens privately. The balance remains unknown until independently verified.
+4. An incorrect entry must leave the target empty. If a key, vault, partial file or dependent state already exists, stop. Never remove it to force recovery. Key creation and file commit are separate operations. A crash can leave a key without its record. Safe resolution of partial states remains open.
+
+The native form uses the same regtest derivation as the earlier CI sandbox. The alternate package additionally checks historical snapshots. No snapshots, payment history, balance, pairing or transaction status are imported by the owner form. A valid phrase has no inherent network label. A matching test address is a consistency check, not proof that a phrase has never been used elsewhere. Keep this experiment strictly disposable.
+
 ## Checkpoint 0.4.1 · private engineering evidence · 23 December 2026
 
 - [Integrated owner run 51298927449](https://github.com/Stephen-1981/TRIDENT/actions/runs/51298927449) passed all 12 emulator phases at `db2cabb`. The manual-entry driver rejected incorrect words, verified the correct disposable backup, checked focus redaction and confirmed the 0.09 test NPT payment. The host validated mock-regtest heights 2 and 3. The separate CI target restored and reopened the historical wallet. Programmatic text entry and a focus callback still require a real handset follow-up.
