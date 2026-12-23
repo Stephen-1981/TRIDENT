@@ -9,8 +9,13 @@
 - Protected Android genuine proof collection passed CI 51240665567: complete real local proof verification using the protected wallet (offline, approximately 84 seconds for the complete reviewed UI phase); no proof/transaction bytes or wallet witness exported. Separate public-only verification passed CI 51249772522: the reviewed public RPC transaction was serialized, transferred byte-for-byte to an independent Android shell process denied access to the vault, and strictly verified. Altered fee, substituted genuine proof and omitted lock proof rejected; the public recursive VM halted after 1,373,198 cycles and rejected the wrong kernel. No genuine recursive STARK or network broadcast.
 - Private pairing envelope validation passed 31 cross-language checks (CI 51237402171); explicit encrypted immutable enrollment and pinned HTTPS test payment passed all 13 phases (CI 51244596103), including post-cursor replacement and tamper rejection, exact two-node 0.09 test NPT, no duplicate, and wrong TLS certificate rejection. OS file picker and owner-operated host lifecycle still require verification.
 - Combined recovery and pairing wallet CI 51253735094 passed 14 Android phases: same encrypted vault and address, backup copy/paste and reopening, prior exact 0.09 test NPT payment, tamper and pinned HTTPS tests. Owner-host lifecycle, system file picker and physical device validation remain separate gates.
-- Owner loopback-only lifecycle prototype staged: two isolated nodes, one immutable queue entry, frozen final checkpoint, bounded relay and supervised cleanup. Not deployed; real Android/host lifecycle awaiting CI.
+- Owner loopback-only lifecycle CI 51263277365 passed all eight Android emulator phases, including exact 0.09 test NPT two-node receipt, frozen final checkpoint, immutable queue/idempotent duplicate checks, tamper rejection, and supervised shutdown/cleanup. Not deployed; physical host/USB and real system picker remain unverified.
 - No real funds or mainnet activity.
+
+## Consolidation decision (23 December 2026)
+The approved TRIDENT Work chat v0.3.7 interface is the immutable visual reference. The committed `outputs/Trident-Voyage.html` remains byte-identical to the approved version (blob `675c7930a2aa21c8d5df950e566facb1d1106ac7`); preserve Home, Pay, Mine, Profile, artwork, voyage progression and Share My Voyage. Connect verified native capabilities to the existing experience, with native recovery/approved sensitive surfaces and no WebView access to secrets. No alternate redesign.
+
+Consolidate tested wallet capabilities into a single owner pilot and dependency-scoped beta workflow. Keep historical experiment workflows available for focused regression when relevant; avoid full rebuilds on unrelated edits. Prioritise owner pilot recovery, actual file picker, expiry checks, interruption/restart, then canonical chain verification and genuine send; no duplicate product planning or public release.
 
 ## Beta architecture
 

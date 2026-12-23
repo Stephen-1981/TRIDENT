@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['sync-lab/**', '.github/workflows/sync-lab.yml']
+    paths: ['sync-lab/protocol.cjs', 'sync-lab/protocol.test.cjs', 'sync-lab/loopback.cjs', 'sync-lab/java-interop.test.cjs', 'sync-lab/android/**', '.github/workflows/sync-lab.yml']
 permissions:
   contents: read
 jobs:
