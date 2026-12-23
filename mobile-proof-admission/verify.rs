@@ -19,6 +19,7 @@ fn read<T:serde::de::DeserializeOwned>(base:&Path,name:&str,id:u64)->T{
  assert!(e.jsonrpc=="2.0"&&e.id==id);e.result
 }
 async fn gate(public:&Path,base:&Path){
+ eprintln!("TRIDENT_ADMISSION_STAGE_PUBLIC_WIRE");
  let raw=bytes(public);
  let rpc:RpcTransaction=serde_json::from_slice(&raw).expect("typed public transaction");
  assert_eq!(serde_json::to_vec(&rpc).expect("canonical public wire"),raw);
@@ -26,6 +27,7 @@ async fn gate(public:&Path,base:&Path){
  let reg=Network::RegTest;
  let strict=Network::Testnet(1);
  assert!(reg.use_mock_proof()&&!strict.use_mock_proof()&&!strict.allows_mock_pow());
+ eprintln!("TRIDENT_ADMISSION_STAGE_CHECKPOINT");
  let cp:Checkpoint=serde_json::from_slice(&bytes(&base.join("checkpoint-2.json"))).expect("public checkpoint");
  assert!(cp.network=="regtest"&&cp.height==2);
  let wallet:GetBlocksResponse=read(base,"blocks-2.json",73);
@@ -45,9 +47,11 @@ async fn gate(public:&Path,base:&Path){
    assert!(block.has_proof_of_work(reg,parent.header()));
    parent=block;
  }
+ eprintln!("TRIDENT_ADMISSION_STAGE_CONSENSUS");
  let consensus=ConsensusRuleSet::infer_from(reg,parent.header().height);
  assert_eq!(consensus,ConsensusRuleSet::infer_from(strict,parent.header().height));
  assert_eq!(consensus,ConsensusRuleSet::infer_from(strict,parent.header().height.next()));
+ eprintln!("TRIDENT_ADMISSION_STAGE_ACCUMULATOR");
  let recent=RecentMutatorSets::new(&parent);
  assert_eq!(recent.tip_mutator_set_hash(),tx.kernel.mutator_set_hash);
  let status=Some(parent.header().pow.lustration_status().expect("canonical fixture lustration status"));
@@ -57,11 +61,13 @@ async fn gate(public:&Path,base:&Path){
  assert_eq!(pc.num_proofs(),6);
  assert!([&pc.removal_records_integrity,&pc.collect_lock_scripts,&pc.kernel_to_outputs,&pc.collect_type_scripts]
     .into_iter().chain(pc.lock_scripts_halt.iter()).chain(pc.type_scripts_halt.iter()).all(|p|p.is_standard()&&!p.is_mock()));
+ eprintln!("TRIDENT_ADMISSION_STAGE_STRICT_POLICY");
  let now=Timestamp::now();
  // No claims preloaded, no test helper or user key. Production admission routine,
  // strict proof network policy, synthetic/regtest state, no actual testnet chain.
  admissible((&tx).into(),&recent,status,false,now,strict,consensus).await.expect("strict public admission");
  println!("TRIDENT_GENUINE_PUBLIC_COLLECTION_STRICT_ADMISSION_OK");
+ eprintln!("TRIDENT_ADMISSION_STAGE_NEGATIVE_POLICIES");
  let mut mixed=pc.clone();mixed.collect_lock_scripts=Proof::valid_mock();
  let mock=Transaction{kernel:tx.kernel.clone(),proof:TransactionProof::ProofCollection(mixed)};
  assert_eq!(admissible((&mock).into(),&recent,status,false,now,strict,consensus).await,Err(TxAdmissionError::Invalid));

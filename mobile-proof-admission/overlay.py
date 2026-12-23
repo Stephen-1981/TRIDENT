@@ -40,6 +40,24 @@ s=s.replace(needle,"""  stage='export full native disposable blocks';
   console.log('TRIDENT_PROTECTED_PROOF_FIXTURE_READY');""")
 p.write_text(s)
 p=mobile/"check.sh";s=p.read_text()
+# Android reports boot_completed before the phone service is always registered.
+# Gate the same network-isolation operations on a bounded service-readiness wait.
+boot='adb shell cmd connectivity airplane-mode enable\nadb shell svc wifi disable\nadb shell svc data disable'
+assert s.count(boot)==1
+s=s.replace(boot,'''ready=0
+for i in {1..30}; do
+  kill -0 "$pid"
+  if adb shell service check phone | grep -Fq 'Service phone: found' && adb shell service check connectivity | grep -Fq 'Service connectivity: found'; then
+    ready=1
+    break
+  fi
+  sleep 2
+done
+test "$ready" = 1
+echo TRIDENT_ADMISSION_ANDROID_SERVICES_READY
+adb shell cmd connectivity airplane-mode enable
+adb shell svc wifi disable
+adb shell svc data disable''')
 awake='adb shell pm list instrumentation | grep -F "$runner"'
 assert s.count(awake)==1
 s=s.replace(awake,awake+'''
