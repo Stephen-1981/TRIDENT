@@ -1,0 +1,11 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path');
+const {encode,fingerprint}=require('../enrollment/envelope.cjs');
+const root=process.argv[2];
+if(!root||!path.basename(root).startsWith('trident-device-send-'))throw Error('disposable fixture required');
+const pair=JSON.parse(fs.readFileSync(path.join(root,'pair.json'),'utf8'));
+if(pair.network!=='regtest')throw Error('not regtest');
+const raw=encode({host:'127.0.0.1',expiresMs:Date.now()+3600000,first:pair.first,recipient:pair.recipient,signingKey:Buffer.from(pair.key,'base64'),tlsCert:Buffer.from(pair.tlsCert,'base64'),submitToken:Buffer.from(pair.submitToken,'hex')});
+fs.writeFileSync(path.join(root,'pair.envelope'),raw,{mode:0o600,flag:'wx'});
+fs.writeFileSync(path.join(root,'pair.fingerprint'),fingerprint(raw),{mode:0o600,flag:'wx'});
+console.log('TRIDENT_PRIVATE_ENROLLMENT_FIXTURE_READY');
