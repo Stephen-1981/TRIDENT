@@ -126,3 +126,9 @@ The [mobile implementation](https://github.com/zeokin/npt-mobile-wallet/blob/b97
 2. Compare the node, chain, wallet, archival and utxoindex calls used by the mobile client against the pinned node. Check request types, response decoding, proof acceptance and data visible to the node.
 3. Demonstrate create, restore, sync and the two-wallet receipt test above. Measure proof latency, peak memory and interrupted sends before committing to embedded signing.
 4. Keep collectibles local until a distinct native test proves unique issuance, transfer and current ownership. [Type scripts](https://docs.neptune.cash/consensus/utxo.html) describe state transitions. They alone do not establish mobile NFT support. Verify that transferring a badge moves its perk once while the earned rank stays with the original user.
+
+## 0.4.4 · private wallet setup evidence
+
+[Android run 51416424033](https://github.com/Stephen-1981/TRIDENT/actions/runs/51416424033) passed all 12 emulator phases at 5f67d5c, including shell navigation, create, backup reopen, enrollment, isolated payment, tamper handling, fresh restore and reopen. [Web and evidence checks](https://github.com/Stephen-1981/TRIDENT/actions/runs/51416423849) passed. The earlier [Profile navigation failure](https://github.com/Stephen-1981/TRIDENT/actions/runs/51412205835) prompted a stable-bounds wait before a single tap. Confirm that route on physical phones.
+
+Verified private APK SHA-256 `511b0f8ef2f4ebf678e4a56592a628b5fbb3ade8172a3227af0c5e868830fc9f`. Side-by-side debug build only. Device checks, public network validation and production recovery remain open. See [setup checklist](MOBILE-PLAN.md#private-044-wallet-setup).
