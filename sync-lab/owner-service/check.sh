@@ -1,0 +1,150 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+image="system-images;android-35;google_apis;x86_64"
+sdkmanager "emulator" "$image" > /tmp/trident-sync-sdk.log
+export ANDROID_USER_HOME="$HOME/.android"
+export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+mkdir -p "$ANDROID_AVD_HOME"
+echo no | avdmanager create avd -n trident-sync -k "$image" -d pixel_5 -p "$ANDROID_AVD_HOME/trident-sync.avd"
+printf 'avd.ini.encoding=UTF-8\npath=%s/trident-sync.avd\ntarget=android-35\n' "$ANDROID_AVD_HOME" > "$ANDROID_AVD_HOME/trident-sync.ini"
+sudo chown "$(whoami)" /dev/kvm
+emulator -avd trident-sync -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader > /tmp/trident-sync-emulator.log 2>&1 &
+pid=$!
+fixture="$(mktemp -d /tmp/trident-device-send-XXXXXXXX)"
+sessionpid=""
+ownerlog="$(mktemp /tmp/trident-owner-log-XXXXXXXX)"
+cleanup(){
+    local rc=$?
+    if [[ "$rc" != 0 ]]; then grep -E "^TRIDENT_(OWNER_|INTEGRATED_SYNC_INDEPENDENT_NODE_BYTES_HEIGHT_|ANDROID_SEND_EXACT_RECIPIENT_MEMPOOL|ANDROID_ORIGINATED_REGTEST_SEND_CONFIRMED_0_09000000)|^Device confirmation (observation|node [ab] log category|node [ab]):|^Mobile regtest fixture stopped at (confirm Android-created transaction|fund sender|independent peer readiness|await public Android-generated transaction)" "$ownerlog" || true; fi
+    adb reverse --remove tcp:19473 >/dev/null 2>&1 || true
+    if [[ -n "$sessionpid" ]]; then kill "$sessionpid" 2>/dev/null || true; wait "$sessionpid" 2>/dev/null || true; fi
+    rm -f "$ownerlog"
+    kill "$pid" 2>/dev/null || true
+    rm -rf "$fixture"
+}
+trap cleanup EXIT
+for i in {1..100}; do
+    kill -0 "$pid"
+    if [[ $(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r') == 1 ]]; then break; fi
+    sleep 2
+done
+test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
+adb shell cmd connectivity airplane-mode enable
+adb shell svc wifi disable
+adb shell svc data disable
+test "$(adb shell settings get global airplane_mode_on | tr -d '\r')" = 1
+adb shell input keyevent 82
+adb shell wm dismiss-keyguard
+package=org.lionshare.trident.walletowner
+user="$(adb shell am get-current-user | tr -d '\r')"
+[[ "$user" =~ ^[0-9]+$ ]]
+adb install --user "$user" mobile-native/out/TRIDENT-Wallet-Lab.apk
+adb install --user "$user" mobile-native/out/TRIDENT-Wallet-Lab-Test.apk
+installed="$(adb shell pm path --user "$user" "$package" | tr -d '\r')"
+[[ "$installed" == package:* && "$installed" != *$'\n'* ]]
+# A transient emulator/adbd transfer interruption must not skip exact-byte verification.
+verified=false
+for attempt in 1 2 3; do
+    rm -f "$fixture/installed.apk"
+    if timeout 60 adb pull "${installed#package:}" "$fixture/installed.apk" &&
+       cmp -s mobile-native/out/TRIDENT-Wallet-Lab.apk "$fixture/installed.apk"; then
+        verified=true
+        break
+    fi
+    echo "TRIDENT_SYNC_APK_PULL_RETRY_$attempt"
+    sleep 2
+done
+if [[ "$verified" != true ]]; then
+    echo TRIDENT_SYNC_INSTALLED_APK_BYTES_NOT_VERIFIED
+    exit 1
+fi
+rm "$fixture/installed.apk"
+echo TRIDENT_SYNC_INSTALLED_APK_BYTES_MATCH
+runner="$package.test/org.lionshare.trident.walletlab.WalletLabInstrumentation"
+adb shell pm list instrumentation | grep -F "$runner"
+phase(){
+    local name="$1" expected="$2" sendstate="$3"
+    adb shell am force-stop --user "$user" "$package"
+    timeout 90 adb shell am instrument --user "$user" -w -r -e storage_phase "$name" "$runner" | tr -d '\r' | tee "$fixture/instrument-$name.log"
+    grep -Fx 'INSTRUMENTATION_CODE: -1' "$fixture/instrument-$name.log"
+    grep -Fx 'INSTRUMENTATION_RESULT: sync_result=TRIDENT_ANDROID_PRIVATE_ENROLLMENT_PHASE_OK' "$fixture/instrument-$name.log"
+    grep -Fx "INSTRUMENTATION_RESULT: storage_phase=$name" "$fixture/instrument-$name.log"
+    grep -Fx "INSTRUMENTATION_RESULT: receipt_state=$expected" "$fixture/instrument-$name.log"
+    if [[ "$sendstate" != none ]]; then grep -Fx "INSTRUMENTATION_RESULT: send_state=$sendstate" "$fixture/instrument-$name.log"; fi
+    if [[ "$name" == enroll ]]; then grep -Fx 'INSTRUMENTATION_RESULT: enrollment_state=TRIDENT_ANDROID_EXPLICIT_PAIRING_CONFIRMED' "$fixture/instrument-$name.log"; fi
+    if [[ "$name" == send_spent_reopen ]]; then grep -Fx "INSTRUMENTATION_RESULT: enrollment_state=TRIDENT_ANDROID_PAIRED_CURSOR_REPLACEMENT_REJECTED" "$fixture/instrument-$name.log"; fi
+    if [[ "$name" == send_pair_tamper ]]; then grep -Fx 'INSTRUMENTATION_RESULT: enrollment_state=TRIDENT_ANDROID_PAIRING_TAMPER_REJECTED' "$fixture/instrument-$name.log"; fi
+    # Keep log outside the fixture before starting the isolated node harness.
+    rm "$fixture/instrument-$name.log"
+}
+phase create unavailable none
+adb exec-out run-as "$package" cat no_backup/ci-public-address.txt > "$fixture/public-address.txt"
+test -s "$fixture/public-address.txt"
+# Use the same supervisor as the local owner (not a staged CI relay).
+bash sync-lab/owner-service/session-runner.sh "$fixture" > "$ownerlog" 2>&1 &
+sessionpid=$!
+wait_file(){
+    local name="$1" count="$2"
+    for ((i=0;i<count;i++)); do
+        [[ ! -s "$fixture/$name" ]] || return
+        kill -0 "$sessionpid"
+        sleep 1
+    done
+    test -s "$fixture/$name"
+}
+wait_file pair.envelope 450
+wait_file pair.fingerprint 20
+# Exact offline enrollment fixture bytes are injected via instrument-only
+# path; the real UI validates candidate, wrong fingerprint, cancellation,
+# explicit consent and immutable encrypted store. Real document picker and
+# USB host transfer remain physical-device gates.
+adb shell "run-as $package sh -c 'umask 077; cat > no_backup/ci-enrollment-input'" < "$fixture/pair.envelope"
+adb shell "run-as $package sh -c 'umask 077; cat > no_backup/ci-enrollment-fingerprint'" < "$fixture/pair.fingerprint"
+adb reverse tcp:19473 tcp:19473
+adb reverse --list | grep -F 'tcp:19473 tcp:19473'
+phase enroll unavailable none
+! grep -q '^TRIDENT_OWNER_CHECKPOINT_' "$ownerlog"
+node sync-lab/owner-service/probe.cjs "$fixture" unauthorized
+test ! -e "$fixture/transaction.json"
+phase send_review exact_0.1 consented_prepared
+test ! -e "$fixture/transaction.json"
+phase send_submit exact_0.1 submitted_once
+test -s "$fixture/transaction.json"
+# The worker may advance immediately; unlike staged CI, do not assume
+# pending checkpoint height 2 after submission. Verify actual final state.
+node sync-lab/owner-service/probe.cjs "$fixture" duplicate
+node sync-lab/owner-service/probe.cjs "$fixture" different
+wait_file session.frozen 420
+test -s "$fixture/checkpoint-3.json"
+grep -Fx TRIDENT_INTEGRATED_SYNC_INDEPENDENT_NODE_BYTES_HEIGHT_2 "$ownerlog"
+grep -Fx TRIDENT_INTEGRATED_SYNC_INDEPENDENT_NODE_BYTES_HEIGHT_3 "$ownerlog"
+grep -Fx TRIDENT_ANDROID_SEND_EXACT_RECIPIENT_MEMPOOL "$ownerlog"
+grep -Fx TRIDENT_ANDROID_ORIGINATED_REGTEST_SEND_CONFIRMED_0_09000000 "$ownerlog"
+grep -Fx TRIDENT_OWNER_WORKER_FINISHED_FROZEN "$ownerlog"
+phase send_spent exact_0 spent_no_repeat
+adb shell "run-as $package sh -c 'umask 077; cat > no_backup/ci-enrollment-input'" < "$fixture/pair.envelope"
+adb shell "run-as $package sh -c 'umask 077; cat > no_backup/ci-enrollment-fingerprint'" < "$fixture/pair.fingerprint"
+phase send_spent_reopen exact_0 spent_no_repeat
+phase send_pair_tamper unavailable pending_no_repeat
+phase send_restore exact_0 spent_no_repeat
+node sync-lab/owner-service/probe.cjs "$fixture" duplicate
+test "$(grep -Fc 'TRIDENT_OWNER_SUBMIT_QUEUED_ONCE' "$ownerlog")" = 1
+test "$(grep -Fc 'TRIDENT_OWNER_SUBMIT_DUPLICATE' "$ownerlog")" = 2
+test "$(grep -Fc 'TRIDENT_OWNER_SUBMIT_UNAUTHORIZED' "$ownerlog")" = 1
+test "$(grep -Fc 'TRIDENT_OWNER_CHECKPOINT_2_PRIOR_0' "$ownerlog")" = 1
+test "$(grep -Fc 'TRIDENT_OWNER_CHECKPOINT_2_PRIOR_2' "$ownerlog")" = 3
+test "$(grep -Fc 'TRIDENT_OWNER_CHECKPOINT_3_PRIOR_2' "$ownerlog")" = 1
+test "$(grep -Fc 'TRIDENT_OWNER_CHECKPOINT_3_PRIOR_3' "$ownerlog")" = 2
+adb shell pm clear --user "$user" "$package" | grep -Fx Success
+# Normal owner Ctrl+C/TERM-style stop: supervisor must close relay and delete
+# session fixture. The worker already exited successfully (PID namespace).
+kill -TERM "$sessionpid"
+wait "$sessionpid"; sessionpid=""
+grep -Fx TRIDENT_OWNER_SESSION_DISPOSED "$ownerlog"
+test ! -e "$fixture"
+adb reverse --remove tcp:19473
+! adb reverse --list | grep -Fq 'tcp:19473 tcp:19473'
+node -e 'const s=require("node:net").connect(19473,"127.0.0.1");s.setTimeout(2000);s.on("connect",()=>{s.destroy();process.exitCode=1});s.on("timeout",()=>{s.destroy();process.exitCode=1});s.on("error",e=>{if(e.code!=="ECONNREFUSED")process.exitCode=1})'
+echo TRIDENT_ANDROID_OWNER_PRIVATE_LIFECYCLE_OK
