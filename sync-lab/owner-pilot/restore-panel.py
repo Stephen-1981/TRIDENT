@@ -95,3 +95,27 @@ change('click(lab,"Cancel restore");\n                require(LabVault', '''runO
                 click(lab,"Cancel restore");
                 require(LabVault''')
 path.write_text(s)
+
+# A WebView can publish accessibility bounds while a tab transition is
+# still moving. Require a stable target before injecting a single real tap.
+change('''        android.view.accessibility.AccessibilityNodeInfo n=null;
+        for(int i=0;i<100;i++){
+            android.view.accessibility.AccessibilityNodeInfo root=ui.getRootInActiveWindow();
+            if(root!=null&&getTargetContext().getPackageName().contentEquals(root.getPackageName()))n=pilotFind(root,label,prefix,0);
+            if(n!=null)break;SystemClock.sleep(100);
+        }
+        require(n!=null,"approved visible control not found");
+        android.graphics.Rect r=new android.graphics.Rect();n.getBoundsInScreen(r);''','''        android.graphics.Rect r=new android.graphics.Rect();
+        int stable=0;
+        for(int i=0;i<100;i++){
+            SystemClock.sleep(100);
+            android.view.accessibility.AccessibilityNodeInfo root=ui.getRootInActiveWindow();
+            android.view.accessibility.AccessibilityNodeInfo n=root!=null&&getTargetContext().getPackageName().contentEquals(root.getPackageName())?pilotFind(root,label,prefix,0):null;
+            if(n==null||!n.refresh()||!n.isVisibleToUser()||!n.isEnabled()){stable=0;continue;}
+            android.graphics.Rect next=new android.graphics.Rect();n.getBoundsInScreen(next);
+            stable=next.equals(r)&&!next.isEmpty()?stable+1:0;
+            r.set(next);
+            if(stable>=4)break;
+        }
+        require(stable>=4,"approved control did not settle");''')
+path.write_text(s)
