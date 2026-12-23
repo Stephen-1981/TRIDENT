@@ -4,6 +4,8 @@
 
 ## Unreleased · 0.4.2 native test recovery · 23 December 2026
 
+- Private installation uses `org.lionshare.trident.walletpilot042` (version code 42). The old pilot remains separate. Keep any existing test data intact. The test build uses an ephemeral signing identity and disposable regtest wallets only.
+
 - [Android run 51310956910](https://github.com/Stephen-1981/TRIDENT/actions/runs/51310956910) passed all 12 phases including the native recovery form in a second emulator sandbox and isolated payment. All 29 local regression checks passed before the CI driver adjustments.
 - Added [offline restoration](docs/REGTEST.md) before first wallet creation in the private Android source. The original disposable address anchors recovery. Opening and restoring are mutually exclusive while the form is active.
 - Added cancellation, interrupted state, focus loss, wrong phrase, protected read-back and reopen checks. Existing vaults stay intact. Physical devices, balance rescan and live settlement remain open. No new APK distributed.

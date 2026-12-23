@@ -53,3 +53,23 @@ runpy.run_path(str(root/"sync-lab"/"pilot-restore"/"overlay.py"))
 runpy.run_path(str(root/"sync-lab"/"owner-pilot"/"paper.py"))
 runpy.run_path(str(root/"sync-lab"/"owner-pilot"/"restore-panel.py"))
 print("TRIDENT_DISPOSABLE_OWNER_PILOT_PICKER_EXPIRY_VARIANT_GENERATED")
+
+# This private checkpoint uses a distinct app ID to preserve previous test
+# vaults across changes of ephemeral CI signing certificates. Keep the JNI
+# package unchanged. Generate both app and instrumentation from the same ID.
+old_id = "org.lionshare.trident.walletpilot"
+new_id = "org.lionshare.trident.walletpilot042"
+for path in (mobile/"build.gradle", mobile/"verify-package.py", mobile/"build-apk.sh",
+             mobile/"LabVault.java", root/"sync-lab"/"owner-pilot"/"check.sh"):
+    text = path.read_text()
+    assert old_id in text and new_id not in text
+    path.write_text(text.replace(old_id, new_id))
+p = mobile/"build.gradle"
+text = p.read_text()
+assert "versionCode 7" in text and "versionName '0.4-sync-lab.7'" in text
+p.write_text(text.replace("versionCode 7","versionCode 42").replace("versionName '0.4-sync-lab.7'","versionName '0.4.2'"))
+p = mobile/"AndroidManifest.xml"
+text = p.read_text()
+assert text.count("TRIDENT Private Owner Pilot")==1
+p.write_text(text.replace("TRIDENT Private Owner Pilot","TRIDENT 0.4.2"))
+print("TRIDENT_PRIVATE_042_SIDE_BY_SIDE_PACKAGE_READY")
