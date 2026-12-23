@@ -6,6 +6,8 @@ The public demo remains v0.3.7. The separate developer receipt matcher and CLI p
 
 ## 0.4.3 · private clipboard controls
 
+[Run 51387171324](https://github.com/Stephen-1981/TRIDENT/actions/runs/51387171324) passed all 12 emulator phases including sensitive metadata, backup paste, clearing an owned clip, preserving replacement text and restoring via paste. The exact private APK matched the CI digest. Physical clipboard history and timing on Samsung remain unverified.
+
 After selecting the disposable-wallet checkbox, show and copy the test words, then hide them. Choose Paste test recovery words to fill the masked entry and verify separately. For a blank installation, transfer the original regtest address first. Select disposable restore, use Paste recovery words and explicitly verify. The older 0.4.2 APK requires manual entry.
 
 Only paste on request. Reject non-text, multi-item, linked or malformed input. A pasted phrase must still pass the wallet checks. The app marks its own copy as sensitive and attempts to remove it after paste or 60 seconds while foregrounded. Background access, process death, keyboard history and synced clipboards prevent guaranteed removal. Use disposable test words only.
