@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""Combined owner lifecycle, secure backup and actual Android picker. Never publish this APK."""
+from pathlib import Path
+import runpy
+root=Path(__file__).resolve().parents[2]
+mobile=root/"mobile-native"
+runpy.run_path(str(root/"sync-lab"/"wallet-beta"/"overlay.py"))
+for name in ("build.gradle","verify-package.py","build-apk.sh"):
+    p=mobile/name
+    text=p.read_text()
+    assert "org.lionshare.trident.walletbeta" in text
+    p.write_text(text.replace("org.lionshare.trident.walletbeta","org.lionshare.trident.walletpilot"))
+p=mobile/"AndroidManifest.xml";s=p.read_text()
+assert s.count("TRIDENT Private Test Wallet")==1
+p.write_text(s.replace("TRIDENT Private Test Wallet","TRIDENT Private Owner Pilot"))
+p=mobile/"device-send.cjs";s=p.read_text()
+for old,new in [
+    ('i<240&&!fs.existsSync(file)','i<900&&!fs.existsSync(file)'),
+    ("fs.mkdtempSync(path.join(os.tmpdir(),'trident-mobile-regtest-'))","fs.mkdtempSync(path.join(destination,'trident-mobile-regtest-'))")
+]:
+    assert s.count(old)==1
+    s=s.replace(old,new)
+published="    fs.renameSync(path.join(destination,'checkpoint-'+height+'.tmp'),path.join(destination,'checkpoint-'+height+'.json'));"
+assert s.count(published)==1
+s=s.replace(published,published+"\n    console.log('TRIDENT_OWNER_CHECKPOINT_PUBLISHED_HEIGHT_'+height);")
+p.write_text(s)
+# Replace only generated enroll method, preserving the integrated backup helpers.
+p=mobile/"WalletLabInstrumentation.java";s=p.read_text()
+needle='    private void verifyEnrollment(Activity lab,File cursor)throws Exception{'
+assert s.count(needle)==1
+start=s.index(needle)
+# The verified baseline method contains no braces in quoted strings.
+brace=s.index("{",start);depth=0;end=None
+for i in range(brace,len(s)):
+    if s[i]=="{":depth+=1
+    elif s[i]=="}":
+        depth-=1
+        if depth==0:
+            end=i+1;break
+assert end is not None
+old=s[start:end]
+assert "pairPreview(lab,raw)" in old and "pairing reopen failed" in old
+helper=(root/"sync-lab"/"owner-pilot"/"picker-instrumentation.java").read_text().rstrip()
+s=s[:start]+helper+s[end:]
+old='if("enroll".equals(phaseName)){verifyEnrollment(lab,cursor);result.putString("enrollment_state","TRIDENT_ANDROID_EXPLICIT_PAIRING_CONFIRMED");}'
+new='if("enroll".equals(phaseName)){verifyEnrollment(lab,cursor);result.putString("enrollment_state","TRIDENT_ANDROID_EXPLICIT_PAIRING_CONFIRMED");result.putString("picker_result","TRIDENT_ANDROID_REAL_DOCUMENT_PICKER_OK");}'
+assert s.count(old)==1
+p.write_text(s.replace(old,new))
+runpy.run_path(str(root/"sync-lab"/"pairing-expiry"/"overlay.py"))
+print("TRIDENT_DISPOSABLE_OWNER_PILOT_PICKER_EXPIRY_VARIANT_GENERATED")
