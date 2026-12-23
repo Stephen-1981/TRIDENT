@@ -48,8 +48,10 @@ async fn verify(raw:Vec<u8>){
     assert!([&pc.removal_records_integrity,&pc.collect_lock_scripts,&pc.kernel_to_outputs,&pc.collect_type_scripts]
         .into_iter().chain(pc.lock_scripts_halt.iter()).chain(pc.type_scripts_halt.iter()).all(|p|p.is_standard()&&!p.is_mock()));
     assert!(tx.is_valid(strict,consensus).await);
-    let mut wrong_kernel=tx.kernel.clone();
-    wrong_kernel.fee=NativeCurrencyAmount::coins_from_str("0.02000000").expect("altered fee");
+    let wrong_kernel=neptune_consensus::transaction::transaction_kernel::TransactionKernelModifier::default()
+        .fee(NativeCurrencyAmount::coins_from_str("0.02000000").expect("altered fee"))
+        .clone_modify(&tx.kernel);
+    assert_ne!(wrong_kernel.fee,tx.kernel.fee);
     let wrong=Transaction{kernel:wrong_kernel,proof:tx.proof.clone()};
     assert!(!wrong.is_valid(strict,consensus).await);
     let mut wrong_proof=pc.clone();
