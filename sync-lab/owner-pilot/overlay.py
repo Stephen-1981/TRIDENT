@@ -48,4 +48,6 @@ assert s.count(old)==1
 p.write_text(s.replace(old,new))
 runpy.run_path(str(root/"sync-lab"/"pairing-expiry"/"overlay.py"))
 runpy.run_path(str(root/"sync-lab"/"owner-ui"/"append.py"))
+runpy.run_path(str(root/"sync-lab"/"owner-ui"/"native-style.py"))
+runpy.run_path(str(root/"sync-lab"/"pilot-restore"/"overlay.py"))
 print("TRIDENT_DISPOSABLE_OWNER_PILOT_PICKER_EXPIRY_VARIANT_GENERATED")

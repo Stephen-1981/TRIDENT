@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['sync-lab/owner-pilot/**', 'sync-lab/pairing-expiry/**', 'sync-lab/owner-ui/**', '.github/workflows/mobile-owner-pilot.yml']
+    paths: ['sync-lab/owner-pilot/**', 'sync-lab/pairing-expiry/**', 'sync-lab/owner-ui/**', 'sync-lab/pilot-restore/**', '.github/workflows/mobile-owner-pilot.yml']
 permissions:
   contents: read
 jobs:
@@ -65,7 +65,7 @@ jobs:
         run: python3 sync-lab/owner-pilot/overlay.py
       - name: Build disposable integrated Android APK (x86_64 and ARM64)
         run: bash mobile-native/build-apk.sh
-      - name: Verify approved shell, same-vault recovery, real picker, exact payment and cleanup
+      - name: Verify approved shell, fresh-vault recovery, real picker, exact payment and cleanup
         run: bash sync-lab/owner-pilot/check.sh
       - name: Preserve public-shell screenshots for owner demo
         uses: actions/upload-artifact@v4
