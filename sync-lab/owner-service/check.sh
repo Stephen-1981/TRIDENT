@@ -17,9 +17,9 @@ sessionpid=""
 ownerlog="$(mktemp /tmp/trident-owner-log-XXXXXXXX)"
 cleanup(){
     local rc=$?
-    if [[ "$rc" != 0 ]]; then grep -E "^TRIDENT_(OWNER_|INTEGRATED_SYNC_INDEPENDENT_NODE_BYTES_HEIGHT_|ANDROID_SEND_EXACT_RECIPIENT_MEMPOOL|ANDROID_ORIGINATED_REGTEST_SEND_CONFIRMED_0_09000000)|^Device confirmation (observation|node [ab] log category|node [ab]):|^Mobile regtest fixture stopped at (confirm Android-created transaction|fund sender|independent peer readiness|await public Android-generated transaction)" "$ownerlog" || true; fi
     adb reverse --remove tcp:19473 >/dev/null 2>&1 || true
     if [[ -n "$sessionpid" ]]; then kill "$sessionpid" 2>/dev/null || true; wait "$sessionpid" 2>/dev/null || true; fi
+    if [[ "$rc" != 0 ]]; then grep -E "^TRIDENT_(OWNER_|INTEGRATED_SYNC_INDEPENDENT_NODE_BYTES_HEIGHT_|ANDROID_SEND_EXACT_RECIPIENT_MEMPOOL|ANDROID_ORIGINATED_REGTEST_SEND_CONFIRMED_0_09000000)|^Device confirmation (observation|node [ab] log category|node [ab]):|^Mobile regtest fixture stopped at (confirm Android-created transaction|fund sender|independent peer readiness|await public Android-generated transaction|export canonical wallet blocks at [23])" "$ownerlog" || true; fi
     rm -f "$ownerlog"
     kill "$pid" 2>/dev/null || true
     rm -rf "$fixture"
@@ -89,7 +89,7 @@ wait_file(){
     local name="$1" count="$2"
     for ((i=0;i<count;i++)); do
         [[ ! -s "$fixture/$name" ]] || return
-        kill -0 "$sessionpid"
+        if ! kill -0 "$sessionpid"; then echo TRIDENT_OWNER_WAIT_SESSION_EXITED; return 1; fi
         sleep 1
     done
     test -s "$fixture/$name"

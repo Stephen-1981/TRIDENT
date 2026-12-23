@@ -4,22 +4,33 @@
 const fs=require('node:fs'),path=require('node:path'),https=require('node:https'),crypto=require('node:crypto'),os=require('node:os');
 const {makePair,signer,MAX_BYTES}=require('../protocol.cjs');
 const {encode,fingerprint,privateHost}=require('../enrollment/envelope.cjs');
-function need(ok){if(!ok)throw Error('owner relay unavailable')}
+let startupStage='arguments';
+const safeCode=e=>['EACCES','EPERM','ENOENT','EEXIST','EADDRINUSE','ELOOP','EISDIR','ENOTDIR','EMFILE','ENOSPC','ERR_OSSL_X509_KEY_VALUES_MISMATCH'].includes(e?.code)?e.code:'REJECTED';
+function startupMark(stage){startupStage=stage;console.log('TRIDENT_OWNER_START_'+stage)}
+function startupFail(e){console.error('TRIDENT_OWNER_START_FAILED_'+startupStage+'_'+safeCode(e));}
+process.on('uncaughtException',e=>{startupFail(e);process.exit(1)});
+function need(ok,category){if(!ok){if(category)console.error('TRIDENT_OWNER_READ_REJECTED_'+category);throw Error('owner relay unavailable')}}
 const [rootArg,host='127.0.0.1',peer='127.0.0.1']=process.argv.slice(2);
 need(rootArg&&privateHost(host)&&privateHost(peer));
 need(host==='127.0.0.1'&&peer==='127.0.0.1');
+startupMark('ROOT');
 const root=path.resolve(rootArg),st=fs.statSync(root);
 need(st.isDirectory()&&(st.mode&0o077)===0&&st.uid===process.getuid());
 const file=n=>path.join(root,n);
 function read(n,max){
  const p=file(n),fd=fs.openSync(p,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW);
- try{const s=fs.fstatSync(fd);need(s.isFile()&&s.size>0&&s.size<=max&&(s.mode&0o077)===0&&s.uid===process.getuid());const bytes=fs.readFileSync(fd);need(bytes.length===s.size);return bytes}
+ try{const s=fs.fstatSync(fd);need(s.isFile(),'NOT_REGULAR');need(s.size>0&&s.size<=max,'SIZE_BOUND');need((s.mode&0o077)===0,'MODE_PRIVATE');need(s.uid===process.getuid(),'UID_OWNER');const bytes=fs.readFileSync(fd);need(bytes.length===s.size,'SHORT_READ');return bytes}
  finally{fs.closeSync(fd)}
 }
 function cp(h){const c=JSON.parse(read('checkpoint-'+h+'.json',8192));need(c.network==='regtest'&&c.height===h&&/^[0-9a-f]{80}$/.test(c.first)&&/^[0-9a-f]{80}$/.test(c.tip)&&typeof c.recipient==='string'&&/^nolgar1[a-z0-9]{10,4089}$/.test(c.recipient));return c}
-const initial=cp(2),pair=makePair(),sign=signer(pair.privateKey),token=crypto.randomBytes(32);
-const key=read('tls-good.key',16384),cert=read('tls-good.crt',16384),leaf=new crypto.X509Certificate(cert);
+startupMark('CHECKPOINT');
+const initial=cp(2);startupMark('SIGNER');
+const pair=makePair(),sign=signer(pair.privateKey),token=crypto.randomBytes(32);
+startupMark('CERT_FILES');
+const key=read('tls-good.key',16384),cert=read('tls-good.crt',16384);startupMark('CERT_PARSE');
+const leaf=new crypto.X509Certificate(cert);
 const expires=Date.now()+15*60*1000;
+startupMark('ENVELOPE');
 const config=encode({host,expiresMs:expires,first:initial.first,recipient:initial.recipient,signingKey:pair.publicKey.export({type:'spki',format:'der'}),tlsCert:leaf.raw,submitToken:token});
 function immutable(n,bytes){
  const fd=fs.openSync(file(n),'wx',0o600);try{fs.writeFileSync(fd,bytes);fs.fsyncSync(fd)}finally{fs.closeSync(fd)}
@@ -42,6 +53,7 @@ async function bounded(req,max){
  if(req.headers['content-length']!==undefined)need(/^(0|[1-9][0-9]*)$/.test(req.headers['content-length'])&&Number(req.headers['content-length'])<=max);
  const chunks=[];let n=0;for await(const b of req){n+=b.length;need(n<=max);chunks.push(b)}need(n>0);return Buffer.concat(chunks);
 }
+startupMark('HTTPS');
 const server=https.createServer({key,cert,minVersion:'TLSv1.2',requestTimeout:8000,headersTimeout:5000,maxHeaderSize:4096},async(req,res)=>{
  try{
   need(Date.now()<expires&&req.socket.remoteAddress===peer&&req.method==='POST'&&req.headers['content-type']==='application/json');
@@ -73,10 +85,12 @@ const server=https.createServer({key,cert,minVersion:'TLSv1.2',requestTimeout:80
  }catch{if(!res.headersSent&&!res.destroyed)reply(res,400,{error:'private test unavailable'});else res.destroy()}
 });
 server.maxConnections=4;server.maxRequestsPerSocket=1;server.setTimeout(10000,s=>s.destroy());
-server.once('error',()=>{console.error('Owner private relay unavailable');process.exitCode=1});
+server.once('error',e=>{startupFail(e);process.exitCode=1});
+startupMark('BIND');
 server.listen(19473,host,()=>{
- try{immutable('pair.envelope',config);immutable('pair.fingerprint',Buffer.from(fingerprint(config),'ascii'));console.log('TRIDENT private session ready, compare this SHA-256 from host console:',fingerprint(config));}
- catch{server.close();process.exitCode=1}
+ startupMark('PUBLISH');
+ try{immutable('pair.envelope',config);immutable('pair.fingerprint',Buffer.from(fingerprint(config),'ascii'));console.log('TRIDENT private session ready, compare this SHA-256 from host console:',fingerprint(config));startupMark('READY');}
+ catch(e){startupFail(e);server.close();process.exitCode=1}
  finally{config.fill(0)}
 });
 const stop=()=>{server.close(()=>{token.fill(0);process.exit(0)});server.closeAllConnections();};

@@ -17,5 +17,8 @@ for old,new in [
 ]:
     assert s.count(old)==1
     s=s.replace(old,new)
+published="    fs.renameSync(path.join(destination,'checkpoint-'+height+'.tmp'),path.join(destination,'checkpoint-'+height+'.json'));"
+assert s.count(published)==1
+s=s.replace(published,published+"\n    console.log('TRIDENT_OWNER_CHECKPOINT_PUBLISHED_HEIGHT_'+height);")
 p.write_text(s)
 print("TRIDENT_DISPOSABLE_OWNER_SERVICE_VARIANT_GENERATED")

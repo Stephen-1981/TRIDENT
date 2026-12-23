@@ -15,6 +15,8 @@ grep -q TRIDENT_INTEGRATED_SYNC_INDEPENDENT_NODE_BYTES_HEIGHT_ mobile-native/dev
 grep -q 'i<900&&!fs.existsSync(file)' mobile-native/device-send.cjs
 grep -Fq "fs.mkdtempSync(path.join(destination,'trident-mobile-regtest-'))" mobile-native/device-send.cjs
 nodepid=""; relaypid=""
+supervisor_stage=WORKER_SPAWN
+trap 'echo "TRIDENT_OWNER_SUPERVISOR_FAILED_${supervisor_stage}"' ERR
 cleanup(){
     trap - EXIT INT TERM
     [[ -z "$relaypid" ]] || { kill "$relaypid" 2>/dev/null || true; wait "$relaypid" 2>/dev/null || true; }
@@ -32,10 +34,17 @@ for i in {1..420}; do
     sleep 1
 done
 test -s "$root/checkpoint-2.json"
+echo TRIDENT_OWNER_SUPERVISOR_CHECKPOINT_READY
+supervisor_stage=TLS_CREATE
 openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=TRIDENT-Disposable-Owner-Test'   -addext "subjectAltName=IP:$host" -addext 'basicConstraints=critical,CA:TRUE'   -keyout "$root/tls-good.key" -out "$root/tls-good.crt" >/dev/null 2>&1
+supervisor_stage=TLS_PERMISSIONS
 chmod 600 "$root/tls-good.key" "$root/tls-good.crt"
+echo TRIDENT_OWNER_SUPERVISOR_CERT_READY
+supervisor_stage=RELAY_SPAWN
 node sync-lab/owner-service/relay.cjs "$root" "$host" "$peer" &
 relaypid=$!
+echo TRIDENT_OWNER_SUPERVISOR_RELAY_STARTED
+supervisor_stage=RELAY_WAIT
 while kill -0 "$relaypid" 2>/dev/null; do
     if [[ -n "$nodepid" ]] && ! kill -0 "$nodepid" 2>/dev/null; then
         if wait "$nodepid"; then
