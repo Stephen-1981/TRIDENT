@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['sync-lab/owner-pilot/**', 'sync-lab/pairing-expiry/**', '.github/workflows/mobile-owner-pilot.yml']
+    paths: ['sync-lab/owner-pilot/**', 'sync-lab/pairing-expiry/**', 'sync-lab/owner-ui/**', '.github/workflows/mobile-owner-pilot.yml']
 permissions:
   contents: read
 jobs:
@@ -65,6 +65,15 @@ jobs:
         run: python3 sync-lab/owner-pilot/overlay.py
       - name: Build disposable integrated Android APK (x86_64 and ARM64)
         run: bash mobile-native/build-apk.sh
-      - name: Verify same-vault recovery, real picker, non-staged owner relay, exact payment and cleanup
+      - name: Verify approved shell, same-vault recovery, real picker, exact payment and cleanup
         run: bash sync-lab/owner-pilot/check.sh
-      # No APK, pairing key, fixtures or wallet records are uploaded.
+      - name: Preserve public-shell screenshots for owner demo
+        uses: actions/upload-artifact@v4
+        with:
+          name: TRIDENT-approved-shell-demo
+          path: |
+            pilot-demo-evidence/TRIDENT-Home.png
+            pilot-demo-evidence/TRIDENT-Pay.png
+          if-no-files-found: error
+          retention-days: 3
+      # Only pre-wallet public-shell screenshots. No APK, pairing key, fixtures or wallet records are uploaded.
