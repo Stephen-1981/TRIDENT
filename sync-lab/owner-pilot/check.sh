@@ -87,10 +87,23 @@ phase(){
         timeout 10 adb shell settings --user "$user" put system screen_off_timeout 600000 >/dev/null
         timeout 10 adb shell input keyevent KEYCODE_WAKEUP >/dev/null
         timeout 10 adb shell wm dismiss-keyguard >/dev/null
+        timeout 10 adb shell input keyevent KEYCODE_HOME >/dev/null
+        sleep 5
         echo TRIDENT_ANDROID_SHELL_WAKE_REQUESTED
     fi
     local limit=90; [[ "$name" != enroll ]] || limit=180
     timeout "$limit" adb shell am instrument --user "$user" -w -r -e storage_phase "$name" "$runner" | tr -d '\r' | tee "$fixture/instrument-$name.log"
+    # One fresh start only for a pre-wallet focus failure. Preserve the first log.
+    # Never retry wallet creation, pairing, signing, submission or restore.
+    if [[ "$name" == shell_nav ]] &&
+       grep -Fq 'shell_nav / pilot_home_capture_focus_decor_visible_unfocused_other_window / backup-start / AssertionError' "$fixture/instrument-$name.log"; then
+        echo TRIDENT_PRE_WALLET_HOME_FOCUS_RETRY
+        cp "$fixture/instrument-$name.log" "$fixture/first-home-focus.log"
+        timeout 10 adb shell am force-stop --user "$user" "$package"
+        timeout 10 adb shell input keyevent KEYCODE_HOME >/dev/null
+        sleep 8
+        timeout "$limit" adb shell am instrument --user "$user" -w -r -e storage_phase "$name" "$runner" | tr -d '\r' | tee "$fixture/instrument-$name.log"
+    fi
     grep -Fx 'INSTRUMENTATION_CODE: -1' "$fixture/instrument-$name.log"
     grep -Fx 'INSTRUMENTATION_RESULT: sync_result=TRIDENT_ANDROID_PRIVATE_ENROLLMENT_PHASE_OK' "$fixture/instrument-$name.log"
     grep -Fx "INSTRUMENTATION_RESULT: storage_phase=$name" "$fixture/instrument-$name.log"
