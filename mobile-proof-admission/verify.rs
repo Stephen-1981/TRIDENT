@@ -3,7 +3,7 @@ use std::{io::Read,path::Path};
 use neptune_consensus::{block::Block,consensus_rule_set::ConsensusRuleSet,transaction::{Transaction,transaction_proof::TransactionProof,validity::neptune_proof::Proof},type_scripts::native_currency_amount::NativeCurrencyAmount};
 use neptune_mempool::{recent_mutator_sets::RecentMutatorSets,tx_admission::{admissible,TxAdmissionError}};
 use neptune_primitives::{network::Network,timestamp::Timestamp};
-use neptune_rpc_api::model::{message::{GetBlockResponse,GetBlocksResponse},wallet::transaction::RpcTransaction};
+use neptune_rpc_api::model::{message::{GetBlockResponse,GetBlocksResponse},wallet::{block::RpcWalletBlock,transaction::RpcTransaction}};
 use serde::Deserialize;
 const MAX:u64=16*1024*1024;
 #[derive(Deserialize)] struct Envelope<T>{jsonrpc:String,id:u64,result:T}
@@ -17,6 +17,12 @@ fn bytes(path:&Path)->Vec<u8>{
 fn read<T:serde::de::DeserializeOwned>(base:&Path,name:&str,id:u64)->T{
  let e:Envelope<T>=serde_json::from_slice(&bytes(&base.join(name))).expect("typed envelope");
  assert!(e.jsonrpc=="2.0"&&e.id==id);e.result
+}
+fn binds(block:&Block,wallet:&RpcWalletBlock)->bool{
+    let projection=RpcWalletBlock::from(block);
+    // Both parsed typed values serialize canonically in the same model; do
+    // not reserialize original raw wallet bytes in the JS transport.
+    block.hash()==wallet.hash()&&serde_json::to_vec(&projection).ok().is_some_and(|p|serde_json::to_vec(wallet).ok()==Some(p))
 }
 async fn gate(public:&Path,base:&Path){
  eprintln!("TRIDENT_ADMISSION_STAGE_PUBLIC_WIRE");
@@ -39,7 +45,11 @@ async fn gate(public:&Path,base:&Path){
    let h=i as u64+1;
    let envelope:GetBlockResponse=read(base,&format!("full-{h}.json"),75);
    let block:Block=envelope.block.expect("full block").into();
-   assert_eq!(block.hash(),w.hash());
+   assert!(binds(&block,w));
+   let mut altered=w.clone();
+   altered.proof_leaf=genesis.hash();
+   assert_ne!(altered.proof_leaf,w.proof_leaf);
+   assert!(!binds(&block,&altered));
    assert_eq!(format!("{:x}",block.hash()),if h==1{cp.first.clone()}else{cp.tip.clone()});
    assert_eq!(block.header().height.value(),h);
    assert_eq!(block.header().prev_block_digest,parent.hash());
@@ -47,6 +57,7 @@ async fn gate(public:&Path,base:&Path){
    assert!(block.has_proof_of_work(reg,parent.header()));
    parent=block;
  }
+ println!("TRIDENT_FULL_WALLET_PROJECTION_BOUND_AND_TAMPER_REJECTED");
  eprintln!("TRIDENT_ADMISSION_STAGE_CONSENSUS");
  let consensus=ConsensusRuleSet::infer_from(reg,parent.header().height);
  assert_eq!(consensus,ConsensusRuleSet::infer_from(strict,parent.header().height));

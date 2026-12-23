@@ -70,6 +70,7 @@ needle='rm "$fixture/public.json"';assert s.count(needle)==1
 s=s.replace(needle,'''# Native host receives only public transaction + disposable public block fixtures;
 # nodes were stopped before proof generation. No seed, witness or private files.
 timeout 180 env RAYON_NUM_THREADS=2 upstream/target/debug/trident_public_admit "$fixture/public.json" "$send_fixture" | tee "$fixture/admission.log"
+grep -Fx TRIDENT_FULL_WALLET_PROJECTION_BOUND_AND_TAMPER_REJECTED "$fixture/admission.log"
 grep -Fx TRIDENT_GENUINE_PUBLIC_COLLECTION_STRICT_ADMISSION_OK "$fixture/admission.log"
 grep -Fx TRIDENT_STRICT_ADMISSION_REJECTED_MOCK_WRONG_STATE_DUPLICATE_AND_REGTEST_POLICY "$fixture/admission.log"
 grep -Fx TRIDENT_OFFLINE_GENUINE_ADMISSION_DISPOSABLE_STATE_OK "$fixture/admission.log"
