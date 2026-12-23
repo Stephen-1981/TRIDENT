@@ -4,6 +4,12 @@
 
 The public demo remains v0.3.7. The separate developer receipt matcher and CLI probe cannot be reached by the website. No production wallet, live event feed or signing is enabled.
 
+## Checkpoint 0.4.1 · private engineering evidence · 23 December 2026
+
+- [Integrated owner run 51298927449](https://github.com/Stephen-1981/TRIDENT/actions/runs/51298927449) passed all 12 emulator phases at `db2cabb`. The manual-entry driver rejected incorrect words, verified the correct disposable backup, checked focus redaction and confirmed the 0.09 test NPT payment. The host validated mock-regtest heights 2 and 3. The separate CI target restored and reopened the historical wallet. Programmatic text entry and a focus callback still require a real handset follow-up.
+- [Proof run 51297566398](https://github.com/Stephen-1981/TRIDENT/actions/runs/51297566398) passed at `2b65112`. The verifier matched the full typed wallet projection and rejected an altered proof leaf. The genuine collection passed offline. Mock proofs, wrong state, duplicate and regtest policy were rejected by the strict gate.
+- [Regression run 51299877448](https://github.com/Stephen-1981/TRIDENT/actions/runs/51299877448) passed both shell identity checks, 24 Node tests and five synthetic device checks. The prior APK contains the earlier recovery flow. No updated APK was distributed.
+
 ## Android evidence by environment
 
 | Evidence | What passed | What remains open |

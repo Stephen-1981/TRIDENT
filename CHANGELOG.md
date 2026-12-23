@@ -2,8 +2,9 @@
 
 [Try the demo](https://stephen-1981.github.io/TRIDENT/) · [Mobile roadmap](docs/MOBILE-PLAN.md) · [How to contribute](CONTRIBUTING.md)
 
-## Unreleased · private wallet engineering · 23 December 2026
+## Unreleased · 0.4.1 engineering checkpoint · 23 December 2026
 
+- [Verification record](docs/REGTEST.md) · 12/12 Android emulator phases, genuine offline proof admission and 29 regression checks passed. Physical device and live test-network acceptance remain pending.
 - Reconciled the [12-phase baseline](docs/REGTEST.md) and [verified APK identity](device-qa/README.md). The public v0.3.7 Voyage and its generated Android shell remain unchanged.
 - The private pilot source removes app-provided recovery copy and paste, clears private text on focus loss and requires renewed consent. The cross-package fixture runs only under test instrumentation. Real keyboard behaviour still needs device testing.
 - Added full typed wallet projection comparison to the standalone strict proof verifier, with a changed proof-leaf control. The verifier runs offline.
