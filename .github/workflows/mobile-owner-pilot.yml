@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['sync-lab/owner-pilot/**', 'sync-lab/pairing-expiry/**', 'sync-lab/owner-ui/**', 'sync-lab/pilot-restore/**', '.github/workflows/mobile-owner-pilot.yml']
+    paths: ['sync-lab/owner-pilot/**', 'sync-lab/pairing-expiry/**', 'sync-lab/owner-ui/**', 'sync-lab/pilot-restore/**', 'sync-lab/owner-host-validation/**', '.github/workflows/mobile-owner-pilot.yml']
 permissions:
   contents: read
 jobs:
@@ -19,6 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
+          fetch-depth: 2
           persist-credentials: false
       - uses: actions/setup-node@v5
         with:
@@ -63,8 +64,12 @@ jobs:
           rustc --version
       - name: Generate isolated integrated wallet variant
         run: python3 sync-lab/owner-pilot/overlay.py
+      - name: Append native host checkpoint validation to existing owner pilot
+        run: python3 sync-lab/owner-host-validation/overlay.py
       - name: Build disposable integrated Android APK (x86_64 and ARM64)
         run: bash mobile-native/build-apk.sh
+      - name: Build native full-block verifier for the same owner fixture
+        run: bash sync-lab/owner-host-validation/build.sh
       - name: Verify approved shell, fresh-vault recovery, real picker, exact payment and cleanup
         run: bash sync-lab/owner-pilot/check.sh
       - name: Preserve public-shell screenshots for owner demo
@@ -76,4 +81,51 @@ jobs:
             pilot-demo-evidence/TRIDENT-Pay.png
           if-no-files-found: error
           retention-days: 3
-      # Only pre-wallet public-shell screenshots. No APK, pairing key, fixtures or wallet records are uploaded.
+      # Only pre-wallet public-shell screenshots and one-time encrypted APK; no plaintext APK, pairing key, fixtures or wallet records are uploaded.
+      - name: Seal tested APK for one-time owner delivery
+        id: seal
+        if: ${{ success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == '1' }}
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          umask 077
+          export LC_ALL=C
+          certfile=owner-delivery/recipient.der.b64
+          [[ -f "$certfile" && ! -L "$certfile" ]] || exit 0
+          [[ "$(git diff --diff-filter=A --name-only HEAD^ HEAD -- "$certfile")" == "$certfile" ]] || exit 0
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$BEFORE"
+          test "$(wc -c < "$certfile")" -le 4097
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          cert64=$(cat "$certfile")
+          [[ "$cert64" =~ ^[A-Za-z0-9+/]+={0,2}$ ]]
+          printf '%s' "$cert64" | base64 -d > "$tmp/cert.der"
+          printf '%s\n' "$(base64 -w0 "$tmp/cert.der")" > "$tmp/cert.b64"
+          cmp "$certfile" "$tmp/cert.b64"
+          openssl x509 -inform DER -in "$tmp/cert.der" -out "$tmp/cert.pem"
+          openssl x509 -in "$tmp/cert.pem" -outform DER > "$tmp/check.der"
+          cmp "$tmp/cert.der" "$tmp/check.der"
+          openssl x509 -in "$tmp/cert.pem" -checkend 120 -noout
+          openssl verify -check_ss_sig -purpose any -CAfile "$tmp/cert.pem" "$tmp/cert.pem"
+          openssl x509 -in "$tmp/cert.pem" -pubkey -noout > "$tmp/pub.pem"
+          openssl rsa -pubin -in "$tmp/pub.pem" -noout -text | grep -Fx 'Public-Key: (3072 bit)'
+          apk=mobile-native/out/TRIDENT-Wallet-Lab.apk
+          test -s "$apk"
+          echo "TRIDENT_OWNER_APK_SHA256=$(sha256sum "$apk" | cut -d' ' -f1)"
+          echo "TRIDENT_OWNER_APK_BYTES=$(wc -c < "$apk")"
+          echo "TRIDENT_OWNER_CERT_SHA256=$(sha256sum "$tmp/cert.der" | cut -d' ' -f1)"
+          mkdir "$RUNNER_TEMP/trident-owner-delivery"
+          openssl cms -encrypt -binary -aes-256-gcm -outform DER -in "$apk" -out "$RUNNER_TEMP/trident-owner-delivery/pilot.apk.cms" -recip "$tmp/cert.pem" -keyopt rsa_padding_mode:oaep -keyopt rsa_oaep_md:sha256 -keyopt rsa_mgf1_md:sha256
+          test -s "$RUNNER_TEMP/trident-owner-delivery/pilot.apk.cms"
+          echo 'sealed=true' >> "$GITHUB_OUTPUT"
+      - name: Retain encrypted owner delivery only
+        if: ${{ success() && steps.seal.outputs.sealed == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: TRIDENT-owner-encrypted-delivery
+          path: ${{ runner.temp }}/trident-owner-delivery/pilot.apk.cms
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0

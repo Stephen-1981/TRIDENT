@@ -32,6 +32,18 @@ for i in {1..100}; do
     sleep 2
 done
 test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
+# boot_completed can precede registration of Android's phone service.
+ready=0
+for i in {1..30}; do
+    kill -0 "$pid"
+    if adb shell service check phone | grep -Fq 'Service phone: found' && adb shell service check connectivity | grep -Fq 'Service connectivity: found'; then
+        ready=1
+        break
+    fi
+    sleep 2
+done
+test "$ready" = 1
+echo TRIDENT_OWNER_ANDROID_SERVICES_READY
 adb shell cmd connectivity airplane-mode enable
 adb shell svc wifi disable
 adb shell svc data disable
