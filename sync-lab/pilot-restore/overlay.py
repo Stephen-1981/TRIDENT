@@ -40,8 +40,9 @@ p.write_text(s)
 p=root/"sync-lab"/"owner-pilot"/"check.sh";s=p.read_text()
 needle='phase send_restore exact_0 spent_no_repeat'
 assert s.count(needle)==1
-# Install target before source copy so clipboard TTL is not spent in installation.
-before='phase shell_nav unavailable none'
+# Keep initial shell navigation identical to the verified one-package run.
+# Install the target before creating or copying the source wallet.
+before='phase create unavailable none'
 assert s.count(before)==1
 s=s.replace(before,(source/"install-target.sh").read_text()+"\n"+before)
 # Use fixture height2/3 exported by already independent owner worker. No extra funding.

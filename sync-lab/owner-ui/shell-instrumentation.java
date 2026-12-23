@@ -50,18 +50,22 @@
     private void pilotNativeTap(String label,boolean prefix,String expected,Activity shell,File dir)throws Exception{
         ActivityMonitor monitor=addMonitor("org.lionshare.trident.walletlab.WalletLab",null,false);
         Activity wallet=null;
+        final String routeStage=pairStage;
         try{
-            pilotTap(label,prefix);
-            wallet=waitForMonitorWithTimeout(monitor,10000);
+            pairStage=routeStage+"_shell_focus";awaitFocus(shell);
+            pairStage=routeStage+"_touch";pilotTap(label,prefix);
+            pairStage=routeStage+"_monitor";wallet=waitForMonitorWithTimeout(monitor,10000);
             require(wallet!=null,"protected native wallet did not open");
+            pairStage=routeStage+"_fixed_hint";
             require(expected.equals(wallet.getIntent().getStringExtra(PilotVoyage.SECTION))&&wallet.getIntent().getData()==null,"fixed native hint absent");
+            pairStage=routeStage+"_no_state";
             require(!new File(dir,LabVault.FILE).exists()&&!new File(dir,EnrollmentStore.FILE).exists(),"navigation unexpectedly created state");
         }finally{
             removeMonitor(monitor);
             final Activity w=wallet;if(w!=null)runOnMainSync(w::finish);
             waitForIdleSync();
         }
-        awaitFocus(shell);
+        pairStage=routeStage+"_return_focus";awaitFocus(shell);
     }
     private void verifyPilotShell()throws Exception{
         pairStage="pilot_static_routes";
@@ -95,10 +99,10 @@
                 SystemClock.sleep(100);
             }
             require(ready.get(),"shell did not load");
-            pairStage="pilot_home_real_tap";pilotCapture("ci-ui-home.png","Start your voyage",true,dir);pilotNativeTap("Start your voyage",true,"wallet",shell,dir);
-            pairStage="pilot_pay_real_tap";pilotTap("Pay",false);pilotCapture("ci-ui-pay.png","Open native receive",false,dir);pilotNativeTap("Open native receive",false,"receive",shell,dir);
-            pairStage="pilot_send_real_tap";pilotTap("Send",false);pilotNativeTap("Open native send",false,"send",shell,dir);
-            pairStage="pilot_profile_real_tap";pilotTap("Profile",false);pilotNativeTap("My wallet",false,"wallet",shell,dir);
+            pairStage="pilot_home_capture_focus";awaitFocus(shell);pairStage="pilot_home_capture";pilotCapture("ci-ui-home.png","Start your voyage",true,dir);pairStage="pilot_home_real_tap";pilotNativeTap("Start your voyage",true,"wallet",shell,dir);
+            pairStage="pilot_pay_tab";pilotTap("Pay",false);pairStage="pilot_pay_capture_focus";awaitFocus(shell);pairStage="pilot_pay_capture";pilotCapture("ci-ui-pay.png","Open native receive",false,dir);pairStage="pilot_pay_real_tap";pilotNativeTap("Open native receive",false,"receive",shell,dir);
+            pairStage="pilot_send_tab";pilotTap("Send",false);pairStage="pilot_send_real_tap";pilotNativeTap("Open native send",false,"send",shell,dir);
+            pairStage="pilot_profile_tab";pilotTap("Profile",false);pairStage="pilot_profile_real_tap";pilotNativeTap("My wallet",false,"wallet",shell,dir);
         }finally{
             runOnMainSync(shell::finish);waitForIdleSync();
         }
