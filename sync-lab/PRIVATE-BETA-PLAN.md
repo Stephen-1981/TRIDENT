@@ -1,9 +1,12 @@
 # TRIDENT private beta: engineering readiness gates
 
-## Verified baseline (22 December 2026)
+## Verified baseline (23 December 2026)
 - V6 protected native wallet lab, confirmed reduced balance and duplicate-send protection on isolated regtest.
 - Android authenticated paired sync: two native nodes independently confirm receipts; the device accepts signed checkpoints and scans its own wallet, refreshes 0.1 to 0.3 test NPT, rejects forged checkpoint, wrong key and signed rollback, and retains its cursor normally across restart.
-- One genuine lock-script STARK verified on an x86_64 emulator in 1.87 seconds. Whole-transaction proving remains a separate benchmark. No real funds or mainnet activity.
+- Genuine six-proof transaction collection verified on x86_64 Android emulator (CI 51127651847, 66.6 seconds, approximately 1.63 GiB peak); genuine recursive verifier ran using public proofs (CI 51132167475), but no genuine recursive STARK was generated. Actual network-side upgrade passed using mock regtest proofs (CI 51141494170), not production proofs.
+- Explicit Android test payment over pinned HTTPS passed 11 phases (CI 51145858024): exact 0.09 received on two isolated nodes, wrong TLS leaf rejected before application data, no duplicate submission, restored pin and balance verified. This is a disposable fixed relay, not a production network.
+- Offline recovery screen copy/paste passed both Android emulator phases (CI 51234639134), including sensitive clipboard metadata, wrong words rejected, correct words and reopening verified, and no unrelated clipboard clearing. Physical handset result pending.
+- No real funds or mainnet activity.
 
 ## Beta architecture
 

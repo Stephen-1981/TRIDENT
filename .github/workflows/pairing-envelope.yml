@@ -1,0 +1,25 @@
+name: TRIDENT private enrollment envelope
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['sync-lab/enrollment/**', '.github/workflows/pairing-envelope.yml']
+permissions:
+  contents: read
+jobs:
+  trust-envelope:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Verify bounded canonical pairing and independent fingerprint
+        run: bash sync-lab/enrollment/check.sh
