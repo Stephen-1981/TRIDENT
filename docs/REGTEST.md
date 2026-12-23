@@ -6,6 +6,8 @@ The public demo remains v0.3.7. The separate developer receipt matcher and CLI p
 
 ## 0.4.3 · private clipboard controls
 
+**Owner report · 23 December 2026.** Both local wallet checks passed (2/2). The exact checks and device configuration were not recorded. Cross-device recovery and network payments remain separate acceptance tests.
+
 [Run 51387171324](https://github.com/Stephen-1981/TRIDENT/actions/runs/51387171324) passed all 12 emulator phases including sensitive metadata, backup paste, clearing an owned clip, preserving replacement text and restoring via paste. The exact private APK matched the CI digest. Physical clipboard history and timing on Samsung remain unverified.
 
 After selecting the disposable-wallet checkbox, show and copy the test words, then hide them. Choose Paste test recovery words to fill the masked entry and verify separately. For a blank installation, transfer the original regtest address first. Select disposable restore, use Paste recovery words and explicitly verify. The older 0.4.2 APK requires manual entry.
