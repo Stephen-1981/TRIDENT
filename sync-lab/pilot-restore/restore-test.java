@@ -1,3 +1,18 @@
+    // A CheckBox with only an OnCheckedChangeListener can toggle while
+    // performClick() returns false. Assert the actual state and action gate.
+    private void confirmRestoreConsent(Activity lab){
+        AtomicReference<Boolean> consent=new AtomicReference<>(false);
+        runOnMainSync(()->{
+            View root=lab.getWindow().getDecorView();
+            View v=text(root,"I am restoring a disposable regtest wallet");
+            if(!(v instanceof CheckBox)||!v.isEnabled())return;
+            CheckBox box=(CheckBox)v;
+            if(box.isChecked())return;
+            box.performClick();
+            consent.set(box.isChecked()&&text(root,"Verify and restore").isEnabled());
+        });
+        require(consent.get(),"restore consent did not enable verification");
+    }
     private void restoreRequireEmpty(Activity lab)throws Exception {
         require(LabVault.restorationAvailable(lab),"target protected state not empty");
     }
@@ -41,6 +56,7 @@
             click(lab,"Cancel restore");
             require(value(lab,"restore-address").isEmpty(),"cancel retained address");
             restoreRequireEmpty(lab);
+            pairStage="restore_read_disposable_fixture";
             AtomicReference<byte[]> words=new AtomicReference<>();AtomicReference<String> clipId=new AtomicReference<>();
             runOnMainSync(()->{
                 ClipData clip=clipboard(lab).getPrimaryClip();
@@ -64,7 +80,7 @@
                 finally{require(interrupted.delete(),"partial fixture cleanup");}
                 pairStage="restore_native_negative";
                 click(lab,"Restore test wallet");
-                click(lab,"I am restoring a disposable regtest wallet");
+                confirmRestoreConsent(lab);
                 runOnMainSync(()->{
                     View root=lab.getWindow().getDecorView();
                     ((EditText)root.findViewWithTag("restore-address")).setText(expected);
@@ -74,17 +90,18 @@
                     lab.onWindowFocusChanged(true);
                 });
                 require(value(lab,"restore-input").isEmpty()&&value(lab,"restore-address").isEmpty(),"focus retained input");
-                click(lab,"I am restoring a disposable regtest wallet");
+                confirmRestoreConsent(lab);
                 runOnMainSync(()->{
                     View root=lab.getWindow().getDecorView();
                     ((EditText)root.findViewWithTag("restore-address")).setText(expected);
                     ((EditText)root.findViewWithTag("restore-input")).setText(wrong);
                 });
+                pairStage="restore_reject_wrong_words";
                 click(lab,"Verify and restore");
                 await(lab,"restore-status","Restore failed. Check the original test address and all 18 words.");
                 restoreRequireEmpty(lab);
                 pairStage="restore_native_commit";
-                click(lab,"Restore test wallet");click(lab,"I am restoring a disposable regtest wallet");
+                click(lab,"Restore test wallet");confirmRestoreConsent(lab);
                 runOnMainSync(()->{
                     View root=lab.getWindow().getDecorView();
                     ((EditText)root.findViewWithTag("restore-address")).setText(expected);
