@@ -22,6 +22,7 @@ import java.util.concurrent.atomic.AtomicReference;
 /** Tests only a newly generated disposable phrase; never prints any words. */
 public final class WalletLabInstrumentation extends Instrumentation {
     private String phase;
+    private String stage="startup";
     @Override public void onCreate(Bundle args){phase=args.getString("storage_phase","create");super.onCreate(args);start();}
     private static void require(boolean ok,String reason){if(!ok)throw new AssertionError(reason);}
     private static View text(View root,String value){
@@ -97,45 +98,46 @@ public final class WalletLabInstrumentation extends Instrumentation {
             byte[] before=record.isFile()?Files.readAllBytes(record.toPath()):null;
             Activity lab=startActivitySync(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
                 .setClassName(getTargetContext().getPackageName(),"org.lionshare.trident.walletlab.WalletLab").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            waitForIdleSync();awaitFocus(lab);
+            waitForIdleSync();stage="window_focus";awaitFocus(lab);
+            stage="secure_window";
             require((lab.getWindow().getAttributes().flags&WindowManager.LayoutParams.FLAG_SECURE)!=0,"secure window flag missing");
             require(value(lab,"backup-words").isEmpty(),"words visible on startup");
-            click(lab,"Create or open test wallet");
+            stage="open_wallet";click(lab,"Create or open test wallet");
             await(lab,"wallet-state","Protected test wallet open");
             String address=value(lab,"receive-address");require(address.startsWith("nolgar1")&&address.length()>16,"regtest address missing");
             byte[] digest=MessageDigest.getInstance("SHA-256").digest(address.getBytes(StandardCharsets.UTF_8));
             if(create){
-                Files.write(addressDigest.toPath(),digest);
+                stage="initial_reveal";Files.write(addressDigest.toPath(),digest);
                 before=Files.readAllBytes(record.toPath());
                 show(lab);
                 String words=awaitWords(lab);
-                click(lab,"Copy test recovery words");assertCopied(lab,words);
+                stage="copy_1";click(lab,"Copy test recovery words");assertCopied(lab,words);
                 click(lab,"Hide words");require(value(lab,"backup-words").isEmpty(),"hide failed");
-                replaceClipboard(lab,"zzzz "+words.substring(words.indexOf(' ')+1));
+                stage="negative_paste";replaceClipboard(lab,"zzzz "+words.substring(words.indexOf(' ')+1));
                 click(lab,"Paste test recovery words");
                 require(value(lab,"backup-entry").startsWith("zzzz "),"paste wrong words failed");
                 click(lab,"Verify test backup");
-                await(lab,"backup-state","Test words did not match");
+                stage="negative_verify";await(lab,"backup-state","Test words did not match");
                 require(!marker.exists(),"wrong phrase wrote success marker");
                 show(lab);require(words.equals(awaitWords(lab)),"reveal changed phrase");
-                click(lab,"Copy test recovery words");assertCopied(lab,words);
+                stage="copy_2";click(lab,"Copy test recovery words");assertCopied(lab,words);
                 click(lab,"Hide words");
                 click(lab,"Paste test recovery words");
-                require(words.equals(value(lab,"backup-entry")),"paste changed words");
+                stage="positive_paste";require(words.equals(value(lab,"backup-entry")),"paste changed words");
                 click(lab,"Verify test backup");
                 await(lab,"backup-state","Backup verified on this device");
                 require(marker.isFile()&&marker.length()==32,"backup marker missing");
                 require(value(lab,"backup-entry").isEmpty(),"entry retained");
-                assertClipboardCleared(lab);
+                stage="clipboard_clear";assertClipboardCleared(lab);
                 // Simulate copying the saved private note back from another app.
                 show(lab);require(words.equals(awaitWords(lab)),"reveal changed phrase");
-                click(lab,"Copy test recovery words");assertCopied(lab,words);
+                stage="copy_3";click(lab,"Copy test recovery words");assertCopied(lab,words);
                 click(lab,"Hide words");
-                replaceClipboard(lab,words);
+                stage="external_note_paste";replaceClipboard(lab,words);
                 click(lab,"Paste test recovery words");
                 require(words.equals(value(lab,"backup-entry")),"saved note paste failed");
                 click(lab,"Verify test backup");
-                awaitEnabled(lab,"Verify test backup");
+                stage="external_note_verify";awaitEnabled(lab,"Verify test backup");
                 await(lab,"backup-state","Backup verified on this device");
                 runOnMainSync(()->{
                     ClipData clip=clipboard(lab).getPrimaryClip();
@@ -145,7 +147,7 @@ public final class WalletLabInstrumentation extends Instrumentation {
                 words="";
                 result.putString("copy_paste","TRIDENT_ANDROID_SENSITIVE_COPY_PASTE_VERIFIED");
             }else{
-                require(Arrays.equals(digest,Files.readAllBytes(addressDigest.toPath())),"address changed");
+                stage="reopen_verify";require(Arrays.equals(digest,Files.readAllBytes(addressDigest.toPath())),"address changed");
                 await(lab,"backup-state","Backup verified on this device");
                 show(lab);awaitWords(lab);
                 runOnMainSync(()->lab.moveTaskToBack(true));
@@ -161,7 +163,12 @@ public final class WalletLabInstrumentation extends Instrumentation {
             finish(Activity.RESULT_OK,result);
         }catch(Throwable failure){
             // No user material, phrase, field contents or raw exception messages.
-            result.putString("stream","\nDisposable recovery rehearsal failed: "+failure.getClass().getSimpleName()+"\n");
+            result.putString("stream","\nDisposable recovery rehearsal failed at "+stage+": "+failure.getClass().getSimpleName()+"\n");
+            if(failure instanceof AssertionError){
+                String reason=failure.getMessage();
+                // Print only explicitly enumerated, fixed labels authored by this test.
+                if(java.util.Arrays.asList("activity focus unavailable","clipboard contents mismatch","sensitive clipboard metadata missing","app-owned clipboard retained after verification","expected state not reached","enabled control missing","click failed","hide failed","paste wrong words failed","wrong phrase wrote success marker","reveal changed phrase","paste changed words","backup marker missing","entry retained","saved note paste failed","control not reenabled","unrelated clipboard cleared","protected record changed","words retained","test recovery words unavailable","secure window flag missing","words visible on startup","regtest address missing","consent missing").contains(reason))result.putString("safe_failure",reason);
+            }
             finish(Activity.RESULT_CANCELED,result);
         }
     }
