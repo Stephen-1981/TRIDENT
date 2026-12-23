@@ -88,7 +88,7 @@ sessionpid=$!
 wait_file(){
     local name="$1" count="$2"
     for ((i=0;i<count;i++)); do
-        [[ ! -s "$fixture/$name" ]] || return
+        if [[ -s "$fixture/$name" ]]; then return 0; fi
         if ! kill -0 "$sessionpid"; then echo TRIDENT_OWNER_WAIT_SESSION_EXITED; return 1; fi
         sleep 1
     done
