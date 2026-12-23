@@ -68,6 +68,15 @@ adb shell pm list instrumentation | grep -F "$runner"
 phase(){
     local name="$1" expected="$2" sendstate="$3"
     adb shell am force-stop --user "$user" "$package"
+    if [[ "$name" == shell_nav ]]; then
+        # Disposable emulator only: wake immediately before the real touch
+        # phase, not just before APK installation. Keep it awake on power.
+        timeout 10 adb shell svc power stayon true >/dev/null
+        timeout 10 adb shell settings --user "$user" put system screen_off_timeout 600000 >/dev/null
+        timeout 10 adb shell input keyevent KEYCODE_WAKEUP >/dev/null
+        timeout 10 adb shell wm dismiss-keyguard >/dev/null
+        echo TRIDENT_ANDROID_SHELL_WAKE_REQUESTED
+    fi
     local limit=90; [[ "$name" != enroll ]] || limit=180
     timeout "$limit" adb shell am instrument --user "$user" -w -r -e storage_phase "$name" "$runner" | tr -d '\r' | tee "$fixture/instrument-$name.log"
     grep -Fx 'INSTRUMENTATION_CODE: -1' "$fixture/instrument-$name.log"

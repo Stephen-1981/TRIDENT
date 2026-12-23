@@ -52,7 +52,7 @@
         Activity wallet=null;
         final String routeStage=pairStage;
         try{
-            pairStage=routeStage+"_shell_focus";awaitFocus(shell);
+            pairStage=routeStage+"_shell_focus";awaitPilotFocus(shell);
             pairStage=routeStage+"_touch";pilotTap(label,prefix);
             pairStage=routeStage+"_monitor";wallet=waitForMonitorWithTimeout(monitor,10000);
             require(wallet!=null,"protected native wallet did not open");
@@ -65,7 +65,49 @@
             final Activity w=wallet;if(w!=null)runOnMainSync(w::finish);
             waitForIdleSync();
         }
-        pairStage=routeStage+"_return_focus";awaitFocus(shell);
+        pairStage=routeStage+"_return_focus";awaitPilotFocus(shell);
+    }
+    private String pilotDeviceCategory(){
+        android.content.Context context=getTargetContext();
+        android.os.PowerManager power=(android.os.PowerManager)context.getSystemService(android.content.Context.POWER_SERVICE);
+        android.app.KeyguardManager keyguard=(android.app.KeyguardManager)context.getSystemService(android.content.Context.KEYGUARD_SERVICE);
+        if(power==null||keyguard==null)return "device_services_unavailable";
+        if(!power.isInteractive())return "screen_not_interactive";
+        if(keyguard.isKeyguardLocked()||keyguard.isDeviceLocked())return "keyguard_locked";
+        return "interactive_unlocked";
+    }
+    private String pilotFocusCategory(Activity activity){
+        String device=pilotDeviceCategory();
+        if(!"interactive_unlocked".equals(device))return device;
+        final String[] activityState={"activity_state_unavailable"};
+        runOnMainSync(()->{
+            View decor=activity.getWindow().peekDecorView();
+            if(activity.isFinishing()||activity.isDestroyed())activityState[0]="activity_stopped";
+            else if(decor==null||!decor.isAttachedToWindow())activityState[0]="decor_not_attached";
+            else if(decor.getWindowVisibility()!=View.VISIBLE||!decor.isShown())activityState[0]="decor_not_visible";
+            else if(activity.hasWindowFocus())activityState[0]="focus_changed_during_observation";
+            else activityState[0]="decor_visible_unfocused";
+        });
+        android.view.accessibility.AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();
+        if(root==null)return activityState[0]+"_root_unavailable";
+        CharSequence pkg=root.getPackageName();
+        String category="other_window";
+        if(pkg==null)category="root_package_unavailable";
+        else if(getTargetContext().getPackageName().contentEquals(pkg))category="pilot_window";
+        else if("com.android.systemui".contentEquals(pkg))category="system_ui_window";
+        else if("com.android.permissioncontroller".contentEquals(pkg)||"com.google.android.permissioncontroller".contentEquals(pkg))category="permission_window";
+        else if("com.google.android.setupwizard".contentEquals(pkg)||"com.android.provision".contentEquals(pkg))category="setup_window";
+        else if("com.google.android.apps.nexuslauncher".contentEquals(pkg)||"com.android.launcher3".contentEquals(pkg))category="launcher_window";
+        return activityState[0]+"_"+category;
+    }
+    private void awaitPilotFocus(Activity activity){
+        // Keep the original actual-window-focus criterion and eight-second bound.
+        try{awaitFocus(activity);}
+        catch(AssertionError failure){
+            try{pairStage=pairStage+"_"+pilotFocusCategory(activity);}
+            catch(RuntimeException ignored){pairStage=pairStage+"_focus_category_unavailable";}
+            throw failure;
+        }
     }
     private void verifyPilotShell()throws Exception{
         pairStage="pilot_static_routes";
@@ -81,6 +123,11 @@
         }
         File dir=getTargetContext().getNoBackupFilesDir();
         require(!new File(dir,LabVault.FILE).exists()&&!new File(dir,EnrollmentStore.FILE).exists(),"unexpected initial wallet");
+        // Initialise the real accessibility input channel before launch.
+        getUiAutomation();
+        pairStage="pilot_device_preflight";
+        String device=pilotDeviceCategory();
+        if(!"interactive_unlocked".equals(device)){pairStage=pairStage+"_"+device;throw new AssertionError("emulator must be awake and unlocked");}
         pairStage="pilot_shell_launch";
         Activity shell=startActivitySync(new Intent(Intent.ACTION_MAIN).setClassName(getTargetContext().getPackageName(),
             "org.lionshare.trident.walletlab.PilotVoyage").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
@@ -99,8 +146,8 @@
                 SystemClock.sleep(100);
             }
             require(ready.get(),"shell did not load");
-            pairStage="pilot_home_capture_focus";awaitFocus(shell);pairStage="pilot_home_capture";pilotCapture("ci-ui-home.png","Start your voyage",true,dir);pairStage="pilot_home_real_tap";pilotNativeTap("Start your voyage",true,"wallet",shell,dir);
-            pairStage="pilot_pay_tab";pilotTap("Pay",false);pairStage="pilot_pay_capture_focus";awaitFocus(shell);pairStage="pilot_pay_capture";pilotCapture("ci-ui-pay.png","Open native receive",false,dir);pairStage="pilot_pay_real_tap";pilotNativeTap("Open native receive",false,"receive",shell,dir);
+            pairStage="pilot_home_capture_focus";awaitPilotFocus(shell);pairStage="pilot_home_capture";pilotCapture("ci-ui-home.png","Start your voyage",true,dir);pairStage="pilot_home_real_tap";pilotNativeTap("Start your voyage",true,"wallet",shell,dir);
+            pairStage="pilot_pay_tab";pilotTap("Pay",false);pairStage="pilot_pay_capture_focus";awaitPilotFocus(shell);pairStage="pilot_pay_capture";pilotCapture("ci-ui-pay.png","Open native receive",false,dir);pairStage="pilot_pay_real_tap";pilotNativeTap("Open native receive",false,"receive",shell,dir);
             pairStage="pilot_send_tab";pilotTap("Send",false);pairStage="pilot_send_real_tap";pilotNativeTap("Open native send",false,"send",shell,dir);
             pairStage="pilot_profile_tab";pilotTap("Profile",false);pairStage="pilot_profile_real_tap";pilotNativeTap("My wallet",false,"wallet",shell,dir);
         }finally{
