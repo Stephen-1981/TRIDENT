@@ -19,19 +19,40 @@ def span(text, start, end, value):
 
 
 s = panel.read_text()
-s = span(s, "import android.content.ClipData;", "import android.content.res.ColorStateList;", "")
-s = span(s, "    private String ownClipId;", "    private int dp(", "")
-s = span(s, "    // Clipboard is an explicit", "    private void updateControls()", "")
+# Reuse native clipboard controls from wallet-beta, with stricter consent,
+# expiry and input validation in the owner build.
 s = span(s, '        backup.addView(label("Copy the 18', '        consent=new CheckBox',
-         '        backup.addView(label("Write the 18 disposable words on paper in order. Hide them, then enter them here. Use only this test wallet. Never enter real recovery words.",14,MUTED));\n')
-for line in ("copyWords=button(", "pasteWords=button(", "copyWords.setOnClickListener(",
-             "pasteWords.setEnabled(", "if(copyWords!=null)"):
-    s = span(s, "        " + line, "\n", "")
-for old in (",copyWords,pasteWords", "copyWords.setEnabled(ready&&revealed&&consent.isChecked());",
-            "copyWords.setVisibility(View.VISIBLE);", "if(verified)clearOwnClip();", "clearOwnClip();",
-            "clearExpiredClip();updateControls();"):
-    s = replace(s, old, "updateControls();" if old.startswith("clearExpired") else "")
-s = replace(s, "Paste or enter", "Enter")
+         '        backup.addView(label("Use only disposable test words. Copy uses the Android clipboard. Keyboards and clipboard history may keep a copy. Hide the words before pasting to verify.",14,MUTED));\n')
+s = replace(s, "CLIP_MS=120000", "CLIP_MS=60000")
+s = replace(s, "private String ownClipId;", "private static String ownClipId;")
+s = replace(s, "private long clipExpires;", "private static long clipExpires;")
+s = replace(s, "Test words copied. Save privately; clipboard is temporary.", "Test words copied. Keep TRIDENT open for automatic clearing in 60 seconds.")
+s = replace(s, "if(metadata!=null&&ownClipId.equals", "if(description==null)return;\n            if(metadata!=null&&ownClipId.equals")
+s = replace(s, "pasteWords.setEnabled(ready&&!revealed);", "pasteWords.setEnabled(ready&&!revealed&&consent.isChecked());")
+s = span(s, "    private void pasteRecovery(){", "    private void updateControls()", '''
+    static boolean pasteInto(Activity host,EditText field){
+        if(!host.hasWindowFocus()||!field.isEnabled()||!field.isShown())return false;
+        field.setText("");
+        try{
+            ClipboardManager manager=host.getSystemService(ClipboardManager.class);
+            ClipData clip=manager==null?null:manager.getPrimaryClip();
+            if(clip==null||clip.getItemCount()!=1||!clip.getDescription().hasMimeType("text/plain"))return false;
+            ClipData.Item item=clip.getItemAt(0);
+            CharSequence raw=item.getText();
+            if(raw==null||raw.length()>256||item.getUri()!=null||item.getIntent()!=null)return false;
+            String value=raw.toString().trim();
+            if(!value.matches("[A-Za-z]+([ \\t\\r\\n]+[A-Za-z]+){17}"))return false;
+            field.setText(value.replaceAll("[ \\t\\r\\n]+"," ").toLowerCase(java.util.Locale.ROOT));
+            field.setSelection(field.length());return true;
+        }catch(RuntimeException ignored){return false;}
+    }
+    private void pasteRecovery(){
+        if(!ready()||!consent.isChecked()||phrase.getVisibility()==View.VISIBLE)return;
+        clearExpiredClip();
+        if(pasteInto(activity,entered))clearOwnClip();
+        else Toast.makeText(activity,"Copy exactly 18 disposable test words first.",Toast.LENGTH_SHORT).show();
+    }
+''')
 s = replace(s, "entered=new EditText(activity);", """entered=new EditText(activity){
             @Override public boolean onTextContextMenuItem(int id){return false;}
             @Override public boolean onDragEvent(android.view.DragEvent event){return false;}
@@ -42,6 +63,10 @@ s = replace(s, "entered=new EditText(activity);", """entered=new EditText(activi
             backup.setImportantForContentCapture(View.IMPORTANT_FOR_CONTENT_CAPTURE_NO_EXCLUDE_DESCENDANTS);
         """)
 s = replace(s, "if(hasFocus&&foreground)clearExpiredClip();", """
+        if(hasFocus&&foreground){
+            clearExpiredClip();
+            if(ownClipId!=null)handler.postDelayed(this::clearExpiredClip,Math.max(0L,clipExpires-SystemClock.elapsedRealtime()));
+        }
         if(!hasFocus){
             hideWords();
             entered.setText("");
@@ -55,11 +80,11 @@ s = replace(s, "if(!checked)hideWords();", 'if(!checked){hideWords();entered.set
 s = replace(s, "entered.setEnabled(ready&&!revealed);", "entered.setEnabled(ready&&!revealed&&consent.isChecked());")
 s = replace(s, "verify.setEnabled(ready&&!revealed);", "verify.setEnabled(ready&&!revealed&&consent.isChecked());")
 s = replace(s, "if(!ready()||phrase.getVisibility()==View.VISIBLE)", "if(!ready()||!consent.isChecked()||phrase.getVisibility()==View.VISIBLE)")
-assert all(word not in s for word in ("Clipboard", "ClipData", "copyWords", "pasteWords", "clearOwnClip"))
+assert "android.content.extra.IS_SENSITIVE" in s and "clearOwnClip()" in s
 panel.write_text(s)
 
 # Keep the cross-package transfer entirely inside the disposable test driver.
-# The owner app has no recovery clipboard API, even during the emulator run.
+# The separate fixture drives cross-package transfer without timing dependence.
 t = tests.read_text()
 t = replace(t, 'click(lab,"Copy test recovery words");assertCopied(lab,words);click(lab,"Hide words");',
 '''runOnMainSync(()->{
@@ -99,8 +124,28 @@ t = span(t, '                stage="copy_1";', '            }else{\n            
                 require(marker.isFile()&&marker.length()==32,"backup marker missing");
                 require(value(lab,"backup-entry").isEmpty(),"entry retained");
                 assertClipboardCleared(lab);
+                stage="clipboard_roundtrip";
+                show(lab);require(words.equals(awaitWords(lab)),"unexpected phrase change");
+                click(lab,"Copy test recovery words");assertCopied(lab,words);
+                click(lab,"Hide words");click(lab,"Paste test recovery words");
+                require(words.equals(value(lab,"backup-entry")),"paste mismatch");assertClipboardCleared(lab);
+                click(lab,"Verify test backup");awaitEnabled(lab,"Verify test backup");
+                stage="clipboard_replacement";
+                show(lab);awaitWords(lab);click(lab,"Copy test recovery words");
+                click(lab,"Hide words");replaceClipboard(lab,"unrelated note");
+                click(lab,"Paste test recovery words");
+                require(value(lab,"backup-entry").isEmpty(),"invalid clipboard accepted");
+                replaceClipboard(lab,words);click(lab,"Paste test recovery words");
+                require(words.equals(value(lab,"backup-entry")),"external paste failed");
+                click(lab,"Verify test backup");awaitEnabled(lab,"Verify test backup");
+                runOnMainSync(()->{
+                    ClipData clip=clipboard(lab).getPrimaryClip();
+                    require(clip!=null&&"Disposable external test note".contentEquals(clip.getDescription().getLabel()),"external clipboard replaced");
+                    clipboard(lab).clearPrimaryClip();
+                });
+                result.putString("clipboard","TRIDENT_CONSENT_COPY_PASTE_CLEAR_AND_REPLACEMENT_OK");
                 result.putString("paper_backup","TRIDENT_MANUAL_ENTRY_AND_FOCUS_REDACTION_OK");
 ''')
-assert '"Copy test recovery words"' not in t and '"Paste test recovery words"' not in t
+assert 'stage="clipboard_roundtrip"' in t
 tests.write_text(t)
-print("TRIDENT_OWNER_RECOVERY_CLIPBOARD_CONTROLS_REMOVED")
+print("TRIDENT_OWNER_EXPLICIT_RECOVERY_CLIPBOARD")

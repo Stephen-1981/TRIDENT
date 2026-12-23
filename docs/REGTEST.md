@@ -4,6 +4,12 @@
 
 The public demo remains v0.3.7. The separate developer receipt matcher and CLI probe cannot be reached by the website. No production wallet, live event feed or signing is enabled.
 
+## 0.4.3 · private clipboard controls
+
+After selecting the disposable-wallet checkbox, show and copy the test words, then hide them. Choose Paste test recovery words to fill the masked entry and verify separately. For a blank installation, transfer the original regtest address first. Select disposable restore, use Paste recovery words and explicitly verify. The older 0.4.2 APK requires manual entry.
+
+Only paste on request. Reject non-text, multi-item, linked or malformed input. A pasted phrase must still pass the wallet checks. The app marks its own copy as sensitive and attempts to remove it after paste or 60 seconds while foregrounded. Background access, process death, keyboard history and synced clipboards prevent guaranteed removal. Use disposable test words only.
+
 ## 0.4.2 · native offline recovery · private source
 
 **Verified on the Android emulator.** [Run 51310956910](https://github.com/Stephen-1981/TRIDENT/actions/runs/51310956910) passed 12/12 phases at `1da3464`. Both architectures compiled. The owner package exercised cancellation before creation. The second Android sandbox used the native restore controls for incorrect and correct words, verified the same address after restart and checked the historical 0.09 test NPT spend with disposable snapshots. The test also checked partial-file rejection, focus redaction, consent reset and refusal to overwrite an existing vault. Physical input, the owner package without fixture snapshots and live network recovery remain unverified.

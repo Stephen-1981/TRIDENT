@@ -2,7 +2,7 @@
 
 [Active milestones](../docs/MOBILE-PLAN.md#active-engineering-milestones--private-pilot) · [Device procedure](../device-qa/README.md) · [Current evidence](../docs/REGTEST.md)
 
-The canonical test is the private owner pilot. Keep the historical copy/paste lab separate. In the current owner source, the app provides manual recovery rehearsal and clears visible recovery text on focus loss. The isolated instrumentation package alone handles disposable fixture transfer between sandboxes. A software keyboard is still a trust boundary. An instrumentation callback cannot establish physical focus behaviour. Test device lock, overlays, app switching and keyboard changes on hardware.
+The canonical test is the private owner pilot. Keep the historical copy/paste lab separate. In the current owner source, the app supports manual entry and explicit disposable test-word copy/paste and clears visible recovery text on focus loss. The isolated instrumentation package alone handles disposable fixture transfer between sandboxes. A software keyboard is still a trust boundary. An instrumentation callback cannot establish physical focus behaviour. Test device lock, overlays, app switching and keyboard changes on hardware.
 
 ## Private 0.4.2 update
 

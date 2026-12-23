@@ -44,11 +44,18 @@
             field.setTextColor(PALE);field.setHintTextColor(MUTED);PilotNativeStyle.field(field);
         }
         restoreBox.addView(restoreAddress);restoreBox.addView(restoreConsent);restoreBox.addView(restoreWords);
+        Button pasteRestore=restoreButton(restoreBox,"Paste recovery words",false);
+        pasteRestore.setEnabled(false);
+        pasteRestore.setOnClickListener(v->{
+            if(restoring||!restoreConsent.isChecked()||restoreBox.getVisibility()!=View.VISIBLE)return;
+            if(!RecoveryPanel.pasteInto(this,restoreWords))
+                Toast.makeText(this,"Copy exactly 18 disposable test words first.",Toast.LENGTH_SHORT).show();
+        });
         restoreSubmit=restoreButton(restoreBox,"Verify and restore",true);restoreSubmit.setEnabled(false);
         restoreCancel=restoreButton(restoreBox,"Cancel restore",false);
         restoreConsent.setOnCheckedChangeListener((v,checked)->{
             if(!checked)restoreWords.setText("");
-            restoreWords.setEnabled(checked&&!restoring);restoreSubmit.setEnabled(checked&&!restoring);
+            pasteRestore.setEnabled(checked&&!restoring);restoreWords.setEnabled(checked&&!restoring);restoreSubmit.setEnabled(checked&&!restoring);
         });
         restoreStart.setOnClickListener(v->{
             if(!loaded||!run.isEnabled()||!hasWindowFocus()||openedOrOpening||!recoveryAllowed()||!beforeWalletAction())return;

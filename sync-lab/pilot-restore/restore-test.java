@@ -105,8 +105,9 @@
                 runOnMainSync(()->{
                     View root=lab.getWindow().getDecorView();
                     ((EditText)root.findViewWithTag("restore-address")).setText(expected);
-                    ((EditText)root.findViewWithTag("restore-input")).setText(new String(actual,StandardCharsets.US_ASCII));
                 });
+                click(lab,"Paste recovery words");
+                require(Arrays.equals(actual,value(lab,"restore-input").getBytes(StandardCharsets.US_ASCII)),"restore paste failed");
                 click(lab,"Verify and restore");
                 await(lab,"restore-status","Test wallet restored. Open it to check the address. Balance unverified.");
                 require(value(lab,"restore-input").isEmpty()&&value(lab,"restore-address").isEmpty(),"commit retained input");

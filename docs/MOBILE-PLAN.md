@@ -85,7 +85,7 @@ Use one primary action per screen. Design at 360 × 800 first, then check 320, 3
 | Screen | Primary action | Behaviour |
 |---|---|---|
 | Welcome | Start your voyage | Neptune artwork, one sentence and a visible demo choice. Existing users can restore. Keep the ceremony in an optional story. |
-| Wallet setup | Protect my wallet | Explain who controls funds. Use the reviewed wallet recovery method. Confirm backup before mainnet deposits. No seed in logs, clipboards or analytics. |
+| Wallet setup | Protect my wallet | Explain who controls funds. Use the reviewed wallet recovery method. Confirm backup before mainnet deposits. No seed in logs or analytics. Clipboard controls are limited to the disposable test pilot. |
 | Home | Receive NPT | Spendable amount first. Separate locked and pending figures. Show sync age, privacy toggle and the next action. Collapse the hero after onboarding. |
 | Receive | Show QR or copy address | Display asset and network above the QR. Offer a fresh address. Provide a text fallback and a separate SafeTrade guide. |
 | Activity | Check receipt | Show the origin of the status and distinguish waiting, detected, confirmed, locked, failed and reversed. Never show success from a timer. |

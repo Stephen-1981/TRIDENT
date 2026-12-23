@@ -114,6 +114,7 @@ phase(){
     if [[ "$name" == send_pair_tamper ]]; then grep -Fx 'INSTRUMENTATION_RESULT: enrollment_state=TRIDENT_ANDROID_PAIRING_TAMPER_REJECTED' "$fixture/instrument-$name.log"; fi
     if [[ "$name" == create || "$name" == backup_reopen ]]; then grep -Fx 'INSTRUMENTATION_RESULT: backup_result=TRIDENT_ANDROID_BACKUP_REHEARSAL_PHASE_OK' "$fixture/instrument-$name.log"; fi
     if [[ "$name" == create ]]; then grep -Fx 'INSTRUMENTATION_RESULT: paper_backup=TRIDENT_MANUAL_ENTRY_AND_FOCUS_REDACTION_OK' "$fixture/instrument-$name.log"; fi
+    if [[ "$name" == create ]]; then grep -Fx 'INSTRUMENTATION_RESULT: clipboard=TRIDENT_CONSENT_COPY_PASTE_CLEAR_AND_REPLACEMENT_OK' "$fixture/instrument-$name.log"; fi
     if [[ "$name" == enroll ]]; then grep -Fx 'INSTRUMENTATION_RESULT: picker_result=TRIDENT_ANDROID_REAL_DOCUMENT_PICKER_OK' "$fixture/instrument-$name.log"; fi
     if [[ "$name" == enroll ]]; then grep -Fx 'INSTRUMENTATION_RESULT: expiry_state=TRIDENT_ANDROID_EXPIRED_PAIRING_NETWORK_BLOCKED' "$fixture/instrument-$name.log"; fi
     # Keep log outside the fixture before starting the isolated node harness.

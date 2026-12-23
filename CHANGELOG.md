@@ -2,6 +2,12 @@
 
 [Try the demo](https://stephen-1981.github.io/TRIDENT/) · [Mobile roadmap](docs/MOBILE-PLAN.md) · [How to contribute](CONTRIBUTING.md)
 
+## Unreleased · 0.4.3 private test clipboard · 23 December 2026
+
+- Disposable test words can be copied after explicit reveal and pasted into backup verification or offline restoration. Manual entry stays available.
+- The clipboard item is marked sensitive. TRIDENT attempts to clear its own item after paste or 60 seconds with focus, or on return to the app. Keyboard histories and other devices can retain copies. Never use a real recovery phrase.
+- Separate installation ID `org.lionshare.trident.walletpilot043` preserves existing test vaults.
+
 ## Unreleased · 0.4.2 native test recovery · 23 December 2026
 
 - Private installation uses `org.lionshare.trident.walletpilot042` (version code 42). The old pilot remains separate. Keep any existing test data intact. The test build uses an ephemeral signing identity and disposable regtest wallets only.
