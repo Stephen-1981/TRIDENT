@@ -49,7 +49,7 @@ path = mobile / "WalletLab.java"
 s = path.read_text()
 change('TextView mode=label(', 'welcomeScreen(column);\n        TextView mode=label(')
 change('run.setText("Open test wallet");','run.setText("Checking wallet…");run.setTag("wallet-primary");run.setEnabled(false);')
-change('run.setOnClickListener(v->openWallet());','''walletViews=new View[]{mode,portfolio,pilotPair,pilotReceive,pilotSend,pilotRecovery,checks};
+change('run.setOnClickListener(v->openWallet());','''diagnostics=checks;walletViews=new View[]{mode,portfolio,pilotPair,pilotReceive,pilotSend,pilotRecovery,checks};
         for(View view:walletViews)view.setVisibility(View.GONE);
         if(!loaded){run.setVisibility(View.GONE);welcomeDetail.setText("Wallet unavailable on this device.");}
         run.setOnClickListener(v->openWallet());''')
@@ -58,7 +58,7 @@ change('openedOrOpening=true;restoreStart', '''final boolean createRequested=cre
         openedOrOpening=true;restoreStart''')
 change('LabVault.check(this);','LabVault.check(this,createRequested);')
 change('if(storageResult.startsWith("PASS")&&!verifiedAddress.isEmpty())jumpAfterOpen();',
-       'finishSetup(storageResult.startsWith("PASS")&&!verifiedAddress.isEmpty(),backupVerified);')
+       'finishSetup(storageResult.startsWith("PASS")&&!verifiedAddress.isEmpty(),backupVerified,hasPending,!verifiedReceipt.isEmpty());')
 path.write_text(s)
 
 path = mobile / "LabVault.java"
@@ -70,7 +70,7 @@ path.write_text(s)
 path = mobile / "RecoveryPanel.java"
 s = path.read_text()
 change('"Recovery rehearsal"', '"Back up your wallet"')
-change('Use only disposable test words.', 'Save the full test address above and write down all 18 test words in order. Keep them private.')
+change('Use only disposable test words.', 'Keep these disposable test words private.')
 change('if(verified)clearOwnClip();', 'if(verified){clearOwnClip();activity.backupComplete();}')
 path.write_text(s)
 
@@ -118,4 +118,42 @@ change('''        android.view.accessibility.AccessibilityNodeInfo n=null;
             if(stable>=4)break;
         }
         require(stable>=4,"approved control did not settle");''')
+path.write_text(s)
+
+# Ensure the ordinary user can reach each screen without provisioning a node.
+change('                backupFlow(lab,record,result);','''                awaitFocus(lab);
+                runOnMainSync(()->{
+                    View root=lab.getWindow().getDecorView();
+                    require(text(root,"create".equals(phaseName)?"Wallet created":"Wallet open").isShown(),"missing success");
+                    require(!text(root,"Choose private test pairing file").isShown(),"picker on wallet home");
+                    require(!text(root,"Prepare 0.09 test NPT").isShown(),"inactive payment on wallet home");
+                    require(!text(root,"Review test payment").isShown(),"unverified payment offered");
+                });
+                click(lab,"Receive");
+                runOnMainSync(()->require(text(lab.getWindow().getDecorView(),"Copy test address").isShown(),"missing address action"));
+                click(lab,"Back to wallet");
+                click(lab,"create".equals(phaseName)?"Back up wallet":"Manage backup");
+                runOnMainSync(()->require(text(lab.getWindow().getDecorView(),"Copy address for backup").isShown(),"missing backup address"));
+                backupFlow(lab,record,result);''')
+change('private void verifyEnrollment(Activity lab,File cursor)throws Exception{','''private void verifyEnrollment(Activity lab,File cursor)throws Exception{
+      click(lab,"Developer tools");
+      runOnMainSync(()->require(text(lab.getWindow().getDecorView(),"Choose private test pairing file").isShown(),"pairing inaccessible"));''')
+path.write_text(s)
+
+path = mobile / "WalletLab.java"
+s = path.read_text()
+change('locked.addView(label("Wallet actions",18,PALE));','')
+change('receiveState.setText("Native receiving address · index 0")','receiveState.setText("Your test address")')
+change('locked.addView(label("Swap and mining locked pending secure node integration.",13,MUTED));','')
+start=s.index("    private void jumpAfterOpen()")
+end=s.index("    boolean beforeWalletAction()",start)
+s=s[:start]+s[end:]
+assert "jumpAfterOpen()" not in s
+path.write_text(s)
+
+# Display only the current step of the fixed test payment.
+change('private void walletEnabled(boolean enabled){','''private void walletEnabled(boolean enabled){
+        disclosure.setVisibility(disclosure.isEnabled()?View.VISIBLE:View.GONE);
+        sendButton.setVisibility(disclosure.isEnabled()?View.VISIBLE:View.GONE);
+        submitButton.setVisibility(submitButton.isEnabled()?View.VISIBLE:View.GONE);''')
 path.write_text(s)

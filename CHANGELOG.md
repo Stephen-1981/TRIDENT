@@ -2,6 +2,13 @@
 
 [Try the demo](https://stephen-1981.github.io/TRIDENT/) · [Mobile roadmap](docs/MOBILE-PLAN.md) · [How to contribute](CONTRIBUTING.md)
 
+## Unreleased · 0.4.5 private wallet navigation · 24 December 2026
+
+- Explicit creation confirmation, separate Receive and backup pages and a return to wallet control.
+- Optional developer pairing explains the Android file picker. No pairing file is required to back up a wallet.
+- Hide unavailable test payments. Keep screenshot protection and the approved v0.3.7 public shell.
+- Separate test installation. Previous private app data stays in the previous build.
+
 ## Unreleased · 0.4.4 private Android setup · 23 December 2026
 
 - Fresh installations offer **Create wallet** and **Restore wallet**. Returning users see **Open wallet**. Setup hides technical panels until the wallet opens.

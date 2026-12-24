@@ -167,3 +167,15 @@ Use Neptune’s [Managing Secret Seeds](https://docs.neptune.cash/user-guides/ma
 4. Repeat with large text, keyboard visible, gesture and three-button navigation on Galaxy S25 and a mid-range handset. Record device, OS, build, action and pass/fail only.
 
 Release gate remains open for real device evidence, historical scanning, off-chain recovery data, proof validation, independent review and network testing.
+
+## Private 0.4.5 · first-use acceptance
+
+The 0.4.4 phone report described an address appearing without a clear success message, an unexpected file chooser and inactive payment buttons. Treat the first-use flow as incomplete until a physical retest.
+
+1. Start your voyage and create once. Confirm **Wallet created** appears without a file prompt or inactive payment controls.
+2. Open **Receive**, then **Back to wallet**. Open **Back up wallet**. Save the original test address and verify 18 disposable words. Never record these in feedback.
+3. Close and reopen. Check **Wallet open**, **Manage backup** and the same address. Test Profile → My wallet separately.
+4. The developer pairing file is optional. Android Files should appear only after an explicit selection inside Developer tools. No wallet backup belongs in that picker.
+5. Check the protected screen blocks screenshots. Report screen title, tapped button, expected outcome and actual outcome only.
+
+No general-purpose payment, public testnet or mainnet access is implied.

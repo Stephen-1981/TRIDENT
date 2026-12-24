@@ -143,13 +143,56 @@
         welcome.addView(welcomeTitle);
         welcomeDetail=label("Checking this device…",16,MUTED);
         welcome.addView(welcomeDetail);
-        backupShortcut=restoreButton(column,"Back up wallet",true);
-        backupShortcut.setVisibility(View.GONE);
-        backupShortcut.setOnClickListener(v->{
-            if(run.isEnabled()&&hasWindowFocus()){
-                pilotSection="recovery";jumpAfterOpen();
-            }
-        });
+        walletMenu=card(column);
+        walletMenu.setVisibility(View.GONE);
+        walletMenu.addView(label("TEST WALLET · NO REAL FUNDS",12,GOLD));
+        walletTitle=label("",27,PALE);
+        walletTitle.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        walletMenu.addView(walletTitle);
+        walletNote=label("",15,MUTED);walletMenu.addView(walletNote);
+        backupShortcut=restoreButton(walletMenu,"Back up wallet",true);
+        backupShortcut.setOnClickListener(v->showWalletPage("recovery"));
+        restoreButton(walletMenu,"Receive",false).setOnClickListener(v->showWalletPage("receive"));
+        paymentShortcut=restoreButton(walletMenu,"Review test payment",false);
+        paymentShortcut.setOnClickListener(v->showWalletPage("send"));
+        paymentNote=label("",14,MUTED);walletMenu.addView(paymentNote);
+        restoreButton(walletMenu,"Developer tools",false).setOnClickListener(v->showWalletPage("pair"));
+        pageHeader=card(column);pageHeader.setVisibility(View.GONE);
+        restoreButton(pageHeader,"Back to wallet",false).setOnClickListener(v->showWalletPage(null));
+        pageHelp=label("",15,MUTED);pageHeader.addView(pageHelp);
+        backupAddress=restoreButton(pageHeader,"Copy address for backup",false);
+        backupAddress.setOnClickListener(v->copyAddress.performClick());
+    }
+    private LinearLayout walletMenu,pageHeader;
+    private TextView walletTitle,walletNote,paymentNote,pageHelp;
+    private Button paymentShortcut,backupAddress;
+    private View diagnostics;
+    private boolean paymentReady;
+    private void showWalletPage(String page){
+        if(!run.isEnabled()||!beforeWalletAction())return;
+        boolean home=page==null;
+        backupAddress.setVisibility("recovery".equals(page)?View.VISIBLE:View.GONE);
+        if(home&&paymentReady&&!disclosure.isEnabled()&&!submitButton.isEnabled()){
+            paymentReady=false;paymentShortcut.setVisibility(View.GONE);paymentNote.setText(sendStatus.getText());
+        }
+        walletMenu.setVisibility(home?View.VISIBLE:View.GONE);
+        pageHeader.setVisibility(home?View.GONE:View.VISIBLE);
+        for(View view:walletViews)view.setVisibility(View.GONE);
+        if("receive".equals(page)){
+            pageHelp.setText("Copy your full test address. Keep it for recovery. Never send real NPT here.");
+            pilotReceive.setVisibility(View.VISIBLE);
+        }else if("recovery".equals(page)){
+            pageHelp.setText("Save your full test address before revealing your words. Then write down your 18 test words in order. Screenshots are blocked for privacy.");
+            pilotRecovery.setVisibility(View.VISIBLE);
+        }else if("pair".equals(page)){
+            pageHelp.setText("Developer tools · Optional. Only testers with a pairing file and separate fingerprint can connect to a private test node. The file button opens Android Files. Never select your recovery words.");
+            pilotPair.setVisibility(View.VISIBLE);
+            diagnostics.setVisibility(View.VISIBLE);
+        }else if("send".equals(page)){
+            pageHelp.setText(paymentReady?"Isolated test payment only. Check the recipient, amount and fee before confirming.":paymentNote.getText());
+            if(paymentReady)pilotSend.setVisibility(View.VISIBLE);
+        }
+        pilotScroll.post(()->pilotScroll.scrollTo(0,0));
     }
     private void chooseWallet(boolean blank){
         creating=blank;
@@ -161,18 +204,27 @@
         restoreStart.setEnabled(blank);
         walletEnabled(true);
     }
-    private void finishSetup(boolean opened,boolean backedUp){
+    private void finishSetup(boolean opened,boolean backedUp,boolean paymentPending,boolean verified){
         if(!opened){
             run.setVisibility(View.GONE);
             welcomeTitle.setText("Wallet unavailable");
             welcomeDetail.setText("Close and reopen TRIDENT. Keep your app data intact.");
             return;
         }
+        walletTitle.setText(creating?"Wallet created":"Wallet open");
         creating=false;
         welcome.setVisibility(View.GONE);
         run.setVisibility(View.GONE);
-        for(View view:walletViews)view.setVisibility(View.VISIBLE);
-        backupShortcut.setVisibility(backedUp?View.GONE:View.VISIBLE);
-        jumpAfterOpen();
+        if(backedUp)backupComplete();
+        else walletNote.setText("Saved on this phone. Back up your address and 18 words so you can restore this test wallet.");
+        paymentReady=disclosure.isEnabled()||submitButton.isEnabled();
+        paymentShortcut.setVisibility(paymentReady?View.VISIBLE:View.GONE);
+        paymentNote.setText(paymentReady?"A test payment is ready for review.":paymentPending?sendStatus.getText():"Offline · Sending needs a verified test payment. No connection is needed for backup.");
+        if(verified)walletMenu.addView(label(receiptValue.getText().toString(),18,GOLD),2);
+        String target=pilotSection;pilotSection=null;
+        showWalletPage(target);
     }
-    void backupComplete(){backupShortcut.setVisibility(View.GONE);}
+    void backupComplete(){
+        walletNote.setText("Backup verified on this phone. Keep your test words and original address safe.");
+        backupShortcut.setText("Manage backup");
+    }
