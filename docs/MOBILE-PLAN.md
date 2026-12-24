@@ -179,3 +179,11 @@ The 0.4.4 phone report described an address appearing without a clear success me
 5. Check the protected screen blocks screenshots. Report screen title, tapped button, expected outcome and actual outcome only.
 
 No general-purpose payment, public testnet or mainnet access is implied.
+
+## Mobile interaction guidelines
+
+- From the wallet choice, one tap creates a local wallet. Show success immediately after storage and address checks pass. No node, account or pairing form.
+- From wallet home, one tap opens backup. Users can copy the original test address there without a detour through Receive. One tap opens Receive from home, then one copies the address.
+- Keep the restore route for existing users. Retain recovery verification and payment review. Remove duplicate prompts and explain the remaining checks where they occur.
+- Before a consumer pilot, move the separate Developer tools entry out of wallet home. In 0.4.5 it remains visible to support controlled tests.
+- Test each task from its actual entry point with large text and one-handed navigation. Record taps, unexpected screens and unclear wording without screenshots or wallet material.
